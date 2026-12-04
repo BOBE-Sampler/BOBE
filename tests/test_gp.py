@@ -657,6 +657,109 @@ def test_condition_fantasy_cache_requires_mc_points():
         gp.condition_fantasy_cache(cache, jnp.array([0.5, 0.5]))
 
 
+def test_matern_half_integer_values_and_bessel_reference():
+    """Half-integer MaternKernel(n=...) matches closed forms, scipy Bessel kv, and RBF limit."""
+    from scipy.special import gamma, kv
+
+    X = jnp.array([[0.0, 0.0], [0.25, 0.5], [0.9, 0.1]])
+    ls = jnp.array([0.4, 0.8])
+    var = 2.3
+    d = np.sqrt(np.sum(((np.asarray(X)[:, None, :] - np.asarray(X)[None, :, :]) / np.asarray(ls)) ** 2, axis=-1))
+
+    # Default n is 5 (Matérn-5/2)
+    default_k = MaternKernel(lengthscales=ls, kernel_variance=var, noise=0.0)
+    assert default_k.n == 5
+    assert default_k.nu == 2.5
+
+    # Exact closed forms for n = 1, 3, 5, 7 (nu = 1/2, 3/2, 5/2, 7/2)
+    s3, s5, s7 = np.sqrt(3.0), np.sqrt(5.0), np.sqrt(7.0)
+    closed_forms = {
+        1: np.exp(-d),
+        3: (1.0 + s3 * d) * np.exp(-s3 * d),
+        5: (1.0 + s5 * d + (5.0 / 3.0) * d ** 2) * np.exp(-s5 * d),
+        7: (1.0 + s7 * d + (14.0 / 5.0) * d ** 2 + (7.0 * s7 / 15.0) * d ** 3) * np.exp(-s7 * d),
+    }
+    np.testing.assert_allclose(
+        np.asarray(default_k.covariance(X, X, include_noise=False)),
+        var * closed_forms[5],
+        rtol=1e-12,
+        atol=1e-14,
+    )
+    for n, expected_corr in closed_forms.items():
+        k = MaternKernel(lengthscales=ls, kernel_variance=var, noise=0.0, n=n)
+        K = np.asarray(k.covariance(X, X, include_noise=False))
+        np.testing.assert_allclose(K, var * expected_corr, rtol=1e-12, atol=1e-14)
+        np.testing.assert_allclose(np.diag(K), var, rtol=1e-14)
+
+    # Higher odd n match the general Bessel formula
+    for n in (9, 15):
+        nu = n / 2.0
+        r = np.sqrt(n) * d
+        with np.errstate(invalid="ignore", divide="ignore"):
+            bessel_corr = np.where(
+                d == 0.0, 1.0, (2.0 ** (1.0 - nu) / gamma(nu)) * (r ** nu) * kv(nu, r)
+            )
+        K = np.asarray(
+            MaternKernel(lengthscales=ls, kernel_variance=var, noise=0.0, n=n).covariance(
+                X, X, include_noise=False
+            )
+        )
+        np.testing.assert_allclose(K, var * bessel_corr, rtol=1e-11, atol=1e-13)
+
+    # Large odd n approaches RBF
+    K_large = np.asarray(
+        MaternKernel(lengthscales=ls, kernel_variance=var, noise=0.0, n=101).covariance(
+            X, X, include_noise=False
+        )
+    )
+    K_rbf = np.asarray(
+        RBFKernel(lengthscales=ls, kernel_variance=var, noise=0.0).covariance(
+            X, X, include_noise=False
+        )
+    )
+    np.testing.assert_allclose(K_large, K_rbf, rtol=2e-2, atol=2e-2)
+
+
+@pytest.mark.parametrize("bad_n", [0, -1, -5, 2, 4, 2.5, 5.0, float("inf"), True, False, "5"])
+def test_matern_rejects_invalid_n(bad_n):
+    """MaternKernel rejects non-odd-integer n."""
+    with pytest.raises(ValueError):
+        MaternKernel(n=bad_n)
+
+
+@pytest.mark.parametrize("n", [1, 3, 5, 7])
+def test_matern_half_integer_gp_fit_grad_and_serialization(n, tmp_path):
+    """GP fitting, input/hyperparam gradients, and state_dict round-trip work for odd n."""
+    X, y = generate_test_data(n_samples=20, d=2)
+    gp = GP(train_x=X, train_y=y, kernel=MaternKernel(noise=1e-5, n=n))
+
+    res = gp.fit(maxiter=40)
+    assert np.isfinite(res["mll"])
+
+    # Finite gradients at both an unseen point and a training point (d == 0)
+    for pt in (jnp.array([0.37, 0.62]), X[0]):
+        val, grad = jax.value_and_grad(gp.predict_mean)(pt)
+        assert np.isfinite(float(val))
+        assert np.all(np.isfinite(np.asarray(grad)))
+
+    # State dict & save/load preserve n and predictions
+    state = gp.state_dict()
+    assert state["kernel_state"]["n"] == n
+    restored = GP.from_state_dict(state)
+    assert isinstance(restored.kernel, MaternKernel)
+    assert restored.kernel.n == n
+    assert restored.kernel.nu == n / 2.0
+    pt = jnp.array([0.41, 0.59])
+    np.testing.assert_allclose(restored.predict_mean(pt), gp.predict_mean(pt), rtol=1e-12)
+
+    path = tmp_path / f"gp_matern_{n}"
+    gp.save(str(path))
+    loaded = Surrogate.load(str(path))
+    assert isinstance(loaded.kernel, MaternKernel)
+    assert loaded.kernel.n == n
+    np.testing.assert_allclose(loaded.predict_mean(pt), gp.predict_mean(pt), rtol=1e-12)
+
+
 def run_all_tests():
     """Run all GP tests."""
     print("\n" + "="*80)

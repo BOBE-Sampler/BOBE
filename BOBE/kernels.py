@@ -56,44 +56,14 @@ def saas_prior_logprob(lengthscales, kernel_variance, tausq):
     return logprior
 
 
-# Constants for Matérn kernel
+# Constants for priors
 sqrt2 = sqrt(2.)
 sqrt3 = sqrt(3.)
-sqrt5 = sqrt(5.)
 
 
 def rbf_from_sqdist(dsq):
     """Unit-variance RBF correlation from squared scaled distances."""
     return jnp.exp(-0.5 * dsq)
-
-
-def matern52_from_sqdist(dsq):
-    """Unit-variance Matérn-5/2 correlation from squared scaled distances."""
-    # Safe sqrt to avoid an infinite gradient at zero distance
-    d = jnp.sqrt(jnp.where(dsq < 1e-30, 1e-30, dsq))
-    return (1. + d * (sqrt5 + d * 5. / 3.)) * jnp.exp(-sqrt5 * d)
-
-
-STATIONARY_CORRELATIONS = {"rbf": rbf_from_sqdist, "matern": matern52_from_sqdist}
-
-# Relative tolerance for initial hyperparameters at a bound (log-space round-off).
-BOUND_RTOL = 1e-9
-
-
-def _initial_in_bounds(name, value, bounds):
-    """Validate an initial positive hyperparameter (scalar or array).
-
-    Fitted values come back as exp(log-space optimum); one at a bound can
-    exceed it by round-off (e.g. 100.00000000000004 for 100). Accept that and
-    clip; reject only values genuinely outside.
-    """
-    lo, hi = map(float, bounds)
-    if not 0 < lo < hi:
-        raise ValueError(f"{name}_bounds require 0 < lower < upper.")
-    value = np.asarray(value, dtype=float)
-    if not np.all((lo * (1 - BOUND_RTOL) <= value) & (value <= hi * (1 + BOUND_RTOL))):
-        raise ValueError(f"Initial {name}={value} lies outside its bounds {list(bounds)}.")
-    return np.clip(value, lo, hi)
 
 
 class Kernel(ABC):
@@ -615,16 +585,8 @@ class Kernel(ABC):
         }
 
     @classmethod
-    def from_state_dict(cls, state):
-        """Reconstruct a Kernel instance from a state dict produced by ``state_dict()``."""
-        kernel_class_name = state["kernel_class"]
-        target_cls = KERNEL_REGISTRY.get(kernel_class_name)
-        if target_cls is None:
-            raise ValueError(
-                f"Unknown kernel class '{kernel_class_name}'. "
-                f"Registered kernels: {list(KERNEL_REGISTRY)}."
-            )
-
+    def _init_kwargs_from_state(cls, state):
+        """Extract constructor keyword arguments for ``cls`` from a state dict."""
         transform_state = state.get("input_transform_state")
         transform = None
         if transform_state is not None:
@@ -632,7 +594,7 @@ class Kernel(ABC):
                 raise ValueError(f"Unknown input transform '{transform_state['type']}'.")
             transform = PrincipalAxesTransform.from_state_dict(transform_state)
 
-        return target_cls(
+        return dict(
             lengthscales=state.get("lengthscales"),
             kernel_variance=state["kernel_variance"],
             noise=state["noise"],
@@ -647,6 +609,18 @@ class Kernel(ABC):
             input_transform=transform,
             ndim=state.get("ndim"),
         )
+
+    @classmethod
+    def from_state_dict(cls, state):
+        """Reconstruct a Kernel instance from a state dict produced by ``state_dict()``."""
+        kernel_class_name = state["kernel_class"]
+        target_cls = KERNEL_REGISTRY.get(kernel_class_name)
+        if target_cls is None:
+            raise ValueError(
+                f"Unknown kernel class '{kernel_class_name}'. "
+                f"Registered kernels: {list(KERNEL_REGISTRY)}."
+            )
+        return target_cls(**target_cls._init_kwargs_from_state(state))
 
 
 class RBFKernel(Kernel):
@@ -698,16 +672,68 @@ class RBFKernel(Kernel):
 
 class MaternKernel(Kernel):
     """
-    Matérn-5/2 kernel.
+    Half-integer Matérn-(n/2) kernel (default ``n=5``, i.e. Matérn-5/2).
 
-    k(x, x') = σ² * (1 + √5*d + 5*d²/3) * exp(-√5*d)
+    For odd integer ``n = 2p + 1`` (so smoothness ``nu = n / 2``),
 
-    where d = ||x - x'||/ℓ, σ² is kernel_variance, and ℓ is lengthscale.
+    k(x, x') = σ² * exp(-r) * sum_{k=0}^p c_k * r^k,   r = sqrt(n) * ||x - x'|| / ℓ
+
+    where σ² is ``kernel_variance`` and ℓ is ``lengthscales``.
+
+    Parameters
+    ----------
+    n : int, optional
+        Positive odd integer specifying smoothness ``nu = n / 2``
+        (e.g. ``1``, ``3``, ``5``, ``7``). Default is ``5`` (Matérn-5/2).
     """
+
+    def __init__(
+        self,
+        lengthscales=None,
+        kernel_variance: float = 1.0,
+        noise: float = 1e-6,
+        *,
+        n: int = 5,
+        **kwargs,
+    ):
+        if (
+            isinstance(n, (bool, np.bool_))
+            or not isinstance(n, (int, np.integer))
+            or n <= 0
+            or n % 2 == 0
+        ):
+            raise ValueError(
+                f"n must be a positive odd integer (1, 3, 5, ...), got {n!r}."
+            )
+        self.n = int(n)
+        self.nu = self.n / 2.0
+        self._sqrt_n = sqrt(self.n)
+        p = (self.n - 1) // 2
+        coeffs = [1.0]
+        for k in range(1, p + 1):
+            coeffs.append(coeffs[-1] * 2.0 * (p - k + 1) / (k * (2 * p - k + 1)))
+        self._poly_coeffs = tuple(coeffs)
+        super().__init__(
+            lengthscales=lengthscales,
+            kernel_variance=kernel_variance,
+            noise=noise,
+            **kwargs,
+        )
+
+    def state_dict(self):
+        state = super().state_dict()
+        state["n"] = self.n
+        return state
+
+    @classmethod
+    def _init_kwargs_from_state(cls, state):
+        kwargs = super()._init_kwargs_from_state(state)
+        kwargs["n"] = state["n"]
+        return kwargs
 
     def covariance(self, xa, xb, include_noise=True):
         """
-        Compute Matérn-5/2 covariance matrix.
+        Compute Matérn covariance matrix.
 
         Parameters
         ----------
@@ -730,11 +756,16 @@ class MaternKernel(Kernel):
         xa_scaled = xa / self.lengthscales
         xb_scaled = xb / self.lengthscales
 
-        # Compute squared distances
+        # Compute squared distances (safe sqrt to avoid infinite gradient at d=0)
         dsq = self.sq_dist(xa_scaled, xb_scaled)
+        small = dsq < 1e-30
+        r = self._sqrt_n * jnp.sqrt(jnp.where(small, 1e-30, dsq))
 
-        # Matérn-5/2 formula (safe sqrt inside the helper)
-        K = self.kernel_variance * matern52_from_sqdist(dsq)
+        # Half-integer Matérn polynomial via Horner's method
+        poly = self._poly_coeffs[-1]
+        for c in reversed(self._poly_coeffs[:-1]):
+            poly = poly * r + c
+        K = self.kernel_variance * jnp.where(small, 1.0, poly * jnp.exp(-r))
 
         # Add noise to diagonal if needed
         if include_noise:
