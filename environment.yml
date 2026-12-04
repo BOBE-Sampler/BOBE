@@ -29,9 +29,6 @@ dependencies:
     - dynesty==2.1.4
     - numpyro==0.15.3
 
-    # Tensorflow-probability for acquisition functions
-    - tensorflow-probability==0.23.0
-    
     # Cosmology packages
     - cobaya==3.5.7
 

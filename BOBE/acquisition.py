@@ -11,21 +11,6 @@ from .samplers import nested_sampling_Dy, sample_GP_NUTS
 from .gp import GP
 log = get_logger("acq")
 
-# ---------------------------------------------------------------------------
-# Optional TFP import — not compatible with all JAX versions.
-# If unavailable we fall back to pure-JAX implementations of erfcx / log1mexp.
-# ---------------------------------------------------------------------------
-try:
-    import tensorflow_probability.substrates.jax as tfp
-    _TFP_AVAILABLE = True
-except Exception:
-    _TFP_AVAILABLE = False
-    log.warning(
-        "tensorflow_probability not available (may be incompatible with current JAX version). "
-        "LogEI will use a pure-JAX fallback for erfcx / log1mexp."
-    )
-
-
 def _erfcx_jax(x):
     """
     Pure-JAX erfcx(x) = exp(x^2) * erfc(x), stable for large positive x.
@@ -58,12 +43,16 @@ def _erfcx_jax(x):
 
 def _log1mexp_jax(x):
     """
-    Pure-JAX log(1 - exp(x)) for x < 0, numerically stable.
+    Pure-JAX log(1 - exp(x)) for x < 0, numerically stable (Mächler 2012).
     """
+    cut = -jnp.log(2.0)
+    above = x > cut
+    x_above = jnp.where(above, x, cut)
+    x_below = jnp.where(above, cut, x)
     return jnp.where(
-        x > -jnp.log(2.0),
-        jnp.log(-jnp.expm1(x)),
-        jnp.log1p(-jnp.exp(x)),
+        above,
+        jnp.log(-jnp.expm1(x_above)),
+        jnp.log1p(-jnp.exp(x_below)),
     )
 
 #------------------Helper functions-------------------------
@@ -89,10 +78,7 @@ def _log_abs_u_Phi_div_phi(u):
     neg_inv_sqrt2 = -1.0 / jnp.sqrt(2.0)
     log_sqrt_pi_div_2 = 0.5 * jnp.log(jnp.pi / 2.0)
 
-    if _TFP_AVAILABLE:
-        erfcx_val = tfp.math.erfcx(neg_inv_sqrt2 * u)
-    else:
-        erfcx_val = _erfcx_jax(neg_inv_sqrt2 * u)
+    erfcx_val = _erfcx_jax(neg_inv_sqrt2 * u)
     return jnp.log(jnp.abs(u) * erfcx_val) + log_sqrt_pi_div_2
 
 def _log_ei_helper(u):
@@ -119,11 +105,9 @@ def _log_ei_helper(u):
     w = _log_abs_u_Phi_div_phi(u_eps)
     log_phi_u = _log_phi(u)
 
-    log1mexp_fn = tfp.math.log1mexp if _TFP_AVAILABLE else _log1mexp_jax
-
     second_term = jnp.where(
         u > neg_inv_sqrt_eps,
-        log1mexp_fn(w),
+        _log1mexp_jax(w),
         -2.0 * jnp.log(jnp.abs(u_lower))
     )
     log_ei_lower = log_phi_u + second_term

@@ -16,7 +16,6 @@ Core Dependencies
 - **NumPyro**: Probabilistic programming library
 - **Dynesty**: Nested sampling
 - **scikit-learn**: SVM classifiers
-- **TensorFlow Probability**: Statistical distributions
 - **GetDist**: Analysis and plotting of Monte Carlo samples
 - **Matplotlib**: Visualization
 - **tqdm**: Progress bars
