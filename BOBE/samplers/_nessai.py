@@ -70,6 +70,16 @@ class NessaiSampler(NestedSampler):
             logz_err_method=logz_err_method,
             smooth_infeasible=smooth_infeasible,
         )
+        try:
+            from nessai.flowsampler import FlowSampler  # type: ignore
+            from nessai.model import Model  # type: ignore
+        except ImportError as exc:  # pragma: no cover
+            raise ImportError(
+                "NessaiSampler requires nessai. Install with "
+                "`pip install 'BOBE[samplers]'`."
+            ) from exc
+        self._FlowSampler = FlowSampler
+        self._Model = Model
         self.n_batch = int(n_batch)
         self.importance_nested_sampler = importance_nested_sampler
         self.seed = seed
@@ -86,14 +96,8 @@ class NessaiSampler(NestedSampler):
         rng_key: jax.Array,
     ) -> Dict[str, Any]:
         del rng_key
-        try:
-            from nessai.flowsampler import FlowSampler  # type: ignore
-            from nessai.model import Model  # type: ignore
-        except ImportError as exc:  # pragma: no cover
-            raise ImportError(
-                "NessaiSampler requires nessai. Install with "
-                "`pip install 'BOBE[samplers]'`."
-            ) from exc
+        FlowSampler = self._FlowSampler
+        Model = self._Model
 
         ndim = gp.ndim
         if ndim < 2:

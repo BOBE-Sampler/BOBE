@@ -49,7 +49,6 @@ def _make_nested_sampler(backend, nlive=150, dlogz=0.2, logz_err_method="mean_st
             print_progress=False, logz_err_method=logz_err_method,
         )
     if backend == "blackjax_ns":
-        pytest.importorskip("blackjax.ns.nss")
         return BlackjaxNSSampler(
             nlive=nlive, num_delete=nlive // 4, num_inner_steps=20,
             dlogz=dlogz, seed=10, logz_err_method=logz_err_method,

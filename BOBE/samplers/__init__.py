@@ -8,7 +8,7 @@ Nested samplers:
 MCMC samplers:
 - :class:`NUTSSampler` (default, NumPyro NUTS with optional importance reweighting)
 
-Optional backends (``nessai``) are imported lazily inside ``run()``.
+Optional backends (``nessai``) are imported on instantiation.
 """
 
 from ._blackjax_ns import BlackjaxNSSampler

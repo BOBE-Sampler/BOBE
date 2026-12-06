@@ -98,7 +98,7 @@ class Kernel(ABC):
         self,
         lengthscales=None,
         kernel_variance: float = 1.0,
-        noise: float = 1e-6,
+        noise: float = 1e-4,
         *,
         lengthscale_bounds=(0.01, 5.0),
         kernel_variance_bounds=(1e-4, 1e4),
@@ -123,7 +123,7 @@ class Kernel(ABC):
         kernel_variance : float, optional
             Initial kernel variance/amplitude parameter. Default is 1.0.
         noise : float, optional
-            Observation noise level added to the diagonal. Default is 1e-6.
+            Observation noise level added to the diagonal. Default is 1e-4.
         lengthscale_bounds : sequence of two floats, optional
             ``[lo, hi]`` bounds for lengthscales. Default is ``(0.01, 5.0)``.
         kernel_variance_bounds : sequence of two floats, optional
@@ -691,7 +691,7 @@ class MaternKernel(Kernel):
         self,
         lengthscales=None,
         kernel_variance: float = 1.0,
-        noise: float = 1e-6,
+        noise: float = 1e-4,
         *,
         n: int = 5,
         **kwargs,

@@ -13,6 +13,16 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+try:
+    import blackjax.ns.nss as nss
+    from blackjax.ns import utils as ns_utils
+    from blackjax.ns.base import NSInfo, NSState
+except ImportError as exc:  # pragma: no cover
+    raise ImportError(
+        "BlackjaxNSSampler requires blackjax >= 1.6 with the `ns` module. "
+        "Install or upgrade with `pip install 'blackjax>=1.6.0'`."
+    ) from exc
+
 from ..surrogate import Surrogate
 from ..utils.log import get_logger
 from .base import NestedSampler
@@ -92,15 +102,6 @@ class BlackjaxNSSampler(NestedSampler):
         rng_key: jax.Array,
     ) -> Dict[str, Any]:
         del rng
-        try:
-            import blackjax.ns.nss as nss
-            from blackjax.ns import utils as ns_utils
-            from blackjax.ns.base import NSInfo, NSState
-        except ImportError as exc:  # pragma: no cover
-            raise ImportError(
-                "BlackjaxNSSampler requires blackjax >= 1.6 with the `ns` module. "
-                "Install with `pip install 'BOBE[samplers]'`."
-            ) from exc
 
         ndim = gp.ndim
         eff_num_delete = (
