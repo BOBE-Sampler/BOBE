@@ -8,7 +8,7 @@ import numpy as np
 from .acquisition import *
 from .likelihood import CobayaLikelihood, Likelihood
 from .pool import MPI_Pool
-from .samplers import BlackjaxNSSampler, NestedSampler
+from .samplers import BlackjaxNSSampler, MCMCSampler, NUTSSampler, NestedSampler
 from .surrogate import ClassifierMixin, Surrogate
 from .utils.core import kl_divergence_gaussian, scale_from_unit, scale_to_unit
 from .utils.log import get_logger, update_verbosity
@@ -40,10 +40,7 @@ def get_dimension_based_defaults(ndim: int):
         'max_gp_size': min(2100, 160 * ndim),  # larger GP for higher dimensions
         'batch_size': 2 if ndim <= 6 else min(8, int(2 * (ndim / 6))),  # 2-8 depending on dimension
         'ns_n_points': min(50, 2 * ndim),  # nested sampling frequency, less for higher dimensions
-        'num_hmc_warmup': 256 if ndim <= 6 else 512,  # more warmup for higher dimensions
-        'num_hmc_samples': min(5000, max(512, int(4096 * (ndim / 20)))),  # capped at 5000
         'mc_points_size': min(512, 32 * ndim),  # more MC points for higher dimensions
-        'num_chains': min(6, max(3, jax.device_count())),  # 3-6 chains depending on available devices
         'fit_n_points': min(50, 2 * ndim),  # refit less often for higher dimensions
         'logz_threshold': 0.01 + 0.01 * (ndim / 6) if ndim <= 6 else min(1.0, 0.1 + 0.1 * (ndim / 6) ** 2),
         'transform_acq_threshold': min(5, 2 * (ndim / 10)),  # default acquisition gate for adaptive kernel rotation
@@ -63,6 +60,7 @@ class BOBE:
         confidence_for_unbounded=0.9999995,
         gp: Optional[Surrogate] = None,
         nested_sampler: Optional[NestedSampler] = None,
+        mcmc_sampler: Optional[MCMCSampler] = None,
         n_cobaya_init: int = 4,
         n_sobol_init: int = 4,
         init_train_x=None,
@@ -107,6 +105,10 @@ class BOBE:
             Nested sampler instance used for periodic/final evidence evaluation
             (e.g. ``BlackjaxNSSampler()``, ``DynestySampler()``, or
             ``NessaiSampler()``). Defaults to ``BlackjaxNSSampler()`` (``nlive=1500``).
+        mcmc_sampler : MCMCSampler, optional
+            MCMC sampler instance used for posterior MC point generation in
+            WIPV/WIPStd acquisition and final MCMC fallback (e.g.
+            ``NUTSSampler(reweight=True)``). Defaults to ``NUTSSampler()``.
         n_cobaya_init : int, optional
             Number of initial points from Cobaya reference distribution. Default is 4.
         n_sobol_init : int, optional
@@ -149,6 +151,14 @@ class BOBE:
             )
         self.nested_sampler: NestedSampler = (
             nested_sampler if nested_sampler is not None else BlackjaxNSSampler()
+        )
+        if mcmc_sampler is not None and not isinstance(mcmc_sampler, MCMCSampler):
+            raise TypeError(
+                f"mcmc_sampler must be an MCMCSampler instance or None, "
+                f"got {type(mcmc_sampler).__name__}"
+            )
+        self.mcmc_sampler: MCMCSampler = (
+            mcmc_sampler if mcmc_sampler is not None else NUTSSampler()
         )
         if not (resume and resume_file is not None) and gp is None:
             raise ValueError(
@@ -210,6 +220,8 @@ class BOBE:
         self.results_manager.settings['use_clf'] = isinstance(self.gp, ClassifierMixin)
         self.results_manager.settings['nested_sampler'] = self.nested_sampler.name
         self.results_manager.settings['logz_err_method'] = self.nested_sampler.logz_err_method
+        self.results_manager.settings['mcmc_sampler'] = self.mcmc_sampler.name
+        self.results_manager.settings['mcmc_reweight'] = self.mcmc_sampler.reweight
         if isinstance(self.gp, ClassifierMixin) and 'Classifier Training' not in self.results_manager.phase_times:
             self.results_manager.phase_times['Classifier Training'] = 0.0
 
@@ -626,7 +638,8 @@ class BOBE:
         )
         self.n_points_since_last_fit += actual_points_added
 
-        if self._refit_gp_hyperparameters() and hasattr(self.gp, 'kernel'):
+        did_refit = self._refit_gp_hyperparameters()
+        if did_refit and hasattr(self.gp, 'kernel'):
             ls_str = "[" + ", ".join(f"{float(l):.4f}" for l in self.gp.kernel.lengthscales) + "]"
             log.info(
                 f"Updated GP hyperparameters: "
@@ -740,6 +753,8 @@ class BOBE:
             'gp_training_set_size': int(self.gp.train_x.shape[0]),
             'gp_final_best_loglike': float(self.best_f),
             'total_objective_evals': int(self.total_objective_evals),
+            'mcmc_fresh_calls': int(self.mcmc_sampler.fresh_calls),
+            'mcmc_reweight_hits': int(self.mcmc_sampler.reweight_hits),
         }
 
         if isinstance(self.gp, ClassifierMixin):
@@ -897,17 +912,11 @@ class BOBE:
         convergence_n_iters: int = 1,
         kl_convergence_threshold: float = 0.05,
         ei_goal: float = 1e-10,
-        do_final_ns: bool = False,
         fit_n_points: Optional[int] = None,
         batch_size: Optional[int] = None,
         ns_n_points: Optional[int] = None,
-        num_hmc_warmup: Optional[int] = None,
-        num_hmc_samples: Optional[int] = None,
         mc_points_size: Optional[int] = None,
         share_mc_points: bool = False,
-        thinning: int = 4,
-        num_chains: Optional[int] = None,
-        mc_points_method: str = 'NUTS',
         zeta_ei: float = 0.0,
         close_pool: bool = True,
     ):
@@ -935,30 +944,18 @@ class BOBE:
             posteriors for convergence. Default is 0.05.
         ei_goal : float, optional
             Goal value for EI/LogEI acquisition convergence. Default is 1e-10.
-        do_final_ns : bool, optional
-            Whether to run final nested sampling if not yet converged at budget limit. Default is False.
         fit_n_points : int, optional
             Refit GP hyperparameters after adding this many points to the GP.
         batch_size : int, optional
             Batch size for WIPV/WIPStd acquisition.
         ns_n_points : int, optional
             Minimum objective evaluations between periodic nested sampling runs.
-        num_hmc_warmup : int, optional
-            Number of NUTS warmup steps.
-        num_hmc_samples : int, optional
-            Number of NUTS samples per chain.
         mc_points_size : int, optional
             Number of MC points subsampled for WIPV/WIPStd evaluation.
         share_mc_points : bool, optional
             WIPV/WIPStd batches only. If False (default), every point of a batch is
             chosen on a freshly drawn subset of ``mc_points_size`` MC points. If True,
             one subset is shared by the whole batch (cheaper, less exploration).
-        thinning : int, optional
-            Thinning factor for NUTS samples. Default is 4.
-        num_chains : int, optional
-            Number of NUTS chains.
-        mc_points_method : str, optional
-            Method for generating MC points: ``'NUTS'`` or ``'uniform'``. Default is ``'NUTS'``.
         zeta_ei : float, optional
             Exploration parameter for EI/LogEI acquisition. Default is 0.0.
         close_pool : bool, optional
@@ -988,19 +985,11 @@ class BOBE:
         fit_n_points = fit_n_points if fit_n_points is not None else dim_defaults['fit_n_points']
         batch_size = batch_size if batch_size is not None else dim_defaults['batch_size']
         ns_n_points = ns_n_points if ns_n_points is not None else dim_defaults['ns_n_points']
-        num_hmc_warmup = num_hmc_warmup if num_hmc_warmup is not None else dim_defaults['num_hmc_warmup']
-        num_hmc_samples = num_hmc_samples if num_hmc_samples is not None else dim_defaults['num_hmc_samples']
         mc_points_size = mc_points_size if mc_points_size is not None else dim_defaults['mc_points_size']
-        num_chains = num_chains if num_chains is not None else dim_defaults['num_chains']
         logz_threshold = logz_threshold if logz_threshold is not None else dim_defaults['logz_threshold']
 
         kernel_rotation = getattr(self.gp, 'kernel_rotation', None)
         if kernel_rotation is not None and kernel_rotation.adaptive:
-            if mc_points_method.lower() == 'uniform':
-                raise ValueError(
-                    "Adaptive kernel rotation requires posterior MC samples; "
-                    "mc_points_method='uniform' is not supported"
-                )
             if kernel_rotation.acq_threshold is None:
                 kernel_rotation.acq_threshold = dim_defaults['transform_acq_threshold']
 
@@ -1093,7 +1082,6 @@ class BOBE:
 
         self.convergence_n_iters = convergence_n_iters
         self.ei_goal_log = np.log(ei_goal)
-        self.do_final_ns = do_final_ns
 
         self.fit_n_points = fit_n_points
         self.ns_n_points = ns_n_points
@@ -1101,13 +1089,8 @@ class BOBE:
 
         self.n_points_since_last_fit = 0
         self.n_points_since_last_ns = 0
-        self.num_hmc_warmup = num_hmc_warmup
-        self.num_hmc_samples = num_hmc_samples
         self.mc_points_size = mc_points_size
         self.share_mc_points = share_mc_points
-        self.hmc_thinning = thinning
-        self.hmc_num_chains = num_chains
-        self.mc_points_method = mc_points_method
         self.zeta_ei = zeta_ei
 
         # Adjust batch_size for MPI load balancing (Public uses static dispatch by default where all ranks evaluate)
@@ -1143,17 +1126,11 @@ class BOBE:
             'kl_convergence_threshold': kl_convergence_threshold,
             'convergence_n_iters': convergence_n_iters,
             'ei_goal': ei_goal,
-            'do_final_ns': do_final_ns,
             'fit_n_points': fit_n_points,
             'batch_size': batch_size,
             'ns_n_points': ns_n_points,
-            'num_hmc_warmup': num_hmc_warmup,
-            'num_hmc_samples': num_hmc_samples,
             'mc_points_size': mc_points_size,
             'share_mc_points': share_mc_points,
-            'thinning': thinning,
-            'num_chains': num_chains,
-            'mc_points_method': mc_points_method,
             'zeta_ei': zeta_ei,
         })
 
@@ -1265,6 +1242,21 @@ class BOBE:
 
         self.current_iteration = ii
 
+    def _sample_mc(self) -> Dict[str, Any]:
+        """Generate or reweight unit-cube MC points for WIPV/WIPStd acquisition."""
+        self.results_manager.start_timing('MCMC Sampling')
+        try:
+            return self.mcmc_sampler.run(
+                self.gp,
+                min_ess_floor=self.mc_points_size,
+                rng=self.np_rng,
+                rng_key=get_new_jax_key(),
+            )
+            # NOTE: Nested sampling for Monte Carlo acquisition point generation is
+            # disabled for now and will be revisited in a future change.
+        finally:
+            self.results_manager.end_timing('MCMC Sampling')
+
     def run_weighted_integrated_posterior(self, acq_func_class, ii: int = 0):
         """
         Run the optimization loop for Weighted Integrated Posterior acquisition
@@ -1280,20 +1272,9 @@ class BOBE:
         acq_name = self.acquisition.name
 
         current_evals = self.total_objective_evals
-        self.results_manager.start_timing('MCMC Sampling')
-        self.mc_samples = get_mc_samples(
-            self.gp,
-            warmup_steps=self.num_hmc_warmup,
-            num_samples=self.num_hmc_samples,
-            thinning=self.hmc_thinning,
-            num_chains=self.hmc_num_chains,
-            np_rng=self.np_rng,
-            rng_key=get_new_jax_key(),
-            method=self.mc_points_method,
-            # nested_sampler=self.nested_sampler,  # Revisit NS for MC acquisition in a future change
-        )
-        self.results_manager.end_timing('MCMC Sampling')
-        self.ns_samples = None
+        self.mcmc_sampler.reset()
+        self.nested_sampler.reset()
+        self._sample_mc()
         logz_keys = ['mean', 'upper', 'lower', 'dlogz_sampler']
         _ns_evals_last = 0
 
@@ -1304,7 +1285,7 @@ class BOBE:
             if verbose:
                 log.info(f"Iteration {ii} of {acq_name}, objective evals {current_evals}/{self.max_evals}")
 
-            acq_kwargs = {'mc_samples': self.mc_samples, 'mc_points_size': self.mc_points_size}
+            acq_kwargs = {'mc_samples': self.mcmc_sampler.samples, 'mc_points_size': self.mc_points_size}
             new_pts_u, acq_vals = self.get_next_batch(
                 acq_kwargs,
                 n_batch=self.batch_size,
@@ -1319,20 +1300,7 @@ class BOBE:
             self.update_gp(new_pts_u, new_vals, step=ii)
             self.results_manager.update_best_loglike(ii, self.best_f)
 
-            # Update MC samples every iteration
-            self.results_manager.start_timing('MCMC Sampling')
-            self.mc_samples = get_mc_samples(
-                self.gp,
-                warmup_steps=self.num_hmc_warmup,
-                num_samples=self.num_hmc_samples,
-                thinning=self.hmc_thinning,
-                num_chains=self.hmc_num_chains,
-                method=self.mc_points_method,
-                np_rng=self.np_rng,
-                rng_key=get_new_jax_key(),
-                # nested_sampler=self.nested_sampler,  # Revisit NS for MC acquisition in a future change
-            )
-            self.results_manager.end_timing('MCMC Sampling')
+            self._sample_mc()
 
             if verbose:
                 log.info(
@@ -1348,7 +1316,7 @@ class BOBE:
             # Adaptive kernel rotation check
             if getattr(self.gp, 'has_adaptive_kernel_rotation', False):
                 did_update = self.gp.try_update_kernel_rotation(
-                    mc_samples=self.mc_samples,
+                    mc_samples=self.mcmc_sampler.samples,
                     acq_val=mean_acq_val,
                     step=ii,
                     current_evals=current_evals,
@@ -1372,28 +1340,24 @@ class BOBE:
                 _ns_evals_last = current_evals
                 log.info(f"Periodic nested sampling triggered at eval {current_evals}")
                 self.results_manager.start_timing('Nested Sampling')
-                periodic_dlogz = 0.025 if self.nested_sampler.dlogz is None else None
                 ns_samples, logz_dict, ns_success = self.nested_sampler.run(
                     gp=self.gp,
-                    mode='conv',
-                    dlogz=periodic_dlogz,
                     rng=self.np_rng,
                     rng_key=get_new_jax_key(),
                 )
                 self.results_manager.end_timing('Nested Sampling')
                 if ns_success:
-                    self.ns_samples = ns_samples
                     logz_str = ", ".join(f"{k}={logz_dict[k]:.4f}" for k in logz_keys if k in logz_dict)
                     log.info(f"Periodic NS LogZ: {logz_str}")
                     self.results_dict['logz'] = logz_dict
-                    # Replace mc_samples with equal-weighted unit-cube NS samples for next acquisition step
-                    self.mc_samples = {
-                        'x': self.ns_samples['eq_x'],
-                        'logp': self.ns_samples['eq_logl'],
-                        'method': 'nested',
-                    }
+                    # Seed MCMC sampler with equal-weighted unit-cube NS samples for next acquisition step
+                    eq_x = ns_samples['eq_x']
+                    eq_logl = ns_samples['eq_logl']
+                    self.mcmc_sampler.seed_samples(
+                        eq_x, eq_logl, gp=self.gp, method='nested'
+                    )
                     self.converged = self.check_convergence_logz(
-                        ii, logz_dict, self.ns_samples['eq_x'], self.ns_samples['eq_logl']
+                        ii, logz_dict, eq_x, eq_logl
                     )
                     if self.converged:
                         self.termination_reason = "LogZ converged (periodic NS)"
@@ -1407,54 +1371,18 @@ class BOBE:
 
         self.current_iteration = ii
 
-        # Final nested sampling if not yet converged and do_final_ns is True
-        if self.do_final_ns and not self.converged:
-            self.results_manager.start_timing('GP Training')
-            self._refit_gp_hyperparameters(
-                force=True,
-                reason="before final nested sampling",
-            )
-            self.results_manager.end_timing('GP Training')
-
-            log.info("Final Nested Sampling")
-            self.results_manager.start_timing('Nested Sampling')
-            final_dlogz = 0.01 if self.nested_sampler.dlogz is None else None
-            ns_samples, logz_dict, ns_success = self.nested_sampler.run(
-                gp=self.gp,
-                mode='convergence',
-                dlogz=final_dlogz,
-                rng=self.np_rng,
-                rng_key=get_new_jax_key(),
-            )
-            self.results_manager.end_timing('Nested Sampling')
-            logz_str = ", ".join(f"{k}={logz_dict[k]:.4f}" for k in logz_keys if k in logz_dict)
-            log.info(f"Final LogZ: {logz_str}")
-            if ns_success:
-                self.ns_samples = ns_samples
-                log.info("Using nested sampling results")
-                self.converged = self.check_convergence_logz(
-                    ii + 1, logz_dict, self.ns_samples['eq_x'], self.ns_samples['eq_logl']
-                )
-                self.results_dict['logz'] = logz_dict
-                if self.converged:
-                    self.termination_reason = "LogZ converged"
-                    self.results_dict['termination_reason'] = self.termination_reason
-        else:
-            log.info("Skipping final nested sampling")
-
-        if self.ns_samples is None:
+        if self.nested_sampler.samples is None:
             log.info(
                 "No nested sampling results found or nested sampling unsuccessful, "
                 "MC samples from HMC/MCMC will be used instead."
             )
             self.results_manager.start_timing('MCMC Sampling')
-            mc_samples = get_mc_samples(
+            base_n = self.mcmc_sampler.resolve_settings(self.ndim).get("num_samples")
+            mc_samples = self.mcmc_sampler.run(
                 self.gp,
-                warmup_steps=self.num_hmc_warmup,
-                num_samples=8 * self.num_hmc_samples,
-                thinning=self.hmc_thinning,
-                method="NUTS",
-                np_rng=self.np_rng,
+                force_resample=True,
+                num_samples=8 * base_n if base_n is not None else None,
+                rng=self.np_rng,
                 rng_key=get_new_jax_key(),
             )
             self.results_manager.end_timing('MCMC Sampling')
@@ -1463,9 +1391,16 @@ class BOBE:
             loglikes = mc_samples['logp']
         else:
             log.info("Using nested sampling results for final samples and logZ estimation.")
-            samples = np.asarray(scale_from_unit(self.ns_samples['x'], self.loglikelihood.param_bounds))
-            weights = self.ns_samples['weights']
-            loglikes = self.ns_samples['logl']
+            ns_samples = self.nested_sampler.samples
+            samples = np.asarray(scale_from_unit(ns_samples['x'], self.loglikelihood.param_bounds))
+            weights = ns_samples['weights']
+            loglikes = ns_samples['logl']
+
+        if self.mcmc_sampler.reweight_hits > 0:
+            log.info(
+                f"MCMC summary: {self.mcmc_sampler.fresh_calls} fresh runs, "
+                f"{self.mcmc_sampler.reweight_hits} reweighted steps."
+            )
 
         self.samples_dict = {
             'x': samples,

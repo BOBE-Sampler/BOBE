@@ -15,7 +15,7 @@ import pytest
 import sys
 import tempfile
 import shutil
-from BOBE import BOBE, GP, ClassifierGP, SVMClassifier, RBFKernel
+from BOBE import BOBE, GP, ClassifierGP, NUTSSampler, SVMClassifier, RBFKernel
 
 pytestmark = pytest.mark.slow
 
@@ -50,6 +50,7 @@ def _run_bobe(
         param_bounds=param_bounds,
         likelihood_name=f"determinism_{acq}_{seed}",
         gp=gp,
+        mcmc_sampler=NUTSSampler(warmup_steps=16, num_samples=32, thinning=2, num_chains=2),
         n_sobol_init=4,
         save=False,
         save_dir=save_dir,
@@ -79,8 +80,6 @@ def _run_bobe(
         ns_n_points=100,
         batch_size=2,
         mc_points_size=32,
-        mc_points_method='uniform',
-        do_final_ns=False,
     )
 
 

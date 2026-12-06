@@ -29,10 +29,9 @@ class DynestySampler(NestedSampler):
     nlive : int, optional
         Number of live points (defaults to BOBE's dimension-based scaling).
     dlogz : float, optional
-        Log-evidence stopping tolerance.
+        Log-evidence stopping tolerance. Default is ``0.05``.
     maxcall : int, optional
-        Maximum log-likelihood calls (default ``5_000_000``, capped at
-        ``2_000_000`` in ``'acq'`` mode).
+        Maximum log-likelihood calls (default ``5_000_000``).
     sample_method : str, optional
         Dynesty proposal method (default ``'rwalk'``).
     print_progress : bool, optional
@@ -52,7 +51,7 @@ class DynestySampler(NestedSampler):
         self,
         *,
         nlive: Optional[int] = None,
-        dlogz: Optional[float] = None,
+        dlogz: float = 0.05,
         maxcall: Optional[int] = int(5e6),
         sample_method: str = "rwalk",
         print_progress: bool = True,
@@ -78,12 +77,11 @@ class DynestySampler(NestedSampler):
         *,
         nlive: int,
         dlogz: float,
-        mode: str,
         rng: np.random.Generator,
         rng_key: jax.Array,
     ) -> Dict[str, Any]:
         del rng_key
-        eff_maxcall = min(self.maxcall, int(2e6)) if (mode == "acq" and self.maxcall) else self.maxcall
+        eff_maxcall = self.maxcall
         show_progress = False if is_cluster_environment() else self.print_progress
 
         log.info("Running Nested Sampling using Dynesty...")

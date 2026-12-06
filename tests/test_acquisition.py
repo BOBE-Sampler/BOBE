@@ -358,9 +358,25 @@ def test_wip_acquisitions_and_mc_points():
     assert pt_s.shape == (2,) and np.isfinite(val_s)
 
     mc_with_nans = {"x": np.array([[0.1, 0.2], [np.nan, 0.3], [0.4, 0.5], [0.6, 0.7]])}
-    pts = get_mc_points(mc_with_nans, mc_points_size=10, rng=np.random.default_rng(0))
+    pts, wts = get_mc_points(mc_with_nans, mc_points_size=10, rng=np.random.default_rng(0))
     assert pts.shape == (3, 2)
+    np.testing.assert_allclose(wts, np.full(3, 1.0 / 3.0))
     assert np.all(np.isfinite(pts))
+
+    mc_weighted = {
+        "x": np.array([[0.1, 0.2], [np.nan, 0.3], [0.4, 0.5], [0.6, 0.7], [0.8, 0.9]]),
+        "weights": np.array([2.0, 1.0, 0.0, 3.0, 5.0]),
+    }
+    w_pts, w_wts = get_mc_points(mc_weighted, mc_points_size=10, rng=np.random.default_rng(0))
+    assert w_pts.shape == (3, 2)
+    assert w_wts.shape == (3,)
+    assert np.isclose(np.sum(w_wts), 1.0)
+    assert np.all(w_wts > 0.0)
+
+    with pytest.raises(ValueError, match="non-negative"):
+        get_mc_points({"x": np.array([[0.1, 0.2], [0.3, 0.4]]), "weights": np.array([1.0, -0.1])})
+    with pytest.raises(ValueError, match="does not match"):
+        get_mc_points({"x": np.array([[0.1, 0.2], [0.3, 0.4]]), "weights": np.array([1.0])})
 
 
 def test_pure_jax_erfcx_and_log1mexp():
@@ -457,7 +473,7 @@ def test_wip_small_n_batch_with_continuous_refinement(variant, share_mc_points):
         assert vals[1] <= vals[0] + 1e-12 and vals[2] <= vals[1] + 1e-12
 
 
-def test_share_mc_points_defaults_and_bo_plumbing(tmp_path):
+def test_share_mc_points_defaults_and_bo_plumbing(tmp_path, fast_mcmc_sampler):
     assert WIPStd().share_mc_points is False
     assert WIPV(share_mc_points=True).share_mc_points is True
 
@@ -469,6 +485,7 @@ def test_share_mc_points_defaults_and_bo_plumbing(tmp_path):
         param_list=["x0", "x1"],
         param_bounds=np.array([[-1.0, -1.0], [1.0, 1.0]]),
         gp=GP(kernel=RBFKernel()),
+        mcmc_sampler=fast_mcmc_sampler,
         n_sobol_init=4,
         save_dir=str(tmp_path),
         save=False,
@@ -478,11 +495,8 @@ def test_share_mc_points_defaults_and_bo_plumbing(tmp_path):
         min_evals=4,
         max_evals=6,
         batch_size=2,
-        mc_points_method="uniform",
-        num_hmc_samples=32,
         mc_points_size=16,
         share_mc_points=True,
-        do_final_ns=False,
     )
     assert bobe.acquisition.share_mc_points is True
     assert bobe.results_manager.settings["share_mc_points"] is True
@@ -536,6 +550,65 @@ def test_acquisition_optimization_settings_consistent():
             gp, n_batch=1, acq_kwargs=acq_kwargs, maxiter=17, n_restarts=3, rng=np.random.default_rng(0)
         )
         assert recorded[2] == (17, 3, 3)
+
+
+@pytest.mark.parametrize("acq_cls", [WIPV, WIPStd])
+def test_wip_weighted_acquisition_values_grads_and_batch(acq_cls):
+    """WIPV/WIPStd accept weights in fun, scan, get_next_point, and get_next_batch."""
+    gp = _make_wip_gp(n=30, d=2, seed=5, noise=1e-4, lengthscale=0.2)
+    pool = _make_mc_pool(m=24, d=2, seed=6)
+    cache = gp.precompute_fantasy_cache(pool)
+    acq = acq_cls()
+    cand = jnp.array([0.45, 0.55])
+
+    # Uniform weights match unweighted exactly
+    unweighted = acq.fun(cand, gp, mc_points=pool, cache=cache)
+    uniform_w = jnp.full(pool.shape[0], 3.5)
+    weighted_uniform = acq.fun(cand, gp, mc_points=pool, cache=cache, mc_weights=uniform_w)
+    np.testing.assert_allclose(weighted_uniform, unweighted, rtol=1e-12)
+
+    # Non-uniform weights match explicit weighted average of var / std
+    rng = np.random.default_rng(7)
+    raw_w = rng.exponential(scale=1.0, size=pool.shape[0])
+    norm_w = raw_w / np.sum(raw_w)
+    fvar = np.asarray(gp.fantasy_var(cand, pool, cache))
+    expected = float(np.sum(norm_w * (fvar if acq_cls is WIPV else np.sqrt(fvar))))
+    got = float(acq.fun(cand, gp, mc_points=pool, cache=cache, mc_weights=jnp.asarray(raw_w)))
+    np.testing.assert_allclose(got, expected, rtol=1e-12)
+
+    # Autodiff gradient w.r.t. candidate x is finite and matches finite differences
+    grad = np.asarray(jax.grad(acq.fun)(cand, gp, mc_points=pool, cache=cache, mc_weights=jnp.asarray(norm_w)))
+    assert np.all(np.isfinite(grad))
+    eps = 1e-6
+    for j in range(2):
+        step = np.zeros(2)
+        step[j] = eps
+        f_plus = float(acq.fun(cand + step, gp, mc_points=pool, cache=cache, mc_weights=jnp.asarray(norm_w)))
+        f_minus = float(acq.fun(cand - step, gp, mc_points=pool, cache=cache, mc_weights=jnp.asarray(norm_w)))
+        np.testing.assert_allclose(grad[j], (f_plus - f_minus) / (2 * eps), rtol=1e-5, atol=1e-7)
+
+    # One-hot weight concentrates selection onto the weighted point in scan-only mode
+    one_hot = np.full(pool.shape[0], 1e-12)
+    target_idx = 7
+    one_hot[target_idx] = 1.0
+    acq_scan = acq_cls(optimize_until_size=0)
+    pt, _ = acq_scan.get_next_point(
+        gp,
+        acq_kwargs={"mc_samples": {"x": np.asarray(pool), "weights": one_hot}, "mc_points_size": pool.shape[0]},
+        rng=np.random.default_rng(0),
+    )
+    np.testing.assert_allclose(pt, np.asarray(pool[target_idx]))
+
+    # Greedy batch with weights matches base-class copy-and-update in scan-only mode
+    for share, mc_size in ((False, 16), (True, pool.shape[0])):
+        acq_b = acq_cls(share_mc_points=share, optimize_until_size=0)
+        acq_kwargs = {"mc_samples": {"x": np.asarray(pool), "weights": raw_w}, "mc_points_size": mc_size}
+        new_x, new_vals = acq_b.get_next_batch(gp, n_batch=3, acq_kwargs=acq_kwargs, rng=np.random.default_rng(0))
+        old_x, old_vals = AcquisitionFunction.get_next_batch(
+            acq_b, gp, n_batch=3, acq_kwargs=acq_kwargs, rng=np.random.default_rng(0)
+        )
+        np.testing.assert_allclose(new_x, old_x)
+        np.testing.assert_allclose(new_vals[0], old_vals[0], rtol=1e-9)
 
 
 def run_all_tests():

@@ -34,6 +34,7 @@ class NessaiSampler(NestedSampler):
         Number of live points (defaults to BOBE's dimension-based scaling).
     dlogz : float, optional
         Stopping criterion forwarded as ``stopping`` to ``FlowSampler``.
+        Default is ``0.05``.
     n_batch : int, optional
         Fixed padded batch size for JIT-compiled JAX evaluation (default ``512``).
     importance_nested_sampler : bool, optional
@@ -55,7 +56,7 @@ class NessaiSampler(NestedSampler):
         self,
         *,
         nlive: Optional[int] = None,
-        dlogz: Optional[float] = None,
+        dlogz: float = 0.05,
         n_batch: int = 512,
         importance_nested_sampler: bool = False,
         smooth_infeasible: bool = True,
@@ -81,11 +82,10 @@ class NessaiSampler(NestedSampler):
         *,
         nlive: int,
         dlogz: float,
-        mode: str,
         rng: np.random.Generator,
         rng_key: jax.Array,
     ) -> Dict[str, Any]:
-        del mode, rng_key
+        del rng_key
         try:
             from nessai.flowsampler import FlowSampler  # type: ignore
             from nessai.model import Model  # type: ignore

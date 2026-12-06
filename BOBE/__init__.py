@@ -55,6 +55,8 @@ from .samplers import (
     DynestySampler,
     BlackjaxNSSampler,
     NessaiSampler,
+    MCMCSampler,
+    NUTSSampler,
 )
 
 # Likelihood interfaces
@@ -103,6 +105,8 @@ __all__ = [
     "DynestySampler",
     "BlackjaxNSSampler",
     "NessaiSampler",
+    "MCMCSampler",
+    "NUTSSampler",
     # Utilities
     "get_dimension_based_defaults",
     # Likelihood classes

@@ -37,7 +37,7 @@ class BlackjaxNSSampler(NestedSampler):
     num_inner_steps : int, optional
         Slice steps per replacement particle. Defaults to ``max(20, 3 * ndim)``.
     dlogz : float, optional
-        Stopping tolerance in nats of remaining log-evidence.
+        Stopping tolerance in nats of remaining log-evidence. Default is ``0.05``.
     max_iterations : int, optional
         Hard cap on nested-sampling iterations. Default is ``100_000``.
     n_evidence_draws : int, optional
@@ -61,7 +61,7 @@ class BlackjaxNSSampler(NestedSampler):
         num_delete: Optional[int] = None,
         delete_fraction: float = 0.25,
         num_inner_steps: Optional[int] = None,
-        dlogz: Optional[float] = None,
+        dlogz: float = 0.05,
         max_iterations: int = 100_000,
         n_evidence_draws: int = 100,
         smooth_infeasible: bool = True,
@@ -88,11 +88,10 @@ class BlackjaxNSSampler(NestedSampler):
         *,
         nlive: int,
         dlogz: float,
-        mode: str,
         rng: np.random.Generator,
         rng_key: jax.Array,
     ) -> Dict[str, Any]:
-        del mode, rng
+        del rng
         try:
             import blackjax.ns.nss as nss
             from blackjax.ns import utils as ns_utils

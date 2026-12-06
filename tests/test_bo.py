@@ -17,6 +17,7 @@ from BOBE import (
     ClassifierGP,
     GP,
     MaternKernel,
+    NUTSSampler,
     PrincipalAxesTransform,
     RBFKernel,
     SVMClassifier,
@@ -116,6 +117,7 @@ def test_bobe_wipstd_2d(tmp_path):
         param_bounds=param_bounds,
         likelihood_name="himmelblau_test",
         gp=GP(kernel=RBFKernel()),
+        mcmc_sampler=NUTSSampler(warmup_steps=32, num_samples=64, thinning=2, num_chains=2),
         n_sobol_init=4,
         save=True,
         save_dir=str(tmp_path),
@@ -134,7 +136,6 @@ def test_bobe_wipstd_2d(tmp_path):
         ns_n_points=12,
         batch_size=2,
         mc_points_size=32,
-        mc_points_method='uniform',
     )
     if results is None:
         return
@@ -166,6 +167,7 @@ def test_bobe_with_classifier(tmp_path):
         param_bounds=param_bounds,
         likelihood_name="rosenbrock_clf_test",
         gp=gp,
+        mcmc_sampler=NUTSSampler(warmup_steps=32, num_samples=64, thinning=2, num_chains=2),
         n_sobol_init=4,
         save=False,
         save_dir=str(tmp_path),
@@ -182,12 +184,7 @@ def test_bobe_with_classifier(tmp_path):
         fit_n_points=6,
         ns_n_points=100,
         batch_size=2,
-        num_hmc_warmup=32,
-        num_hmc_samples=64,
-        thinning=2,
-        num_chains=2,
         mc_points_size=32,
-        do_final_ns=False,
     )
     if results is None:
         return
@@ -346,7 +343,7 @@ def test_dual_logz_and_kl_convergence_gating(tmp_path):
         bobe.close()
 
 
-def test_unified_checkpoint_resume_and_load_results(tmp_path):
+def test_unified_checkpoint_resume_and_load_results(tmp_path, fast_mcmc_sampler):
     """Unified .pkl checkpointing, BOBEResults.load_results, and mid-run resume."""
     param_bounds = np.array([[-2.0, -2.0], [2.0, 2.0]])
     bobe = BOBE(
@@ -355,6 +352,7 @@ def test_unified_checkpoint_resume_and_load_results(tmp_path):
         param_bounds=param_bounds,
         likelihood_name='resume_test',
         gp=GP(kernel=RBFKernel()),
+        mcmc_sampler=fast_mcmc_sampler,
         n_sobol_init=4,
         save=True,
         save_dir=str(tmp_path),
@@ -373,8 +371,6 @@ def test_unified_checkpoint_resume_and_load_results(tmp_path):
         ns_n_points=2,
         batch_size=1,
         mc_points_size=32,
-        mc_points_method='uniform',
-        do_final_ns=False,
     )
 
     pkl_file = tmp_path / 'resume_test.pkl'
@@ -404,6 +400,7 @@ def test_unified_checkpoint_resume_and_load_results(tmp_path):
         param_list=['x', 'y'],
         param_bounds=param_bounds,
         likelihood_name='resume_test',
+        mcmc_sampler=fast_mcmc_sampler,
         resume=True,
         resume_file=str(tmp_path / 'resume_test'),
         save=True,
@@ -430,14 +427,12 @@ def test_unified_checkpoint_resume_and_load_results(tmp_path):
         ns_n_points=50,
         batch_size=1,
         mc_points_size=32,
-        mc_points_method='uniform',
-        do_final_ns=False,
     )
     assert res2['results_manager'].gp_info['total_objective_evals'] == 10
     assert resumed.current_iteration == bobe.current_iteration + 2
 
 
-def test_already_converged_resume_skips_or_continues(tmp_path):
+def test_already_converged_resume_skips_or_continues(tmp_path, fast_mcmc_sampler):
     """Already-converged resume skips when threshold is not stricter and continues when stricter."""
     param_bounds = np.array([[-2.0, -2.0], [2.0, 2.0]])
     bobe = BOBE(
@@ -485,7 +480,7 @@ def test_already_converged_resume_skips_or_continues(tmp_path):
         save_dir=str(tmp_path),
         verbosity='ERROR',
     )
-    out_skip = r_skip.run(acq='wipstd', logz_threshold=0.2, max_evals=10, mc_points_method='uniform')
+    out_skip = r_skip.run(acq='wipstd', logz_threshold=0.2, max_evals=10)
     assert out_skip['termination_reason'] == "Already converged in previous run"
     assert summary_path.stat().st_mtime == mtime_before
     assert len(out_skip['samples']['x']) == 20
@@ -496,6 +491,7 @@ def test_already_converged_resume_skips_or_continues(tmp_path):
         param_list=['x', 'y'],
         param_bounds=param_bounds,
         likelihood_name='already_conv',
+        mcmc_sampler=fast_mcmc_sampler,
         resume=True,
         resume_file=str(tmp_path / 'already_conv'),
         save=True,
@@ -511,14 +507,12 @@ def test_already_converged_resume_skips_or_continues(tmp_path):
         max_gp_size=20,
         batch_size=1,
         mc_points_size=32,
-        mc_points_method='uniform',
-        do_final_ns=False,
     )
     assert out_cont['termination_reason'] == "Maximum evaluations reached"
     assert r_cont.total_objective_evals == 6
 
 
-def test_multiphase_run_close_pool_and_no_tuple_acq(tmp_path):
+def test_multiphase_run_close_pool_and_no_tuple_acq(tmp_path, fast_mcmc_sampler):
     """Chaining run(..., close_pool=False) across EI -> WIPStd and idempotent close()."""
     param_bounds = np.array([[-2.0, -2.0], [2.0, 2.0]])
     bobe = BOBE(
@@ -527,6 +521,7 @@ def test_multiphase_run_close_pool_and_no_tuple_acq(tmp_path):
         param_bounds=param_bounds,
         likelihood_name='multiphase_test',
         gp=GP(kernel=RBFKernel()),
+        mcmc_sampler=fast_mcmc_sampler,
         n_sobol_init=4,
         save=True,
         save_dir=str(tmp_path),
@@ -557,8 +552,6 @@ def test_multiphase_run_close_pool_and_no_tuple_acq(tmp_path):
         max_gp_size=20,
         batch_size=1,
         mc_points_size=32,
-        mc_points_method='uniform',
-        do_final_ns=False,
         close_pool=False,
     )
     assert not bobe.pool._closed

@@ -17,6 +17,7 @@ from BOBE.gp import GP
 from BOBE.clf import SVMClassifier
 from BOBE.clf_gp import ClassifierGP
 from BOBE.kernels import RBFKernel, MaternKernel
+from BOBE.samplers import NUTSSampler
 from BOBE.transforms import PrincipalAxesTransform
 
 
@@ -522,29 +523,6 @@ def test_rotation_refit_uses_shared_gp_fit_policy(
     assert bobe.n_points_since_last_fit == 0
 
 
-def test_bobe_adaptive_rotation_rejects_uniform_mc_method(tmp_path):
-    def loglike(x):
-        return float(-0.5 * np.sum(np.asarray(x) ** 2))
-
-    transform = PrincipalAxesTransform(max_updates=2, acq_threshold=1.0)
-    gp = GP(kernel=RBFKernel(input_transform=transform))
-    bobe = BOBE(
-        loglikelihood=loglike,
-        param_list=["x", "y"],
-        param_bounds=np.array([[-3.0, -3.0], [3.0, 3.0]]),
-        gp=gp,
-        n_sobol_init=8,
-        save=False,
-        save_dir=str(tmp_path),
-        seed=42,
-    )
-    try:
-        with pytest.raises(ValueError, match="mc_points_method='uniform'"):
-            bobe.run(acq="wipv", mc_points_method="uniform", max_evals=10)
-    finally:
-        bobe.pool.close()
-
-
 @pytest.mark.slow
 def test_bobe_end_to_end_adaptive_kernel_rotation(tmp_path):
     # Correlated 2D Gaussian log-likelihood
@@ -567,6 +545,7 @@ def test_bobe_end_to_end_adaptive_kernel_rotation(tmp_path):
         param_list=["x", "y"],
         param_bounds=np.array([[-4.0, -4.0], [4.0, 4.0]]),
         gp=gp,
+        mcmc_sampler=NUTSSampler(warmup_steps=32, num_samples=64, thinning=2, num_chains=2),
         n_sobol_init=8,
         save=False,
         save_dir=str(tmp_path),
@@ -581,12 +560,7 @@ def test_bobe_end_to_end_adaptive_kernel_rotation(tmp_path):
         batch_size=2,
         logz_threshold=1e-6,
         ns_n_points=100,
-        num_hmc_warmup=32,
-        num_hmc_samples=64,
-        thinning=2,
-        num_chains=2,
         mc_points_size=32,
-        do_final_ns=False,
     )
 
     assert gp.kernel_rotation.acq_threshold == pytest.approx(expected_default_thresh)
@@ -606,6 +580,7 @@ def test_bobe_end_to_end_adaptive_kernel_rotation(tmp_path):
         param_list=["x", "y"],
         param_bounds=np.array([[-4.0, -4.0], [4.0, 4.0]]),
         gp=gp2,
+        mcmc_sampler=NUTSSampler(warmup_steps=32, num_samples=64, thinning=2, num_chains=2),
         n_sobol_init=8,
         save=False,
         save_dir=str(tmp_path),
@@ -618,12 +593,7 @@ def test_bobe_end_to_end_adaptive_kernel_rotation(tmp_path):
         batch_size=2,
         logz_threshold=1e-6,
         ns_n_points=100,
-        num_hmc_warmup=32,
-        num_hmc_samples=64,
-        thinning=2,
-        num_chains=2,
         mc_points_size=32,
-        do_final_ns=False,
     )
     assert gp2.kernel_rotation.update_count >= 1
     assert not np.allclose(gp2.kernel_rotation.rotation, np.eye(2))

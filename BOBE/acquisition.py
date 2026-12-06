@@ -2,13 +2,10 @@ from typing import Any, List, Optional, Dict, Tuple
 import jax
 import jax.numpy as jnp
 import numpy as np
-from scipy.stats import qmc
 from jax.scipy.stats import norm
 from .optim import optimize_optax, optimize_optax_vmap, optimize_scipy
 from .utils.log import get_logger
 from .utils.seed import get_numpy_rng
-from .samplers import sample_GP_NUTS
-# from .samplers import BlackjaxNSSampler, NestedSampler  # Revisit NS for MC acquisition in a future change
 from .gp import GP
 log = get_logger("acq")
 
@@ -425,26 +422,32 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         self.share_mc_points = share_mc_points
         self.optimize_until_size = optimize_until_size
 
-    def _reduce(self, var):
+    def _reduce(self, var, weights=None):
         """Collapse fantasy variances over the MC points (last axis) into the acquisition value."""
         raise NotImplementedError
 
-    def fun(self, x, gp, mc_points=None, cache=None):
-        return self._reduce(gp.fantasy_var(new_x=x, mc_points=mc_points, cache=cache))
+    def fun(self, x, gp, mc_points=None, cache=None, mc_weights=None):
+        return self._reduce(
+            gp.fantasy_var(new_x=x, mc_points=mc_points, cache=cache),
+            weights=mc_weights,
+        )
 
     @staticmethod
     def _draw_mc_points(acq_kwargs, rng):
         mc_samples = acq_kwargs.get('mc_samples')
         mc_points_size = acq_kwargs.get('mc_points_size', 128)
-        return jnp.asarray(get_mc_points(mc_samples, mc_points_size=mc_points_size, rng=rng))
+        pts, weights = get_mc_points(mc_samples, mc_points_size=mc_points_size, rng=rng)
+        return jnp.asarray(pts), jnp.asarray(weights)
 
-    def _select_point(self, gp, mc_points, cache, n_conditioning, maxiter, n_restarts, verbose):
+    def _select_point(
+        self, gp, mc_points, mc_weights, cache, n_conditioning, maxiter, n_restarts, verbose
+    ):
         """
         Score every MC point as a candidate, then (when ``optimize_until_size``
         is ``None`` or ``n_conditioning <= optimize_until_size``) refine the
         best one with the continuous optimizer.
         """
-        acq_vals = self._reduce(gp.fantasy_var_scan(mc_points, cache))
+        acq_vals = self._reduce(gp.fantasy_var_scan(mc_points, cache), weights=mc_weights)
 
         best_idx = int(jnp.argmin(acq_vals))
         acq_val_min = float(acq_vals[best_idx])
@@ -464,7 +467,7 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         return self.acq_optimize(
             fun=self.fun,
             fun_args=(gp,),
-            fun_kwargs={'mc_points': mc_points, 'cache': cache},
+            fun_kwargs={'mc_points': mc_points, 'cache': cache, 'mc_weights': mc_weights},
             num_params=gp.ndim,
             x0=x0_opt,
             bounds=[0, 1],
@@ -513,9 +516,11 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         acq_kwargs = {} if acq_kwargs is None else acq_kwargs
         maxiter = self.default_maxiter if maxiter is None else maxiter
         n_restarts = self.default_n_restarts if n_restarts is None else n_restarts
-        mc_points = self._draw_mc_points(acq_kwargs, rng)
+        mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
         cache = gp.precompute_fantasy_cache(mc_points)
-        return self._select_point(gp, mc_points, cache, gp.npoints, maxiter, n_restarts, verbose)
+        return self._select_point(
+            gp, mc_points, mc_weights, cache, gp.npoints, maxiter, n_restarts, verbose
+        )
 
     def get_next_batch(
         self,
@@ -558,14 +563,21 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
             )
 
         rng = rng if rng is not None else get_numpy_rng()
-        mc_points = self._draw_mc_points(acq_kwargs, rng)
+        mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
         cache = gp.precompute_fantasy_cache(mc_points)
 
         x_batch, acq_vals = [], []
         base_npoints = gp.npoints
         for i in range(n_batch):
             x_next, acq_val_next = self._select_point(
-                gp, mc_points, cache, base_npoints + i, maxiter, n_restarts, verbose
+                gp,
+                mc_points,
+                mc_weights,
+                cache,
+                base_npoints + i,
+                maxiter,
+                n_restarts,
+                verbose,
             )
             x_batch.append(np.asarray(x_next))
             acq_vals.append(float(acq_val_next))
@@ -573,7 +585,7 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
                 if self.share_mc_points:
                     cache = gp.condition_fantasy_cache(cache, x_next, mc_points)
                 else:
-                    mc_points = self._draw_mc_points(acq_kwargs, rng)
+                    mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
                     cache = gp.condition_fantasy_cache(cache, x_next, new_mc_points=mc_points)
 
         return np.array(x_batch), np.array(acq_vals)
@@ -603,8 +615,8 @@ class WIPV(WeightedIntegratedPosteriorBase):
 
     name: str = "WIPV"
 
-    def _reduce(self, var):
-        return jnp.mean(var, axis=-1)
+    def _reduce(self, var, weights=None):
+        return jnp.average(var, axis=-1, weights=weights)
 
 
 class WIPStd(WeightedIntegratedPosteriorBase):
@@ -629,89 +641,42 @@ class WIPStd(WeightedIntegratedPosteriorBase):
 
     name: str = "WIPStd"
 
-    def _reduce(self, var):
-        return jnp.mean(jnp.sqrt(var), axis=-1)
-
-
-def get_mc_samples(
-    gp: GP,
-    warmup_steps=512,
-    num_samples=1024,
-    thinning=4,
-    method="NUTS",
-    num_chains=4,
-    np_rng=None,
-    rng_key=None,
-):
-    if method == 'NUTS':
-        mc_samples = sample_GP_NUTS(
-            gp=gp,
-            warmup_steps=warmup_steps,
-            num_samples=num_samples,
-            thinning=thinning,
-            num_chains=num_chains,
-            np_rng=np_rng,
-            rng_key=rng_key,
-        )
-    # NOTE: Nested sampling for Monte Carlo acquisition point generation is
-    # disabled for now and will be revisited in a future change.
-    # elif method == 'NS':
-    #     sampler = (
-    #         nested_sampler
-    #         if nested_sampler is not None
-    #         else BlackjaxNSSampler()
-    #     )
-    #     acq_dlogz = 0.02 if sampler.dlogz is None else None
-    #     ns_samples, _, _ = sampler.run(
-    #         gp=gp,
-    #         mode='acq',
-    #         dlogz=acq_dlogz,
-    #         rng=np_rng,
-    #         rng_key=rng_key,
-    #     )
-    #     mc_samples = {
-    #         'x': ns_samples['eq_x'],
-    #         'logp': ns_samples['eq_logl'],
-    #         'weights': np.ones(len(ns_samples['eq_x'])),
-    #         'best': ns_samples['best'],
-    #         'method': 'nested',
-    #     }
-    elif method == 'uniform':
-        mc_samples = {}
-        points = qmc.Sobol(gp.ndim, scramble=True, rng=np_rng).random(num_samples)
-        mc_samples['x'] = points
-    else:
-        raise ValueError(f"Unknown method {method} for sampling GP")
-
-    # Filter out NaN samples early
-    samples = mc_samples['x']
-    if np.any(np.isnan(samples)):
-        valid_mask = ~np.any(np.isnan(samples), axis=1)
-        n_bad = np.sum(~valid_mask)
-        log.warning(f"Filtered {n_bad} NaN samples from MC chain ({n_bad/len(samples)*100:.1f}%)")
-        mc_samples['x'] = samples[valid_mask]
-        for key in ('weights', 'logp', 'logl'):
-            if key in mc_samples and len(mc_samples[key]) == len(valid_mask):
-                mc_samples[key] = np.asarray(mc_samples[key])[valid_mask]
-
-    return mc_samples
+    def _reduce(self, var, weights=None):
+        return jnp.average(jnp.sqrt(var), axis=-1, weights=weights)
 
 
 def get_mc_points(mc_samples, mc_points_size=128, rng=None):
-    """Select a subset of MC samples for acquisition function evaluation."""
+    """Select a subset of MC samples and their normalized weights for acquisition evaluation."""
     samples = mc_samples['x']
-    n_available = samples.shape[0]
+    weights = mc_samples.get('weights')
+    if weights is None:
+        weights = np.ones(samples.shape[0])
+    else:
+        if weights.shape != (samples.shape[0],):
+            raise ValueError(
+                f"mc_samples['weights'] shape {weights.shape} does not match "
+                f"samples length {samples.shape[0]}."
+            )
+        if np.any(weights < 0.0):
+            raise ValueError("MC sample weights must be non-negative.")
 
-    # Check for NaN in samples
-    if np.any(np.isnan(samples)):
-        log.warning(f"NaN detected in mc_samples! Filtering out {np.sum(np.any(np.isnan(samples), axis=1))} bad samples.")
-        valid_mask = ~np.any(np.isnan(samples), axis=1)
+    # Filter out non-finite samples/weights (and silently drop zero-weight points)
+    finite_mask = np.all(np.isfinite(samples), axis=1) & np.isfinite(weights)
+    if not np.all(finite_mask):
+        n_bad = int(np.sum(~finite_mask))
+        log.warning(f"Non-finite values detected in mc_samples! Filtering out {n_bad} bad samples.")
+
+    valid_mask = finite_mask & (weights > 0.0)
+    if not np.all(valid_mask):
         samples = samples[valid_mask]
-        n_available = samples.shape[0]
-        if n_available == 0:
-            raise ValueError("All MC samples contain NaN - cannot proceed.")
+        weights = weights[valid_mask]
+
+    n_available = samples.shape[0]
+    if n_available == 0:
+        raise ValueError("No valid MC samples available - cannot proceed.")
 
     rng = rng if rng is not None else get_numpy_rng()
     n_select = min(n_available, mc_points_size)
     idxs = rng.choice(n_available, size=n_select, replace=False)
-    return samples[idxs]
+    selected_weights = weights[idxs]
+    return samples[idxs], selected_weights / np.sum(selected_weights)
