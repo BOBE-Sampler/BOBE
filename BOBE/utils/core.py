@@ -82,8 +82,8 @@ def renormalise_log_weights(log_weights):
     return normalized_weights
 
 
-def resample_equal(samples, aux, weights=None, logwts=None):
-    rstate = get_numpy_rng()
+def resample_equal(samples, aux, weights=None, logwts=None, rng=None):
+    rstate = rng if rng is not None else get_numpy_rng()
     # Resample samples to obtain equal weights. Taken from jaxns
     if logwts is not None:
         wts = renormalise_log_weights(logwts)

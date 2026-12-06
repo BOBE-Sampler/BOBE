@@ -8,7 +8,7 @@ import numpy as np
 from .acquisition import *
 from .likelihood import CobayaLikelihood, Likelihood
 from .pool import MPI_Pool
-from .samplers import nested_sampling_Dy, sample_GP_NUTS
+from .samplers import BlackjaxNSSampler, NestedSampler
 from .surrogate import ClassifierMixin, Surrogate
 from .utils.core import kl_divergence_gaussian, scale_from_unit, scale_to_unit
 from .utils.log import get_logger, update_verbosity
@@ -62,6 +62,7 @@ class BOBE:
         likelihood_name=None,
         confidence_for_unbounded=0.9999995,
         gp: Optional[Surrogate] = None,
+        nested_sampler: Optional[NestedSampler] = None,
         n_cobaya_init: int = 4,
         n_sobol_init: int = 4,
         init_train_x=None,
@@ -102,6 +103,10 @@ class BOBE:
             Empty surrogate model instance (e.g. ``GP(kernel=RBFKernel(...))`` or
             ``ClassifierGP(kernel=..., classifier=SVMClassifier())``). Required when
             ``resume=False``; ignored when resuming from ``resume_file``.
+        nested_sampler : NestedSampler, optional
+            Nested sampler instance used for periodic/final evidence evaluation
+            (e.g. ``BlackjaxNSSampler()``, ``DynestySampler()``, or
+            ``NessaiSampler()``). Defaults to ``BlackjaxNSSampler()`` (``nlive=1500``).
         n_cobaya_init : int, optional
             Number of initial points from Cobaya reference distribution. Default is 4.
         n_sobol_init : int, optional
@@ -137,6 +142,14 @@ class BOBE:
             raise TypeError(
                 f"gp must be a Surrogate instance or None, got {type(gp).__name__}"
             )
+        if nested_sampler is not None and not isinstance(nested_sampler, NestedSampler):
+            raise TypeError(
+                f"nested_sampler must be a NestedSampler instance or None, "
+                f"got {type(nested_sampler).__name__}"
+            )
+        self.nested_sampler: NestedSampler = (
+            nested_sampler if nested_sampler is not None else BlackjaxNSSampler()
+        )
         if not (resume and resume_file is not None) and gp is None:
             raise ValueError(
                 "A surrogate instance (gp) must be provided when not resuming from a checkpoint."
@@ -192,9 +205,11 @@ class BOBE:
                 init_train_y=init_train_y,
             )
 
-        # Record resolved surrogate metadata in results manager
+        # Record resolved surrogate and sampler metadata in results manager
         self.results_manager.settings['gp_class'] = type(self.gp).__name__
         self.results_manager.settings['use_clf'] = isinstance(self.gp, ClassifierMixin)
+        self.results_manager.settings['nested_sampler'] = self.nested_sampler.name
+        self.results_manager.settings['logz_err_method'] = self.nested_sampler.logz_err_method
         if isinstance(self.gp, ClassifierMixin) and 'Classifier Training' not in self.results_manager.phase_times:
             self.results_manager.phase_times['Classifier Training'] = 0.0
 
@@ -894,7 +909,6 @@ class BOBE:
         num_chains: Optional[int] = None,
         mc_points_method: str = 'NUTS',
         zeta_ei: float = 0.0,
-        logz_err_method: str = 'mean_std',
         close_pool: bool = True,
     ):
         """
@@ -944,12 +958,9 @@ class BOBE:
         num_chains : int, optional
             Number of NUTS chains.
         mc_points_method : str, optional
-            Method for generating MC points: ``'NUTS'``, ``'NS'``, or ``'uniform'``. Default is ``'NUTS'``.
+            Method for generating MC points: ``'NUTS'`` or ``'uniform'``. Default is ``'NUTS'``.
         zeta_ei : float, optional
             Exploration parameter for EI/LogEI acquisition. Default is 0.0.
-        logz_err_method : {'mean_std', 'integral'}, optional
-            GP-induced logZ uncertainty estimator passed to :func:`nested_sampling_Dy`.
-            Default is ``'mean_std'``.
         close_pool : bool, optional
             Whether to shut down the MPI worker pool when this ``run()`` finishes
             (default True). Set to False when chaining multiple ``run()`` calls on the
@@ -968,11 +979,6 @@ class BOBE:
         acqs_funcs_available = list(_acq_funcs.keys())
         if acq_key not in acqs_funcs_available:
             raise ValueError(f"Invalid acquisition function '{acq}'. Valid options are: {acqs_funcs_available}")
-
-        if logz_err_method not in ('mean_std', 'integral'):
-            raise ValueError(
-                f"logz_err_method must be 'mean_std' or 'integral', got {logz_err_method!r}"
-            )
 
         dim_defaults = get_dimension_based_defaults(self.ndim)
 
@@ -1003,7 +1009,6 @@ class BOBE:
         self.max_gp_size = max_gp_size
         self.logz_threshold = logz_threshold
         self.kl_convergence_threshold = kl_convergence_threshold
-        self.logz_err_method = logz_err_method
 
         self.samples_dict = {}
         self.results_dict = {}
@@ -1150,7 +1155,6 @@ class BOBE:
             'num_chains': num_chains,
             'mc_points_method': mc_points_method,
             'zeta_ei': zeta_ei,
-            'logz_err_method': logz_err_method,
         })
 
         self.samples_dict = {}
@@ -1286,7 +1290,7 @@ class BOBE:
             np_rng=self.np_rng,
             rng_key=get_new_jax_key(),
             method=self.mc_points_method,
-            param_bounds=self.loglikelihood.param_bounds,
+            # nested_sampler=self.nested_sampler,  # Revisit NS for MC acquisition in a future change
         )
         self.results_manager.end_timing('MCMC Sampling')
         self.ns_samples = None
@@ -1326,7 +1330,7 @@ class BOBE:
                 method=self.mc_points_method,
                 np_rng=self.np_rng,
                 rng_key=get_new_jax_key(),
-                param_bounds=self.loglikelihood.param_bounds,
+                # nested_sampler=self.nested_sampler,  # Revisit NS for MC acquisition in a future change
             )
             self.results_manager.end_timing('MCMC Sampling')
 
@@ -1368,15 +1372,13 @@ class BOBE:
                 _ns_evals_last = current_evals
                 log.info(f"Periodic nested sampling triggered at eval {current_evals}")
                 self.results_manager.start_timing('Nested Sampling')
-                ns_samples, logz_dict, ns_success = nested_sampling_Dy(
-                    mode='conv',
+                periodic_dlogz = 0.025 if self.nested_sampler.dlogz is None else None
+                ns_samples, logz_dict, ns_success = self.nested_sampler.run(
                     gp=self.gp,
-                    ndim=self.ndim,
-                    dlogz=0.025,
-                    maxcall=int(2e6),
+                    mode='conv',
+                    dlogz=periodic_dlogz,
                     rng=self.np_rng,
-                    param_bounds=self.loglikelihood.param_bounds,
-                    logz_err_method=self.logz_err_method,
+                    rng_key=get_new_jax_key(),
                 )
                 self.results_manager.end_timing('Nested Sampling')
                 if ns_success:
@@ -1386,7 +1388,7 @@ class BOBE:
                     self.results_dict['logz'] = logz_dict
                     # Replace mc_samples with equal-weighted unit-cube NS samples for next acquisition step
                     self.mc_samples = {
-                        'x': self.ns_samples['eq_u'],
+                        'x': self.ns_samples['eq_x'],
                         'logp': self.ns_samples['eq_logl'],
                         'method': 'nested',
                     }
@@ -1416,16 +1418,13 @@ class BOBE:
 
             log.info("Final Nested Sampling")
             self.results_manager.start_timing('Nested Sampling')
-            ns_samples, logz_dict, ns_success = nested_sampling_Dy(
-                mode='convergence',
+            final_dlogz = 0.01 if self.nested_sampler.dlogz is None else None
+            ns_samples, logz_dict, ns_success = self.nested_sampler.run(
                 gp=self.gp,
-                ndim=self.ndim,
-                maxcall=int(5e6),
-                dynamic=True,
-                dlogz=0.01,
+                mode='convergence',
+                dlogz=final_dlogz,
                 rng=self.np_rng,
-                param_bounds=self.loglikelihood.param_bounds,
-                logz_err_method=self.logz_err_method,
+                rng_key=get_new_jax_key(),
             )
             self.results_manager.end_timing('Nested Sampling')
             logz_str = ", ".join(f"{k}={logz_dict[k]:.4f}" for k in logz_keys if k in logz_dict)
@@ -1464,7 +1463,7 @@ class BOBE:
             loglikes = mc_samples['logp']
         else:
             log.info("Using nested sampling results for final samples and logZ estimation.")
-            samples = self.ns_samples['x']
+            samples = np.asarray(scale_from_unit(self.ns_samples['x'], self.loglikelihood.param_bounds))
             weights = self.ns_samples['weights']
             loglikes = self.ns_samples['logl']
 

@@ -50,6 +50,12 @@ from .clf_gp import ClassifierGP
 from .kernels import Kernel, RBFKernel, MaternKernel
 from .transforms import PrincipalAxesTransform
 from .surrogate import Surrogate, ClassifierMixin
+from .samplers import (
+    NestedSampler,
+    DynestySampler,
+    BlackjaxNSSampler,
+    NessaiSampler,
+)
 
 # Likelihood interfaces
 from .likelihood import Likelihood
@@ -92,6 +98,11 @@ __all__ = [
     "PrincipalAxesTransform",
     "Surrogate",
     "ClassifierMixin",
+    # Samplers
+    "NestedSampler",
+    "DynestySampler",
+    "BlackjaxNSSampler",
+    "NessaiSampler",
     # Utilities
     "get_dimension_based_defaults",
     # Likelihood classes

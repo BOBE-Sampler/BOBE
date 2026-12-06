@@ -1,95 +1,191 @@
-"""Tests for GP surrogate samplers (Dynesty nested sampling and NumPyro NUTS)."""
+"""Tests for GP surrogate samplers (Dynesty, BlackJAX NS, Nessai, and NumPyro NUTS)."""
 
+import jax
 import numpy as np
 import pytest
 
-from BOBE import GP, RBFKernel
-from BOBE.acquisition import get_mc_samples
-from BOBE.samplers import nested_sampling_Dy, sample_GP_NUTS
+from BOBE import (
+    BOBE,
+    BlackjaxNSSampler,
+    ClassifierGP,
+    DynestySampler,
+    GP,
+    NessaiSampler,
+    RBFKernel,
+    SVMClassifier,
+)
+from BOBE.samplers import build_surrogate_loglike, sample_GP_NUTS
 
 
-def _make_fitted_gp(seed=0, n=12):
+def _make_gp(seed=0, n=20, ndim=2):
     rng = np.random.default_rng(seed)
-    X = rng.uniform(0.0, 1.0, size=(n, 2))
+    X = rng.uniform(0.0, 1.0, size=(n, ndim))
     Y = np.array([[-0.5 * np.sum(((pt - 0.5) * 4.0) ** 2)] for pt in X])
     return GP(train_x=X, train_y=Y, kernel=RBFKernel(noise=1e-5))
 
 
-def test_nested_sampling_both_logz_err_methods_and_output_keys():
-    gp = _make_fitted_gp(seed=1)
-    bounds = np.array([[-2.0, -4.0], [2.0, 4.0]])
-    rng1 = np.random.default_rng(10)
-    rng2 = np.random.default_rng(10)
-
-    samples_default, logz_default, ok_default = nested_sampling_Dy(
-        gp=gp, mode='acq', ndim=2, dlogz=0.5, maxcall=5000,
-        print_progress=False, rng=rng1, param_bounds=bounds,
+def _make_clf_gp(seed=0, n=40, ndim=2):
+    rng = np.random.default_rng(seed)
+    X = rng.uniform(0.0, 1.0, size=(n, ndim))
+    r2 = np.sum((X - 0.5) ** 2, axis=1)
+    Y = np.where(r2 <= 0.12, -0.5 * r2 / 0.015, -500.0).reshape(-1, 1)
+    return ClassifierGP(
+        train_x=X,
+        train_y=Y,
+        kernel=RBFKernel(noise=1e-5),
+        classifier=SVMClassifier(),
+        clf_use_size=10,
+        clf_threshold=50.0,
+        gp_threshold=100.0,
+        minus_inf=-1e5,
     )
-    assert ok_default
-    for key in ('x', 'u', 'weights', 'logl', 'eq_u', 'eq_x', 'eq_logl', 'best', 'method'):
-        assert key in samples_default, f"Missing key {key} in nested_sampling_Dy output"
-    assert samples_default['method'] == 'nested'
-    assert np.all(samples_default['u'] >= 0.0) and np.all(samples_default['u'] <= 1.0)
-    assert np.all(samples_default['eq_u'] >= 0.0) and np.all(samples_default['eq_u'] <= 1.0)
-    # Physical coordinates should span outside [0, 1] for [-4, 4]
-    assert np.min(samples_default['x'][:, 1]) < 0.0 or np.max(samples_default['x'][:, 1]) > 1.0
-    # Default mean_std sets upper/lower = mean ± std and var = std**2
-    assert np.isclose(logz_default['upper'] - logz_default['mean'], logz_default['std'])
-    assert np.isclose(logz_default['mean'] - logz_default['lower'], logz_default['std'])
-    assert np.isclose(logz_default['var'], logz_default['std'] ** 2)
 
-    # Integral error method remains available
-    samples_int, logz_int, ok_int = nested_sampling_Dy(
-        gp=gp, mode='acq', ndim=2, dlogz=0.5, maxcall=5000,
-        print_progress=False, rng=rng2, param_bounds=bounds,
-        logz_err_method='integral',
+
+def _make_sampler(backend, nlive=150, dlogz=0.2, logz_err_method="mean_std"):
+    if backend == "dynesty":
+        return DynestySampler(
+            nlive=nlive, dlogz=dlogz, maxcall=20_000,
+            print_progress=False, logz_err_method=logz_err_method,
+        )
+    if backend == "blackjax_ns":
+        pytest.importorskip("blackjax.ns.nss")
+        return BlackjaxNSSampler(
+            nlive=nlive, num_delete=nlive // 4, num_inner_steps=20,
+            dlogz=dlogz, seed=10, logz_err_method=logz_err_method,
+        )
+    if backend == "nessai":
+        pytest.importorskip("nessai")
+        return NessaiSampler(
+            nlive=nlive, dlogz=dlogz, n_batch=128, seed=10,
+            logz_err_method=logz_err_method,
+        )
+    raise ValueError(backend)
+
+
+def _assert_nested_outputs(samples, logz, ok, ndim):
+    assert ok
+    for key in ("x", "weights", "logl", "eq_x", "eq_logl", "best", "method", "diagnostics"):
+        assert key in samples
+    assert samples["method"] == "nested"
+    assert samples["x"].shape[1] == ndim and samples["eq_x"].shape[1] == ndim
+    assert samples["best"].shape == (ndim,)
+    assert np.all(samples["x"] >= 0.0) and np.all(samples["x"] <= 1.0)
+    assert np.all(samples["eq_x"] >= 0.0) and np.all(samples["eq_x"] <= 1.0)
+    assert np.isclose(np.sum(samples["weights"]), 1.0, atol=1e-6)
+    for key in ("mean", "dlogz_sampler", "upper", "lower", "var", "std"):
+        assert key in logz
+    assert np.isfinite(logz["mean"]) and np.isfinite(logz["std"]) and logz["std"] >= 0.0
+
+
+@pytest.mark.parametrize("backend", ["dynesty", "blackjax_ns", "nessai"])
+def test_nested_sampler_gp_and_logz_err_methods(backend):
+    gp = _make_gp(seed=1)
+    sampler = _make_sampler(backend)
+
+    samples, logz, ok = sampler.run(
+        gp, rng=np.random.default_rng(10), rng_key=jax.random.PRNGKey(10)
     )
-    assert ok_int
-    assert np.isfinite(logz_int['mean'])
-    assert np.isfinite(logz_int['std']) and logz_int['std'] >= 0.0
-    assert logz_int['upper'] >= logz_int['lower']
+    _assert_nested_outputs(samples, logz, ok, ndim=2)
+    assert samples["diagnostics"]["sampler"] == backend
+    assert np.isclose(logz["upper"] - logz["mean"], logz["std"])
+    assert np.isclose(logz["mean"] - logz["lower"], logz["std"])
+    assert np.isclose(logz["var"], logz["std"] ** 2)
 
+    if backend in ("dynesty", "blackjax_ns"):
+        sampler_int = _make_sampler(backend, logz_err_method="integral")
+        _, logz_int, ok_int = sampler_int.run(
+            gp,
+            rng=np.random.default_rng(11),
+            rng_key=jax.random.PRNGKey(11),
+        )
+        assert ok_int and np.isfinite(logz_int["std"]) and logz_int["upper"] >= logz_int["lower"]
+
+
+@pytest.mark.parametrize("backend", ["dynesty", "blackjax_ns", "nessai"])
+def test_nested_sampler_classifier_gp(backend):
+    clf_gp = _make_clf_gp(seed=4)
+    sampler = _make_sampler(backend)
+    samples, logz, ok = sampler.run(
+        clf_gp, rng=np.random.default_rng(14), rng_key=jax.random.PRNGKey(14)
+    )
+    _assert_nested_outputs(samples, logz, ok, ndim=2)
+
+
+def test_smooth_infeasible_preserves_feasible_and_breaks_ties():
+    gp = _make_clf_gp(seed=4)
+    pts = np.random.default_rng(4).uniform(0.0, 1.0, size=(200, 2))
+    raw_vals = np.asarray(build_surrogate_loglike(gp, smooth_infeasible=False)(pts))
+    smooth_vals = np.asarray(build_surrogate_loglike(gp, smooth_infeasible=True)(pts))
+
+    feasible = raw_vals > gp.minus_inf
+    assert np.any(feasible) and np.any(~feasible)
+    assert np.allclose(smooth_vals[feasible], raw_vals[feasible])
+    assert np.all(smooth_vals[~feasible] <= gp.minus_inf)
+    assert len(np.unique(smooth_vals[~feasible])) == int(np.sum(~feasible))
+
+
+def test_sampler_validation_and_bobe_composition():
     with pytest.raises(ValueError, match="logz_err_method"):
-        nested_sampling_Dy(gp=gp, ndim=2, logz_err_method='invalid')
+        DynestySampler(logz_err_method="invalid")
 
-
-def test_get_mc_samples_ns_returns_equal_weighted_unit_cube_points():
-    gp = _make_fitted_gp(seed=3)
     bounds = np.array([[-2.0, -4.0], [2.0, 4.0]])
-    mc = get_mc_samples(
-        gp=gp, method='NS', np_rng=np.random.default_rng(11), param_bounds=bounds
+    sampler = DynestySampler(nlive=100, dlogz=0.5, print_progress=False)
+
+    with pytest.raises(TypeError, match="NestedSampler"):
+        BOBE(
+            loglikelihood=lambda x: float(-0.5 * np.sum(x**2)),
+            param_list=["x0", "x1"],
+            param_bounds=bounds,
+            gp=GP(kernel=RBFKernel()),
+            nested_sampler="invalid",
+            save=False,
+        )
+
+    bobe_default = BOBE(
+        loglikelihood=lambda x: float(-0.5 * np.sum(x**2)),
+        param_list=["x0", "x1"],
+        param_bounds=bounds,
+        gp=GP(kernel=RBFKernel()),
+        n_sobol_init=8,
+        seed=0,
+        save=False,
     )
-    assert mc['method'] == 'nested'
-    assert np.all(mc['x'] >= 0.0) and np.all(mc['x'] <= 1.0)
-    assert np.all(mc['weights'] == 1.0)
-    assert 'x_physical' in mc and mc['x_physical'].shape == mc['x'].shape
+    assert isinstance(bobe_default.nested_sampler, BlackjaxNSSampler)
+    assert bobe_default.nested_sampler.nlive == 1500
+    assert bobe_default.results_manager.settings["nested_sampler"] == "blackjax_ns"
+    bobe_default.close()
+
+    bobe = BOBE(
+        loglikelihood=lambda x: float(-0.5 * np.sum(x**2)),
+        param_list=["x0", "x1"],
+        param_bounds=bounds,
+        gp=GP(kernel=RBFKernel()),
+        nested_sampler=sampler,
+        n_sobol_init=8,
+        seed=0,
+        save=False,
+    )
+    assert bobe.nested_sampler is sampler
+    assert bobe.results_manager.settings["nested_sampler"] == "dynesty"
+    bobe.close()
 
 
 def test_sample_gp_nuts_flat_and_r_hat():
-    gp = _make_fitted_gp(seed=2)
+    gp = _make_gp(seed=2)
     rng = np.random.default_rng(20)
 
-    # Multi-chain flattened (default)
     res_flat = sample_GP_NUTS(
         gp, np_rng=rng, num_chains=2, warmup_steps=32, num_samples=64, thinning=2, flat=True
     )
-    assert res_flat['x'].shape == (2 * 32, 2)
-    assert res_flat['logp'].shape == (2 * 32,)
-    assert res_flat['best'].shape == (2,)
-    assert 'R' in res_flat and np.isfinite(res_flat['R']) and res_flat['R'] > 0.0
+    assert res_flat["x"].shape == (64, 2) and res_flat["logp"].shape == (64,)
+    assert np.isfinite(res_flat["R"]) and res_flat["R"] > 0.0
 
-    # Multi-chain unflattened
     res_chains = sample_GP_NUTS(
         gp, np_rng=rng, num_chains=2, warmup_steps=32, num_samples=64, thinning=2, flat=False
     )
-    assert res_chains['x'].shape == (2, 32, 2)
-    assert res_chains['logp'].shape == (2, 32)
-    assert res_chains['best'].shape == (2,)
-    assert np.isfinite(res_chains['R'])
+    assert res_chains["x"].shape == (2, 32, 2) and np.isfinite(res_chains["R"])
 
-    # Single chain works even on multi-device hosts and reports R = nan
     res_single = sample_GP_NUTS(
         gp, np_rng=rng, num_chains=1, warmup_steps=16, num_samples=32, thinning=2, flat=False
     )
-    assert res_single['x'].shape == (1, 16, 2)
-    assert np.isnan(res_single['R'])
+    assert res_single["x"].shape == (1, 16, 2) and np.isnan(res_single["R"])

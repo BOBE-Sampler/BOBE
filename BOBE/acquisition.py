@@ -7,7 +7,8 @@ from jax.scipy.stats import norm
 from .optim import optimize_optax, optimize_optax_vmap, optimize_scipy
 from .utils.log import get_logger
 from .utils.seed import get_numpy_rng
-from .samplers import nested_sampling_Dy, sample_GP_NUTS
+from .samplers import sample_GP_NUTS
+# from .samplers import BlackjaxNSSampler, NestedSampler  # Revisit NS for MC acquisition in a future change
 from .gp import GP
 log = get_logger("acq")
 
@@ -641,7 +642,6 @@ def get_mc_samples(
     num_chains=4,
     np_rng=None,
     rng_key=None,
-    param_bounds=None,
 ):
     if method == 'NUTS':
         mc_samples = sample_GP_NUTS(
@@ -653,26 +653,29 @@ def get_mc_samples(
             np_rng=np_rng,
             rng_key=rng_key,
         )
-    elif method == 'NS':
-        ns_samples, logz, success = nested_sampling_Dy(
-            gp=gp,
-            ndim=gp.ndim,
-            mode='acq',
-            maxcall=int(2e6),
-            dynamic=False,
-            dlogz=0.02,
-            rng=np_rng,
-            param_bounds=param_bounds,
-        )
-        mc_samples = {
-            'x': np.asarray(ns_samples['eq_u']),
-            'logp': np.asarray(ns_samples['eq_logl']),
-            'weights': np.ones(len(ns_samples['eq_u'])),
-            'best': ns_samples['best'],
-            'method': 'nested',
-        }
-        if param_bounds is not None:
-            mc_samples['x_physical'] = np.asarray(ns_samples['eq_x'])
+    # NOTE: Nested sampling for Monte Carlo acquisition point generation is
+    # disabled for now and will be revisited in a future change.
+    # elif method == 'NS':
+    #     sampler = (
+    #         nested_sampler
+    #         if nested_sampler is not None
+    #         else BlackjaxNSSampler()
+    #     )
+    #     acq_dlogz = 0.02 if sampler.dlogz is None else None
+    #     ns_samples, _, _ = sampler.run(
+    #         gp=gp,
+    #         mode='acq',
+    #         dlogz=acq_dlogz,
+    #         rng=np_rng,
+    #         rng_key=rng_key,
+    #     )
+    #     mc_samples = {
+    #         'x': ns_samples['eq_x'],
+    #         'logp': ns_samples['eq_logl'],
+    #         'weights': np.ones(len(ns_samples['eq_x'])),
+    #         'best': ns_samples['best'],
+    #         'method': 'nested',
+    #     }
     elif method == 'uniform':
         mc_samples = {}
         points = qmc.Sobol(gp.ndim, scramble=True, rng=np_rng).random(num_samples)
@@ -687,7 +690,7 @@ def get_mc_samples(
         n_bad = np.sum(~valid_mask)
         log.warning(f"Filtered {n_bad} NaN samples from MC chain ({n_bad/len(samples)*100:.1f}%)")
         mc_samples['x'] = samples[valid_mask]
-        for key in ('x_physical', 'weights', 'logp', 'logl'):
+        for key in ('weights', 'logp', 'logl'):
             if key in mc_samples and len(mc_samples[key]) == len(valid_mask):
                 mc_samples[key] = np.asarray(mc_samples[key])[valid_mask]
 
