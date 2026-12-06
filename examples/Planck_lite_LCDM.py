@@ -2,7 +2,7 @@ import os
 os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
     os.cpu_count()
 )
-from BOBE import BOBE, ClassifierGP, SVMClassifier, RBFKernel
+from BOBE import BOBE, ClassifierGP, NUTSSampler, SVMClassifier, RBFKernel
 from BOBE.utils.core import renormalise_log_weights, scale_from_unit
 import time
 import matplotlib.pyplot as plt
@@ -22,11 +22,13 @@ def main():
     # Pass Cobaya YAML file path directly to BOBE
     kernel = RBFKernel()
     gp = ClassifierGP(kernel=kernel, classifier=SVMClassifier(), minus_inf=-1e5)
+    mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=2048)
     bobe = BOBE(
         loglikelihood=cobaya_input_file,
         likelihood_name=likelihood_name,
         confidence_for_unbounded=0.9999995,
         gp=gp,
+        mcmc_sampler=mcmc_sampler,
         resume=False,
         resume_file=f'{likelihood_name}',
         save_dir='./results/LCDM_Lite/',
@@ -46,11 +48,8 @@ def main():
         fit_n_points=4, 
         ns_n_points=4,
         batch_size=4,
-        num_hmc_warmup=256,
-        num_hmc_samples=2048, 
         mc_points_size=512,
         logz_threshold=0.025,
-        do_final_ns=False,
     )
 
     end = time.time()

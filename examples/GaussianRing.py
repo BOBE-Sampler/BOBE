@@ -2,7 +2,7 @@ import os
 os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
     os.cpu_count()
 )
-from BOBE import BOBE, GP, RBFKernel
+from BOBE import BOBE, GP, NUTSSampler, RBFKernel
 from BOBE.utils.core import renormalise_log_weights, scale_from_unit
 import time
 import matplotlib.pyplot as plt
@@ -33,9 +33,10 @@ def main():
     start = time.time()
     print("Starting BOBE run...")
 
-    # Initialize surrogate and BOBE instance
+    # Initialize surrogate, sampler, and BOBE instance
     kernel = RBFKernel()
     gp = GP(kernel=kernel, optimizer='scipy')
+    mcmc_sampler = NUTSSampler(warmup_steps=512, num_samples=2048, num_chains=4)
     bobe = BOBE(
         loglikelihood=loglike,
         param_list=param_list,
@@ -43,6 +44,7 @@ def main():
         param_labels=param_labels,
         likelihood_name=likelihood_name,
         gp=gp,
+        mcmc_sampler=mcmc_sampler,
         verbosity='INFO',
         n_sobol_init=8,
         optimizer='scipy',
@@ -58,14 +60,10 @@ def main():
         max_evals=250,
         max_gp_size=250,
         logz_threshold=5e-2,
-        do_final_ns=True,
         fit_n_points=2,
         batch_size=2,
         ns_n_points=4,
-        num_hmc_warmup=512,
-        num_hmc_samples=2048,
         mc_points_size=512,
-        num_chains=4,
         convergence_n_iters=2,
     )
 
