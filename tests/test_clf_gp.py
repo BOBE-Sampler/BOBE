@@ -17,13 +17,13 @@ import pytest
 import jax
 import jax.numpy as jnp
 
-from BOBE.clf import (
+from BOBE.surrogate.clf import (
     Classifier,
     SVMClassifier,
     MLPClassifier,
     EllipsoidClassifier,
 )
-from BOBE.clf_gp import ClassifierGP
+from BOBE.surrogate.clf_gp import ClassifierGP
 from BOBE.kernels import RBFKernel
 from BOBE.surrogate import Surrogate, ClassifierMixin
 from BOBE.utils.seed import set_global_seed

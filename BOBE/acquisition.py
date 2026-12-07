@@ -6,7 +6,7 @@ from jax.scipy.stats import norm
 from .optim import optimize_optax, optimize_optax_vmap, optimize_scipy
 from .utils.log import get_logger
 from .utils.seed import get_numpy_rng
-from .gp import GP
+from .surrogate import GP
 log = get_logger("acq")
 
 def _erfcx_jax(x):

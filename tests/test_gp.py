@@ -16,9 +16,9 @@ import jax
 import jax.numpy as jnp
 from jax.scipy.linalg import solve_triangular
 import sys
-from BOBE.clf import SVMClassifier
-from BOBE.clf_gp import ClassifierGP
-from BOBE.gp import GP, FantasyCache, fast_update_cholesky, safe_noise_floor
+from BOBE.surrogate.clf import SVMClassifier
+from BOBE.surrogate.clf_gp import ClassifierGP
+from BOBE.surrogate.gp import GP, FantasyCache, fast_update_cholesky, safe_noise_floor
 from BOBE.kernels import Kernel, RBFKernel, MaternKernel
 from BOBE.surrogate import Surrogate
 from BOBE.transforms import PrincipalAxesTransform

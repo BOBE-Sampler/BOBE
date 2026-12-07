@@ -13,9 +13,7 @@ import jax.numpy as jnp
 
 import BOBE.acquisition as acquisition
 from BOBE.bo import BOBE, get_dimension_based_defaults
-from BOBE.gp import GP
-from BOBE.clf import SVMClassifier
-from BOBE.clf_gp import ClassifierGP
+from BOBE.surrogate import GP, ClassifierGP, SVMClassifier
 from BOBE.kernels import RBFKernel, MaternKernel
 from BOBE.samplers import NUTSSampler
 from BOBE.transforms import PrincipalAxesTransform

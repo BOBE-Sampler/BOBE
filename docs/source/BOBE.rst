@@ -20,34 +20,74 @@ bo
    :show-inheritance:
    :undoc-members:
 
-clf
-----------------
+surrogate
+---------
 
-.. automodule:: BOBE.clf
+.. automodule:: BOBE.surrogate
    :members:
    :show-inheritance:
    :undoc-members:
 
-clf\_gp
---------------------
+surrogate.base
+--------------
 
-.. automodule:: BOBE.clf_gp
+.. automodule:: BOBE.surrogate.base
    :members:
    :show-inheritance:
    :undoc-members:
 
-gp
----------------
+surrogate.clf
+-------------
 
-.. automodule:: BOBE.gp
+.. automodule:: BOBE.surrogate.clf
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+surrogate.clf\_gp
+-----------------
+
+.. automodule:: BOBE.surrogate.clf_gp
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+surrogate.gp
+------------
+
+.. automodule:: BOBE.surrogate.gp
    :members:
    :show-inheritance:
    :undoc-members:
 
 kernels
---------------------
+-------
 
 .. automodule:: BOBE.kernels
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+kernels.base
+------------
+
+.. automodule:: BOBE.kernels.base
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+kernels.rbf
+-----------
+
+.. automodule:: BOBE.kernels.rbf
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+kernels.matern
+--------------
+
+.. automodule:: BOBE.kernels.matern
    :members:
    :show-inheritance:
    :undoc-members:

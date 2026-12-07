@@ -8,13 +8,13 @@ import jax.numpy as jnp
 import numpy as np
 import jax
 from jax.scipy.linalg import cho_solve, solve_triangular
-from .utils.log import get_logger
+from ..utils.log import get_logger
 log = get_logger("gp")
-from .optim import optimize_optax, optimize_scipy
-from .utils.seed import get_new_jax_key, get_numpy_rng
-from .kernels import Kernel
-from .surrogate import Surrogate
-from .transforms import PrincipalAxesTransform
+from ..optim import optimize_optax, optimize_scipy
+from ..utils.seed import get_new_jax_key, get_numpy_rng
+from ..kernels import Kernel
+from .base import Surrogate
+from ..transforms import PrincipalAxesTransform
 
 
 safe_noise_floor = 1e-12

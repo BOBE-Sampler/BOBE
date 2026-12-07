@@ -15,9 +15,8 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 import sys
-from BOBE.gp import GP
+from BOBE.surrogate import GP, Surrogate
 from BOBE.kernels import RBFKernel
-from BOBE.surrogate import Surrogate
 from BOBE.pool import MPI_Pool
 
 

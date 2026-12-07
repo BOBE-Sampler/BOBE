@@ -6,7 +6,7 @@ JaxBo provides several Gaussian Process implementations optimized for different 
 Base GP Class
 -------------
 
-.. autoclass:: BOBE.gp.GP
+.. autoclass:: BOBE.surrogate.gp.GP
    :members:
    :undoc-members:
    :show-inheritance:
@@ -16,7 +16,7 @@ Gaussian Process with Classifier
 
 For handling constraints and invalid regions.
 
-.. autoclass:: BOBE.clf_gp.ClassifierGP
+.. autoclass:: BOBE.surrogate.clf_gp.ClassifierGP
    :members:
    :undoc-members:
    :show-inheritance:
@@ -44,7 +44,7 @@ JaxBo uses object-oriented kernel implementations for GP covariance computation.
 Classifier Module
 -----------------
 
-.. automodule:: BOBE.clf
+.. automodule:: BOBE.surrogate.clf
    :members:
    :undoc-members:
    :show-inheritance:

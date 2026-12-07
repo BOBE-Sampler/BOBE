@@ -23,8 +23,8 @@ import jax.numpy as jnp
 import numpy as np
 from sklearn.svm import SVC
 
-from .utils.log import get_logger
-from .utils.seed import get_new_jax_key, get_numpy_rng
+from ..utils.log import get_logger
+from ..utils.seed import get_new_jax_key, get_numpy_rng
 
 log = get_logger("clf")
 

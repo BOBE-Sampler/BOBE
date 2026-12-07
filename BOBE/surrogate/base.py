@@ -133,7 +133,7 @@ class Surrogate(ABC):
         MC integration points.
 
         For an exact GP this is a ``FantasyCache`` (the posterior restricted to
-        the MC points; see ``BOBE.gp``).  For a sparse GP it might be
+        the MC points; see ``BOBE.surrogate.gp``).  For a sparse GP it might be
         inducing-point cross-covariances.  For a non-GP surrogate this
         can return ``None``.
 

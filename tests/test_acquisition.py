@@ -16,7 +16,7 @@ import jax.numpy as jnp
 import sys
 from scipy.special import erfcx as scipy_erfcx
 from BOBE import BOBE, ClassifierGP, SVMClassifier
-from BOBE.gp import GP
+from BOBE.surrogate import GP
 from BOBE.kernels import RBFKernel, MaternKernel
 from BOBE.acquisition import (
     AcquisitionFunction,

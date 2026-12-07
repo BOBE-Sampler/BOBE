@@ -44,12 +44,18 @@ setup_logging(verbosity='INFO')  # Default verbosity, can be overridden in BOBE.
 
 # Core classes
 from .bo import BOBE, get_dimension_based_defaults
-from .gp import GP
-from .clf import Classifier, SVMClassifier, MLPClassifier, EllipsoidClassifier
-from .clf_gp import ClassifierGP
+from .surrogate import (
+    Surrogate,
+    ClassifierMixin,
+    GP,
+    ClassifierGP,
+    Classifier,
+    SVMClassifier,
+    MLPClassifier,
+    EllipsoidClassifier,
+)
 from .kernels import Kernel, RBFKernel, MaternKernel
 from .transforms import PrincipalAxesTransform
-from .surrogate import Surrogate, ClassifierMixin
 from .samplers import (
     NestedSampler,
     DynestySampler,

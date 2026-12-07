@@ -7,12 +7,12 @@ from typing import List
 import numpy as np
 import jax.numpy as jnp
 from .gp import GP, safe_noise_floor
-from .kernels import Kernel
-from .surrogate import ClassifierMixin
+from ..kernels import Kernel
+from .base import ClassifierMixin
 from .clf import Classifier
-from .utils.seed import get_numpy_rng
-from .utils.log import get_logger
-from .utils.core import get_threshold_for_nsigma
+from ..utils.seed import get_numpy_rng
+from ..utils.log import get_logger
+from ..utils.core import get_threshold_for_nsigma
 log = get_logger("clf_gp")
 
 
