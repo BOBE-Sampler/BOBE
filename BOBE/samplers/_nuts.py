@@ -169,10 +169,10 @@ class NUTSSampler(MCMCSampler):
         rng_keys = jax.random.split(rng_key, eff_chains)
 
         if eff_chains == 1:
-            inits = jnp.array([gp.get_random_point(rng=rng)])
+            inits = jnp.array([gp.get_random_point(rng=rng,nstd=5)])
         else:
             inits = jnp.vstack(
-                [gp.get_random_point(rng=rng) for _ in range(eff_chains - 1)]
+                [gp.get_random_point(rng=rng,nstd=5) for _ in range(eff_chains - 1)]
                 + [gp.train_x[jnp.argmax(gp.train_y)]]
             )
 
