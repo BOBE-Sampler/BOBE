@@ -164,6 +164,10 @@ class BOBE:
             raise ValueError(
                 "A surrogate instance (gp) must be provided when not resuming from a checkpoint."
             )
+        if n_cobaya_init < 0:
+            raise ValueError(f"n_cobaya_init must be non-negative, got {n_cobaya_init}")
+        if n_sobol_init < 0:
+            raise ValueError(f"n_sobol_init must be non-negative, got {n_sobol_init}")
 
         # Update logging verbosity
         update_verbosity(verbosity=verbosity)
@@ -987,6 +991,25 @@ class BOBE:
         ns_n_points = ns_n_points if ns_n_points is not None else dim_defaults['ns_n_points']
         mc_points_size = mc_points_size if mc_points_size is not None else dim_defaults['mc_points_size']
         logz_threshold = logz_threshold if logz_threshold is not None else dim_defaults['logz_threshold']
+
+        for name, value in (
+            ('min_evals', min_evals),
+            ('max_evals', max_evals),
+            ('max_gp_size', max_gp_size),
+            ('fit_n_points', fit_n_points),
+            ('batch_size', batch_size),
+            ('ns_n_points', ns_n_points),
+            ('mc_points_size', mc_points_size),
+        ):
+            if value < 1:
+                raise ValueError(f"{name} must be positive, got {value}")
+        if not np.isfinite(logz_threshold) or logz_threshold <= 0:
+            raise ValueError(f"logz_threshold must be finite and positive, got {logz_threshold}")
+        if min_evals > max_evals:
+            log.warning(
+                f"min_evals ({min_evals}) > max_evals ({max_evals}); "
+                "periodic nested sampling will not be triggered."
+            )
 
         kernel_rotation = getattr(self.gp, 'kernel_rotation', None)
         if kernel_rotation is not None and kernel_rotation.adaptive:
