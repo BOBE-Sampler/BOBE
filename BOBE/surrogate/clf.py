@@ -6,8 +6,8 @@ implementations:
 
 - ``SVMClassifier``: RBF-kernel scikit-learn SVC with pure-JAX prediction.
 - ``MLPClassifier``: Equinox MLP trained with Optax (requires ``BOBE[nn]``).
-- ``EllipsoidClassifier``: Pure-JAX quadratic/ellipsoidal boundary trained with
-  Optax (requires ``optax``).
+- ``EllipsoidClassifier``: Quadratic/ellipsoidal boundary trained with SciPy
+  L-BFGS-B and pure-JAX prediction (default classifier for ``ClassifierGP``).
 
 All classifiers expose ``fit(x, y, **kwargs)``, pure-JAX ``predict_proba(x)``
 (supporting both 1D ``(D,)`` and 2D ``(M, D)`` inputs inside ``jax.jit`` /
@@ -16,11 +16,13 @@ All classifiers expose ``fit(x, y, **kwargs)``, pure-JAX ``predict_proba(x)``
 
 from abc import ABC, abstractmethod
 import io
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import jax
 import jax.numpy as jnp
 import numpy as np
+from scipy.optimize import minimize
+from scipy.special import expit
 from sklearn.svm import SVC
 
 from ..utils.log import get_logger
@@ -29,20 +31,20 @@ from ..utils.seed import get_new_jax_key, get_numpy_rng
 log = get_logger("clf")
 
 try:
-    import optax
-    OPTAX_AVAILABLE = True
-except ImportError:
-    OPTAX_AVAILABLE = False
-    optax = None
-    log.debug("optax is not available. MLPClassifier and EllipsoidClassifier require it.")
-
-try:
     import equinox as eqx
     EQX_AVAILABLE = True
 except ImportError:
     EQX_AVAILABLE = False
     eqx = None
     log.debug("Equinox is not available. MLPClassifier requires it.")
+
+try:
+    import optax
+    OPTAX_AVAILABLE = True
+except ImportError:
+    OPTAX_AVAILABLE = False
+    optax = None
+    log.debug("Optax is not available. MLPClassifier requires it.")
 
 
 CLASSIFIER_REGISTRY: Dict[str, type] = {}
@@ -139,8 +141,8 @@ class SVMClassifier(Classifier):
         self.gamma = gamma
         self.C = float(C)
 
-        self.support_vectors: Optional[jnp.ndarray] = None
-        self.dual_coef: Optional[jnp.ndarray] = None
+        self.support_vectors: Optional[np.ndarray] = None
+        self.dual_coef: Optional[np.ndarray] = None
         self.intercept: Optional[float] = None
         self.gamma_eff: Optional[float] = None
         self.metrics: Dict[str, Any] = {}
@@ -163,8 +165,8 @@ class SVMClassifier(Classifier):
         )
         clf.fit(x_np, y_np)
 
-        self.support_vectors = jnp.asarray(clf.support_vectors_)
-        self.dual_coef = jnp.asarray(clf.dual_coef_[0])
+        self.support_vectors = clf.support_vectors_.copy()
+        self.dual_coef = clf.dual_coef_[0].copy()
         self.intercept = float(clf.intercept_[0])
         self.gamma_eff = float(clf._gamma)
 
@@ -190,12 +192,12 @@ class SVMClassifier(Classifier):
             "gamma": self.gamma,
             "C": self.C,
             "support_vectors": (
-                np.array(self.support_vectors)
+                self.support_vectors.copy()
                 if self.support_vectors is not None
                 else None
             ),
             "dual_coef": (
-                np.array(self.dual_coef) if self.dual_coef is not None else None
+                self.dual_coef.copy() if self.dual_coef is not None else None
             ),
             "intercept": self.intercept,
             "gamma_eff": self.gamma_eff,
@@ -210,8 +212,8 @@ class SVMClassifier(Classifier):
             C=state.get("C", 1e7),
         )
         if state.get("support_vectors") is not None:
-            clf.support_vectors = jnp.asarray(state["support_vectors"])
-            clf.dual_coef = jnp.asarray(state["dual_coef"])
+            clf.support_vectors = np.asarray(state["support_vectors"], dtype=np.float64)
+            clf.dual_coef = np.asarray(state["dual_coef"], dtype=np.float64)
             clf.intercept = float(state["intercept"])
             clf.gamma_eff = float(state["gamma_eff"])
         clf.metrics = dict(state.get("metrics") or {})
@@ -299,8 +301,13 @@ class MLPClassifier(Classifier):
         val_frac: float = 0.2,
     ):
         if not EQX_AVAILABLE or not OPTAX_AVAILABLE:
+            missing = [
+                name
+                for name, avail in (("Equinox", EQX_AVAILABLE), ("Optax", OPTAX_AVAILABLE))
+                if not avail
+            ]
             raise ImportError(
-                "Equinox and optax are required for MLPClassifier. "
+                f"{' and '.join(missing)} {'is' if len(missing) == 1 else 'are'} required for MLPClassifier. "
                 "Install with: pip install 'BOBE[nn]'"
             )
         if not (0.0 <= dropout_rate < 1.0):
@@ -333,8 +340,8 @@ class MLPClassifier(Classifier):
         return self._model is not None
 
     def fit(self, x: jnp.ndarray, y: jnp.ndarray, **kwargs) -> Dict[str, Any]:
-        x_arr = jnp.asarray(x, dtype=jnp.float64)
-        y_arr = jnp.asarray(y, dtype=jnp.float64).reshape(-1)
+        x_arr = jnp.asarray(x)
+        y_arr = jnp.asarray(y, dtype=x_arr.dtype).reshape(-1)
         n_samples, d = x_arr.shape
 
         batch_size = (
@@ -501,51 +508,87 @@ class MLPClassifier(Classifier):
             val_frac=state["val_frac"],
         )
         model_bytes = state.get("model_bytes")
-        if model_bytes is not None and np.asarray(model_bytes).size > 0:
-            input_dim = int(state["input_dim"])
-            template = _EquinoxMLP(
-                input_dim=input_dim,
-                hidden_dims=clf.hidden_dims,
-                dropout_rate=clf.dropout_rate,
-                key=jax.random.PRNGKey(0),
-            )
+        if model_bytes is not None:
             raw = np.asarray(model_bytes, dtype=np.uint8)
-            clf._model = eqx.tree_deserialise_leaves(io.BytesIO(raw.tobytes()), template)
-            clf._input_dim = input_dim
+            if raw.size > 0:
+                input_dim = int(state["input_dim"])
+                template = _EquinoxMLP(
+                    input_dim=input_dim,
+                    hidden_dims=clf.hidden_dims,
+                    dropout_rate=clf.dropout_rate,
+                    key=jax.random.PRNGKey(0),
+                )
+                clf._model = eqx.tree_deserialise_leaves(io.BytesIO(raw.tobytes()), template)
+                clf._input_dim = input_dim
         clf.metrics = dict(state.get("metrics") or {})
         return clf
 
 
 # -----------------------------------------------------------------------------
-# EllipsoidClassifier (pure JAX + Optax)
+# EllipsoidClassifier (SciPy L-BFGS-B fit + pure-JAX prediction)
 # -----------------------------------------------------------------------------
 
 
-def _ellipsoid_unpack_L(flat_L: jnp.ndarray, d: int) -> jnp.ndarray:
+def _ellipsoid_unpack_L_np(flat_L: np.ndarray, d: int) -> np.ndarray:
     """Build lower-triangular Cholesky-like factor ``L`` with positive diagonal."""
     rows, cols = np.tril_indices(d)
-    diag_mask = jnp.asarray(rows == cols)
-    processed = jnp.where(diag_mask, jax.nn.softplus(flat_L) + 1e-4, flat_L)
-    return jnp.zeros((d, d), dtype=flat_L.dtype).at[rows, cols].set(processed)
+    diag_mask = rows == cols
+    processed = np.where(diag_mask, np.logaddexp(0.0, flat_L) + 1e-4, flat_L)
+    L = np.zeros((d, d), dtype=np.float64)
+    L[rows, cols] = processed
+    return L
 
 
-def _ellipsoid_logit(
-    flat_L: jnp.ndarray,
-    alpha: jnp.ndarray,
-    beta: jnp.ndarray,
-    mu: jnp.ndarray,
+def _ellipsoid_val_and_grad_np(
+    params: np.ndarray,
+    dx: np.ndarray,
+    y: np.ndarray,
     d: int,
-    x: jnp.ndarray,
-) -> jnp.ndarray:
-    """Compute the ellipsoid feasibility logit for a single point ``x``."""
-    L = _ellipsoid_unpack_L(flat_L, d)
-    z = L.T @ (x - mu)
-    md2 = jnp.dot(z, z)
-    return -alpha * md2 + beta
+    rows: np.ndarray,
+    cols: np.ndarray,
+    diag_mask: np.ndarray,
+    l2_reg: float,
+) -> Tuple[float, np.ndarray]:
+    """Analytic binary cross-entropy (+ optional L2) loss and gradient."""
+    tril = rows.size
+    flat_L = params[:tril]
+    alpha = params[tril]
+    beta = params[tril + 1]
+
+    processed = np.where(diag_mask, np.logaddexp(0.0, flat_L) + 1e-4, flat_L)
+    L = np.zeros((d, d), dtype=np.float64)
+    L[rows, cols] = processed
+
+    z = dx @ L
+    md2 = np.einsum("ij,ij->i", z, z)
+    logits = -alpha * md2 + beta
+
+    bce = np.maximum(logits, 0.0) - logits * y + np.log1p(np.exp(-np.abs(logits)))
+    loss = float(bce.mean())
+    if l2_reg > 0.0:
+        loss += 0.5 * l2_reg * float(np.dot(params, params))
+
+    probs = expit(logits)
+    dlogits = (probs - y) / dx.shape[0]
+
+    g_beta = float(np.sum(dlogits))
+    g_alpha = float(-np.dot(dlogits, md2))
+    dz = (-2.0 * alpha * dlogits)[:, None] * z
+    g_L = dx.T @ dz
+    g_proc = g_L[rows, cols]
+    g_flat_L = np.where(diag_mask, g_proc * expit(flat_L), g_proc)
+
+    grad = np.empty_like(params)
+    grad[:tril] = g_flat_L
+    grad[tril] = g_alpha
+    grad[tril + 1] = g_beta
+    if l2_reg > 0.0:
+        grad += l2_reg * params
+    return loss, grad
 
 
 class EllipsoidClassifier(Classifier):
-    """Pure-JAX ellipsoidal feasibility classifier trained with Optax.
+    """Ellipsoidal feasibility classifier fitted with SciPy L-BFGS-B and pure-JAX prediction.
 
     Models feasibility via a quadratic decision boundary centered at ``mu``
     (typically the current best point ``best_pt``):
@@ -556,57 +599,54 @@ class EllipsoidClassifier(Classifier):
     init_scale : float, optional
         Standard deviation for random initialization of the packed lower-triangular
         matrix ``flat_L``. Default is ``0.1``.
-    lr : float, optional
-        Learning rate for ``optax.adamw``. Default is ``1e-2``.
-    weight_decay : float, optional
-        Weight decay for ``optax.adamw``. Default is ``1e-4``.
-    n_epochs : int, optional
-        Number of training epochs per restart. Default is ``1000``.
-    batch_size : int, optional
-        Mini-batch size. Default is ``64``.
+    l2_reg : float, optional
+        L2 regularization strength applied to ``(flat_L, alpha, beta)`` during
+        L-BFGS-B optimization to prevent divergence on separable datasets.
+        Default is ``1e-6``.
+    maxiter : int, optional
+        Maximum L-BFGS-B iterations per restart. Default is ``200``.
+    ftol : float, optional
+        Function tolerance passed to ``scipy.optimize.minimize(..., method="L-BFGS-B")``.
+        Default is ``1e-9``.
     n_restarts : int, optional
-        Number of training restarts; the first warm-starts from previous
+        Number of optimization restarts; the first warm-starts from previous
         parameters when dimensions match. Default is ``2``.
     """
 
     def __init__(
         self,
         init_scale: float = 0.1,
-        lr: float = 1e-2,
-        weight_decay: float = 1e-4,
-        n_epochs: int = 1000,
-        batch_size: int = 64,
+        l2_reg: float = 1e-6,
+        maxiter: int = 200,
+        ftol: float = 1e-9,
         n_restarts: int = 2,
     ):
-        if not OPTAX_AVAILABLE:
-            raise ImportError(
-                "optax is required for EllipsoidClassifier. "
-                "Install with: pip install 'BOBE[nn]'"
-            )
-        if n_epochs < 1:
-            raise ValueError(f"n_epochs must be >= 1, got {n_epochs}.")
+        if l2_reg < 0.0:
+            raise ValueError(f"l2_reg must be >= 0, got {l2_reg}.")
+        if maxiter < 1:
+            raise ValueError(f"maxiter must be >= 1, got {maxiter}.")
+        if ftol < 0.0:
+            raise ValueError(f"ftol must be >= 0, got {ftol}.")
         if n_restarts < 1:
             raise ValueError(f"n_restarts must be >= 1, got {n_restarts}.")
-        if batch_size < 1:
-            raise ValueError(f"batch_size must be >= 1, got {batch_size}.")
 
         self.init_scale = float(init_scale)
-        self.lr = float(lr)
-        self.weight_decay = float(weight_decay)
-        self.n_epochs = int(n_epochs)
-        self.batch_size = int(batch_size)
+        self.l2_reg = float(l2_reg)
+        self.maxiter = int(maxiter)
+        self.ftol = float(ftol)
         self.n_restarts = int(n_restarts)
 
-        self._flat_L: Optional[jnp.ndarray] = None
-        self._alpha: Optional[jnp.ndarray] = None
-        self._beta: Optional[jnp.ndarray] = None
-        self._mu: Optional[jnp.ndarray] = None
+        self._flat_L: Optional[np.ndarray] = None
+        self._L: Optional[np.ndarray] = None
+        self._alpha: Optional[float] = None
+        self._beta: Optional[float] = None
+        self._mu: Optional[np.ndarray] = None
         self._ndim: Optional[int] = None
         self.metrics: Dict[str, Any] = {}
 
     @property
     def is_fitted(self) -> bool:
-        return self._flat_L is not None
+        return self._L is not None
 
     def fit(
         self,
@@ -616,118 +656,111 @@ class EllipsoidClassifier(Classifier):
         best_pt: Optional[jnp.ndarray] = None,
         **kwargs,
     ) -> Dict[str, Any]:
-        x_arr = jnp.asarray(x, dtype=jnp.float64)
-        y_arr = jnp.asarray(y, dtype=jnp.float64).reshape(-1)
-        n_samples, d = x_arr.shape
+        x_np = np.asarray(x, dtype=np.float64)
+        y_np = np.asarray(y, dtype=np.float64).reshape(-1)
+        _, d = x_np.shape
         d = int(d)
 
         if best_pt is not None:
-            mu = jnp.asarray(best_pt, dtype=jnp.float64).reshape(-1)
-            if mu.shape != (d,):
-                raise ValueError(f"best_pt must have shape ({d},), got {mu.shape}.")
+            mu_np = np.asarray(best_pt, dtype=np.float64).reshape(-1)
+            if mu_np.shape != (d,):
+                raise ValueError(f"best_pt must have shape ({d},), got {mu_np.shape}.")
         else:
-            mu = 0.5 * jnp.ones(d, dtype=jnp.float64)
+            mu_np = np.full(d, 0.5, dtype=np.float64)
 
-        tril = d * (d + 1) // 2
-        steps = max(1, n_samples // self.batch_size)
+        dx = x_np - mu_np
+        rows, cols = np.tril_indices(d)
+        diag_mask = rows == cols
+        tril = rows.size
+        bounds = [(None, None)] * tril + [(0.0, None), (None, None)]
         rng = get_numpy_rng()
-        optimizer = optax.adamw(self.lr, weight_decay=self.weight_decay)
-
-        @jax.jit
-        def loss_fn(trainable, batch_x, batch_y):
-            logits = jax.vmap(
-                lambda xi: _ellipsoid_logit(
-                    trainable["flat_L"],
-                    trainable["alpha"],
-                    trainable["beta"],
-                    mu,
-                    d,
-                    xi,
-                )
-            )(batch_x)
-            return optax.sigmoid_binary_cross_entropy(logits, batch_y).mean()
-
-        @jax.jit
-        def train_step(trainable, opt_state, bx, by):
-            loss_val, grads = jax.value_and_grad(loss_fn)(trainable, bx, by)
-            updates, new_opt_state = optimizer.update(grads, opt_state, trainable)
-            return optax.apply_updates(trainable, updates), new_opt_state, loss_val
 
         best_overall_loss = float("inf")
-        best_trainable = None
+        best_params: Optional[np.ndarray] = None
         best_metrics: Dict[str, Any] = {}
 
         for restart in range(self.n_restarts):
             if restart == 0 and self.is_fitted and self._ndim == d:
-                trainable = {
-                    "flat_L": self._flat_L,
-                    "alpha": self._alpha,
-                    "beta": self._beta,
-                }
+                p0 = np.concatenate(
+                    [self._flat_L, [max(0.0, self._alpha), self._beta]]
+                )
                 log.debug(
                     f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] Warm-starting from previous params"
                 )
             else:
-                trainable = {
-                    "flat_L": jax.random.normal(get_new_jax_key(), (tril,)) * self.init_scale,
-                    "alpha": jnp.ones((), dtype=jnp.float64),
-                    "beta": jnp.zeros((), dtype=jnp.float64),
-                }
+                p0 = np.concatenate(
+                    [rng.normal(0.0, self.init_scale, size=tril), [1.0, 0.0]]
+                )
                 log.debug(
                     f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] Random initialization"
                 )
 
-            opt_state = optimizer.init(trainable)
+            res = minimize(
+                _ellipsoid_val_and_grad_np,
+                p0,
+                args=(dx, y_np, d, rows, cols, diag_mask, self.l2_reg),
+                method="L-BFGS-B",
+                jac=True,
+                bounds=bounds,
+                options={"maxiter": self.maxiter, "ftol": self.ftol},
+            )
 
-            for epoch in range(self.n_epochs):
-                perm = rng.permutation(n_samples)
-                for step in range(steps):
-                    idx = perm[step * self.batch_size : (step + 1) * self.batch_size]
-                    trainable, opt_state, _ = train_step(
-                        trainable, opt_state, x_arr[idx], y_arr[idx]
-                    )
-
-            final_loss = float(loss_fn(trainable, x_arr, y_arr))
+            final_loss, _ = _ellipsoid_val_and_grad_np(
+                res.x, dx, y_np, d, rows, cols, diag_mask, 0.0
+            )
             metrics = {
                 "train_loss": f"{final_loss:.2e}",
-                "epochs": self.n_epochs,
+                "nit": int(res.nit),
             }
             if final_loss < best_overall_loss:
                 best_overall_loss = final_loss
-                best_trainable = trainable
+                best_params = res.x.copy()
                 best_metrics = metrics
                 log.debug(
                     f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] "
-                    f"New best train_loss: {final_loss:.4e}"
+                    f"New best train_loss: {final_loss:.4e} (nit={res.nit})"
                 )
 
-        self._flat_L = best_trainable["flat_L"]
-        self._alpha = best_trainable["alpha"]
-        self._beta = best_trainable["beta"]
-        self._mu = mu
+        best_flat_L = best_params[:tril]
+
+        self._flat_L = best_flat_L.copy()
+        self._L = _ellipsoid_unpack_L_np(best_flat_L, d)
+        self._alpha = float(best_params[tril])
+        self._beta = float(best_params[tril + 1])
+        self._mu = mu_np.copy()
         self._ndim = d
         self.metrics = best_metrics
         return self.metrics
 
     def _predict_proba_single(self, x: jnp.ndarray) -> jnp.ndarray:
-        logit = _ellipsoid_logit(
-            self._flat_L, self._alpha, self._beta, self._mu, self._ndim, x
-        )
-        return jax.nn.sigmoid(logit)
+        z = (x - self._mu) @ self._L
+        md2 = jnp.dot(z, z)
+        return jax.nn.sigmoid(-self._alpha * md2 + self._beta)
+
+    def predict_proba(self, x: jnp.ndarray) -> jnp.ndarray:
+        """Predict feasibility probability for a single point ``(D,)`` or batch ``(M, D)``."""
+        if not self.is_fitted:
+            raise RuntimeError(f"{type(self).__name__} has not been fitted yet.")
+        x = jnp.asarray(x)
+        if x.ndim == 1:
+            return self._predict_proba_single(x)
+        dx = x - self._mu
+        z = dx @ self._L
+        md2 = jnp.sum(z * z, axis=-1)
+        return jax.nn.sigmoid(-self._alpha * md2 + self._beta)
 
     def state_dict(self) -> Dict[str, Any]:
         return {
             "classifier_class": type(self).__name__,
             "init_scale": self.init_scale,
-            "lr": self.lr,
-            "weight_decay": self.weight_decay,
-            "n_epochs": self.n_epochs,
-            "batch_size": self.batch_size,
+            "l2_reg": self.l2_reg,
+            "maxiter": self.maxiter,
+            "ftol": self.ftol,
             "n_restarts": self.n_restarts,
-            "flat_L": np.array(self._flat_L) if self._flat_L is not None else None,
-            "alpha": float(self._alpha) if self._alpha is not None else None,
-            "beta": float(self._beta) if self._beta is not None else None,
-            "mu": np.array(self._mu) if self._mu is not None else None,
+            "flat_L": self._flat_L.copy() if self._flat_L is not None else None,
+            "alpha": self._alpha,
+            "beta": self._beta,
+            "mu": self._mu.copy() if self._mu is not None else None,
             "ndim": self._ndim,
             "metrics": dict(self.metrics),
         }
@@ -735,18 +768,20 @@ class EllipsoidClassifier(Classifier):
     @classmethod
     def from_state_dict(cls, state: Dict[str, Any]) -> "EllipsoidClassifier":
         clf = cls(
-            init_scale=state["init_scale"],
-            lr=state["lr"],
-            weight_decay=state["weight_decay"],
-            n_epochs=state["n_epochs"],
-            batch_size=state["batch_size"],
-            n_restarts=state["n_restarts"],
+            init_scale=state.get("init_scale", 0.1),
+            l2_reg=state.get("l2_reg", 1e-6),
+            maxiter=state.get("maxiter", 200),
+            ftol=state.get("ftol", 1e-9),
+            n_restarts=state.get("n_restarts", 2),
         )
         if state.get("flat_L") is not None:
-            clf._flat_L = jnp.asarray(state["flat_L"], dtype=jnp.float64)
-            clf._alpha = jnp.asarray(state["alpha"], dtype=jnp.float64)
-            clf._beta = jnp.asarray(state["beta"], dtype=jnp.float64)
-            clf._mu = jnp.asarray(state["mu"], dtype=jnp.float64)
-            clf._ndim = int(state["ndim"])
+            flat_L_np = np.asarray(state["flat_L"], dtype=np.float64)
+            ndim = int(state["ndim"])
+            clf._flat_L = flat_L_np
+            clf._L = _ellipsoid_unpack_L_np(flat_L_np, ndim)
+            clf._alpha = float(state["alpha"])
+            clf._beta = float(state["beta"])
+            clf._mu = np.asarray(state["mu"], dtype=np.float64)
+            clf._ndim = ndim
         clf.metrics = dict(state.get("metrics") or {})
         return clf
