@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refactored `BOBE`, `GP`, `ClassifierGP`, `Kernel`, `Classifier`, and samplers to an object-composition API (`BOBE(gp=GP(kernel=...), nested_sampler=..., mcmc_sampler=...)`) with `Surrogate`, `ClassifierMixin`, `Kernel`, `Classifier`, `InputTransform`, `NestedSampler`, and `MCMCSampler` ABCs.
 - Reorganized surrogates, kernels, and samplers into `BOBE.surrogate`, `BOBE.kernels`, and `BOBE.samplers` subpackages (re-exported at top-level `BOBE`).
 - Migrated `MLPClassifier` from Flax to Equinox + Optax (`BOBE[nn]`), rewrote `EllipsoidClassifier` with SciPy L-BFGS-B + analytic gradients and pure-JAX prediction (no Optax dependency), and made `EllipsoidClassifier` the default classifier for `ClassifierGP`.
+- Dropped support for Python 3.10 (now requires Python >= 3.11, < 3.14).
 - Removed the `tensorflow-probability` dependency and relaxed the upper `jax`/`jaxlib` version cap.
 - Generalized `MaternKernel(n=...)` to support any half-integer smoothness `nu = n / 2` (default `n = 5`).
 - Updated `BOBE.run()` so `acq` accepts a single string; multi-phase workflows now chain `run(..., close_pool=False)` calls followed by `bobe.close()`.
