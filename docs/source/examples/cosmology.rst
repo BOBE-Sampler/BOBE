@@ -9,7 +9,7 @@ Prerequisites
 -------------
 
 .. note::
-   This example requires `Cobaya <https://cobaya.readthedocs.io/>`_. You'll also need the Planck likelihoods installed. Follow the the instructions in the Cobaya documentation for data setup.
+   This example requires `Cobaya <https://cobaya.readthedocs.io/>`_. You'll also need the Planck likelihoods installed. Follow the instructions in the Cobaya documentation for data setup.
 
 
 Problem Description
@@ -120,7 +120,7 @@ Key YAML elements:
 See the `Cobaya documentation <https://cobaya.readthedocs.io/>`_ for more details on setting up cosmological models.
 
 Configure and run BOBE
---------------------
+----------------------
 
 This example is based on ``examples/Planck_lite_LCDM.py``.
 
@@ -130,8 +130,8 @@ This example is based on ``examples/Planck_lite_LCDM.py``.
    os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
        os.cpu_count()
    )
-   from BOBE import BOBE
-   from BOBE.utils.core import renormalise_log_weights, scale_from_unit
+   from BOBE import BOBE, ClassifierGP, NUTSSampler, RBFKernel
+   from BOBE.utils.core import get_threshold_for_nsigma, renormalise_log_weights, scale_from_unit
    import time
    import matplotlib.pyplot as plt
    from getdist import MCSamples, plots, loadMCSamples
@@ -144,10 +144,19 @@ This example is based on ``examples/Planck_lite_LCDM.py``.
    start = time.time()
    print("Starting BOBE run...")
 
-   # Pass Cobaya YAML file path directly to BOBE
+   # Create a ClassifierGP (defaults to EllipsoidClassifier) and pass the Cobaya YAML path directly to BOBE
+   ndim = 6
+   kernel = RBFKernel()
+   gp = ClassifierGP(
+       kernel=kernel,
+       clf_threshold=get_threshold_for_nsigma(10, ndim),
+   )
+   mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=2048)
    sampler = BOBE(
        loglikelihood=cobaya_input_file,
        likelihood_name=likelihood_name,
+       gp=gp,
+       mcmc_sampler=mcmc_sampler,
        resume=False,
        resume_file=f'{likelihood_name}',
        save_dir='./results/',
@@ -155,21 +164,19 @@ This example is based on ``examples/Planck_lite_LCDM.py``.
        verbosity='INFO',
        n_cobaya_init=4,
        n_sobol_init=8,
-       use_clf=True,
-       clf_type='svm',
+       minus_inf=-1e5,
        seed=10,
    )
    
    results = sampler.run(
        acq='wipstd',
-       min_evals=25,
+       min_evals=50,
        max_evals=250,
-       fit_n_points=6,
-       batch_size=2,
-       ns_n_points=6,
-       num_hmc_warmup=256,
-       num_hmc_samples=2048,
-       mc_points_size=256,
+       max_gp_size=200,
+       fit_n_points=4,
+       batch_size=4,
+       ns_n_points=4,
+       mc_points_size=512,
        logz_threshold=0.1,
    )
 
@@ -191,7 +198,8 @@ This example is based on ``examples/Planck_lite_LCDM.py``.
 
        print("\n" + "="*60)
        print("RUN COMPLETED")
-       print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+       logz_mean = logz_dict.get('mean')
+       print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
        if 'upper' in logz_dict and 'lower' in logz_dict:
            print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 
@@ -298,22 +306,22 @@ In MPI mode, multiple processes can evaluate the true likelihood at the points p
 
 
 Key Configuration Parameters
-~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The example demonstrates important settings for cosmological applications:
 
 - **n_cobaya_init=4, n_sobol_init=8**: Using both Cobaya reference and Sobol points to initialize the GP
-- **min_evals=25, max_evals=250**: Min and max number of likelihood evaluations to perform
-- **fit_n_points=6**: Update GP every 6 likelihood evaluations
-- **batch_size=2**: Evaluate 2 points per acquisition step
-- **ns_n_points=6**: Run nested sampling after every 6 likelihood evaluations to check for convergence once the acquisition function reaches the logz threshold
-- **num_hmc_warmup=256, num_hmc_samples=2048**: NUTS sampling for Monte Carlo acquisition function
+- **mcmc_sampler=NUTSSampler(warmup_steps=256, num_samples=2048)**: NUTS sampling configuration for Monte Carlo acquisition evaluation
+- **min_evals=50, max_evals=250, max_gp_size=200**: Evaluation and GP size budgets
+- **fit_n_points=4**: Update GP every 4 likelihood evaluations
+- **batch_size=4**: Evaluate 4 points per acquisition step
+- **ns_n_points=4**: Run nested sampling after every 4 likelihood evaluations to check for convergence once the acquisition function reaches the logz threshold
 - **logz_threshold=0.1**: Evidence convergence threshold
 
 
-For cosmological likelihoods, **you should use** ``use_clf=True``. 
-The classifier filters out parameter regions where likelihood evaluations may return -inf or extremely low likelihoods and focuses the GP on the high-likelihood posterior region.
-The SVM classifier (``clf_type='svm'``) is used in this example and is always available without additional dependencies. The classifier threshold setting strategy is explained in our `paper <https://arxiv.org/abs/2601.11150>`_ and follows the one used in `Gpry <https://github.com/jonaselgammal/GPry>`_.
+For cosmological likelihoods, **you should use** ``ClassifierGP`` (e.g., ``ClassifierGP(kernel=RBFKernel())``).
+The classifier filters out parameter regions where likelihood evaluations may return ``-inf`` or extremely low likelihoods and focuses the GP on the high-likelihood posterior region.
+By default, ``ClassifierGP`` uses :class:`~BOBE.surrogate.clf.EllipsoidClassifier` (both ``EllipsoidClassifier`` and ``SVMClassifier`` work out of the box without optional extras; ``MLPClassifier`` is also available with ``BOBE[nn]``). The classifier threshold setting strategy is explained in our `paper <https://arxiv.org/abs/2601.11150>`_ and follows the one used in `Gpry <https://github.com/jonaselgammal/GPry>`_.
 
 
 .. Troubleshooting

@@ -42,16 +42,17 @@ First, let's import all the necessary libraries and set up the environment.
    os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
        os.cpu_count()
    ) # for jax on cpu, set number of devices to number of cores
-   from BOBE import BOBE
+   from BOBE import BOBE, GP, NUTSSampler, RBFKernel
    from BOBE.utils.core import renormalise_log_weights, scale_from_unit
    import time
    import matplotlib.pyplot as plt
+   import seaborn as sns # optional for improved plot aesthetics
    from getdist import MCSamples, plots
    import numpy as np
    from dynesty import DynamicNestedSampler
 
 Define the Likelihood
-------------------
+---------------------
 
 
 Now let's define our target function—the 2D Himmelblau function.
@@ -97,23 +98,28 @@ Now let's define our target function—the 2D Himmelblau function.
    print("Starting BOBE run...")
 
 Configure and Run BOBE
-------------------
+----------------------
 
 
 Now let's set up the BOBE configuration and run the optimization. We'll use the default WIPStd (Weighted Integrated Posterior Standard Deviation) acquisition function which is a cheap and approximate measure of :math:`\Delta \log Z` (see our `paper <https://arxiv.org/abs/2601.11150>`_ for details).
-When the value of this acquisition function drops below the provided logz_threshold, BOBE will start running nested sampling on the GP surrogate to get a precise estimate of the evidence and its uncertainty. If this uncertainty is below the threshold for a specified number of successive iterations, BOBE will declare convergence and stop.
+When the value of this acquisition function drops below the provided ``logz_threshold``, BOBE will start running nested sampling on the GP surrogate to get a precise estimate of the evidence and its uncertainty. If this uncertainty is below ``logz_threshold`` and the symmetric Gaussian KL divergence between successive nested-sampling posteriors is below ``kl_convergence_threshold`` for a specified number of successive checks, BOBE will declare convergence and stop.
 
 .. code-block:: python
 
    start = time.time()
 
-   # Initialize BOBE instance
+   # Initialize surrogate, sampler, and BOBE instance
+   kernel = RBFKernel()
+   gp = GP(kernel=kernel)
+   mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=512, num_chains=4)
    bobe = BOBE(
        loglikelihood=loglike,
        param_list=param_list,
        param_bounds=param_bounds,
        param_labels=param_labels,
        likelihood_name=likelihood_name, # name for saving outputs
+       gp=gp,
+       mcmc_sampler=mcmc_sampler,
        n_sobol_init=8,
        seed=42,
        save_dir='./results/', # directory to save results
@@ -129,11 +135,8 @@ When the value of this acquisition function drops below the provided logz_thresh
        fit_n_points=4,           # Refit GP every 4 likelihood evaluations
        batch_size=2,             # Sequential acquisition, n>1 for batch acquisition
        ns_n_points=4,            # Run nested sampling every 4 likelihood evaluations once the acquisition function reaches the logz threshold
-       num_hmc_warmup=256,       # NUTS warmup steps
-       num_hmc_samples=512,      # NUTS samples to draw per chain
        mc_points_size=128,       # Number of MC samples for acquisition function
-       num_chains=4,             # Number of HMC chains
-       convergence_n_iters=1,    # Number of successive iterations of \Delta\log Z < logz_threshold required to declare convergence
+       convergence_n_iters=1,    # Number of successive checks meeting logz_threshold and kl_convergence_threshold
    )
 
    end = time.time()
@@ -148,10 +151,13 @@ Key Configuration Parameters
 - **param_bounds**: Array of shape ``(2, ndim)`` with lower and upper bounds for each parameter
 - **param_labels**: Optional LaTeX labels for parameters (used in plots)
 - **likelihood_name**: Name used for output files
+- **gp**: Empty surrogate model instance, e.g. ``GP(kernel=RBFKernel())`` or ``ClassifierGP(...)`` (required for fresh starts)
+- **mcmc_sampler**: Optional :class:`~BOBE.samplers.MCMCSampler` instance (defaults to :class:`~BOBE.samplers.NUTSSampler`, configured here with ``warmup_steps=256``, ``num_samples=512``, and ``num_chains=4``; ``num_chains`` defaults to 3–6 depending on available JAX devices). For JAX on CPU, set ``XLA_FLAGS`` to expose multiple CPU devices.
+- **nested_sampler**: Optional :class:`~BOBE.samplers.NestedSampler` instance (defaults to :class:`~BOBE.samplers.DynestySampler`)
 - **n_sobol_init**: Number of initial Sobol quasi-random points to sample (8 in this example)
 - **seed**: Random seed for reproducibility
 - **save_dir**: Directory for saving results 
-- **save**: Whether to save results periodically
+- **save**: Whether to save unified ``.pkl`` checkpoints periodically
 
 **Run Parameters**
 
@@ -177,15 +183,12 @@ Key Configuration Parameters
 - **fit_n_points**: Refit GP hyperparameters after adding this many new points (4 in this example).
 - **batch_size**: Number of points to acquire per iteration (2 in this example). Standard sequential acquisition uses 1. Larger values enable batch acquisition and the likelihood evaluations can be parallelized. However, larger batch sizes (>10-20) can reduce acquisition efficiency since the GP state is not updated with the true likelihoods of all points in the batch. The update happens only after the entire batch is evaluated.
 - **ns_n_points**: Run nested sampling after adding this many new points (4 in this example).
-- **num_hmc_warmup**: Number of NUTS warmup steps for sampling the GP surrogate (256 in this example).
-- **num_hmc_samples**: Number of NUTS samples to draw per chain (512 in this example), can be increased for higher dimensions but not more than a few thousand to avoid long runtimes.
 - **mc_points_size**: Number of Monte Carlo points for WIPStd acquisition function (128 in this example). Since this is the number of points used to estimate the acquisition function, larger values give more accurate estimates but increase computation time. For higher dimensions can be set to ~500 but not more since this slows down acquisition optimization.
-- **num_chains**: Number of NUTS-HMC chains to run in parallel (defaults to 4). For jax on cpu, this can be set to the number of cores.
-- **convergence_n_iters**: Number of successive iterations meeting the threshold to declare convergence (1 in this example). Increase to avoid premature convergence in challenging problems.
+- **convergence_n_iters**: Number of successive checks meeting both ``logz_threshold`` and ``kl_convergence_threshold`` (default ``0.05``) to declare convergence (1 in this example). Increase to avoid premature convergence in challenging problems.
 
 
 Analyze the Results
-------------------
+-------------------
 
 
 Let's examine what BOBE found and analyze the optimization process.
@@ -202,7 +205,8 @@ Let's examine what BOBE found and analyze the optimization process.
 
        print("\n" + "="*60)
        print("RUN COMPLETED")
-       print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+       logz_mean = logz_dict.get('mean')
+       print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
        if 'upper' in logz_dict and 'lower' in logz_dict:
            print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 
@@ -212,7 +216,7 @@ Let's examine what BOBE found and analyze the optimization process.
 Running this code should produce LogZ around -3.2 and the run should take around 3 minutes with the artificial delay on and 30-60 seconds when off.
 
 Compare with Dynesty (Reference Method)
-~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To validate our results, let's compare BOBE's evidence estimate with dynesty, a nested sampling package.
 
@@ -246,7 +250,7 @@ The BOBE result should have excellent agreement with dynesty, demonstrating that
 Internally, BOBE also uses dynesty to compute the evidence from the trained GP surrogate. Since the GP surrogate is much cheaper to evaluate compared to the true likelihood, BOBE achieves large computational savings for expensive likelihoods.
 
 Visualize Parameter Samples and Compare
-~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Let's create visualizations to compare the parameter samples from BOBE and Dynesty using GetDist.
 
@@ -350,7 +354,7 @@ Key observations:
 For expensive likelihoods (e.g., cosmological models typically taking more than 1 second per evaluation), the True Objective Evaluations would dominate, highlighting BOBE's efficiency in minimizing these costly calls.
 
 Plot Acquisition Values
-~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 
 Let's visualize how the acquisition function values evolved during optimization.
@@ -415,13 +419,13 @@ To resume an interrupted run:
        # ... run settings ...
    )
 
-BOBE will automatically load the saved GP state and samples from the specified directory and continue from where it left off.
+BOBE will automatically load the saved surrogate state and run history from the unified ``.pkl`` checkpoint (``gp`` is optional when ``resume=True`` and is ignored if passed) and continue from where it left off.
 
 Next Steps
 ------------------
 
 
 - Explore the **Cosmology** example for a real-world application (ΛCDM with Planck+DESI data)
-- Read the **User Guide** (in development) for in-depth explanations of features
+- Read the **User Guide** for in-depth explanations of GPs, acquisition functions, convergence, and advanced options
 - Check the **API Reference** for detailed configuration options
 

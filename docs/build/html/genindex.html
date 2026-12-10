@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; BOBE 0.1.0 documentation</title>
+  <title>Index &mdash; BOBE 1.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=30d0d2dd" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=632812c2" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -52,11 +52,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models, Kernels, Classifiers &amp; Transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/faq.html">Frequently Asked Questions</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
@@ -64,9 +64,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to BOBE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development Guide</a></li>
 </ul>
 
         </div>
@@ -85,7 +87,7 @@
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Index</li>
       <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com/Ameek94/JaxBo/blob/main/docs/source/genindex" class="fa fa-github"> Edit on GitHub</a>
+              <a href="https://github.com/BOBE-Sampler/BOBE/blob/main/docs/source/genindex" class="fa fa-github"> Edit on GitHub</a>
       </li>
   </ul>
   <hr/>
@@ -120,6 +122,8 @@
  | <a href="#U"><strong>U</strong></a>
  | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
+ | <a href="#X"><strong>X</strong></a>
+ | <a href="#Y"><strong>Y</strong></a>
  
 </div>
 <h2 id="_">_</h2>
@@ -128,6 +132,10 @@
       <li><a href="BOBE.html#BOBE.CobayaLikelihood.__call__">__call__() (BOBE.CobayaLikelihood method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.Kernel.__call__">(BOBE.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.__call__">(BOBE.kernels.base.Kernel method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.kernels.Kernel.__call__">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.__call__">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.Likelihood.__call__">(BOBE.Likelihood method)</a>
@@ -146,6 +154,8 @@
 </li>
         <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.__init__">(BOBE.acquisition.WeightedIntegratedPosteriorBase method)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.__init__">[1]</a>
 </li>
+        <li><a href="BOBE.html#BOBE.BlackjaxNSSampler.__init__">(BOBE.BlackjaxNSSampler method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.bo.BOBE.__init__">(BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.__init__">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.BOBE.__init__">(BOBE.BOBE method)</a>
@@ -154,23 +164,27 @@
 </li>
         <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.__init__">(BOBE.BOBESummaryPlotter method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.__init__">(BOBE.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.__init__">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.__init__">(BOBE.clf.MLPClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.__init__">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.__init__">(BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.__init__">[1]</a>
+        <li><a href="BOBE.html#BOBE.ClassifierGP.__init__">(BOBE.ClassifierGP method)</a>
 </li>
         <li><a href="BOBE.html#BOBE.CobayaLikelihood.__init__">(BOBE.CobayaLikelihood method)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.DynestySampler.__init__">(BOBE.DynestySampler method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.EI.__init__">(BOBE.EI method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.__init__">(BOBE.EllipsoidClassifier method)</a>
 </li>
         <li><a href="BOBE.html#BOBE.GP.__init__">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.__init__">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.__init__">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.__init__">(BOBE.Kernel method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.__init__">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.__init__">(BOBE.kernels.base.Kernel method)</a>
 </li>
         <li><a href="BOBE.html#BOBE.kernels.Kernel.__init__">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.matern.MaternKernel.__init__">(BOBE.kernels.matern.MaternKernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.MaternKernel.__init__">(BOBE.kernels.MaternKernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.MaternKernel.__init__">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.Likelihood.__init__">(BOBE.Likelihood method)</a>
 </li>
@@ -180,7 +194,61 @@
 </li>
         <li><a href="BOBE.html#BOBE.LogEI.__init__">(BOBE.LogEI method)</a>
 </li>
-        <li><a href="api/utils.html#BOBE.pool.MPI_Pool.__init__">(BOBE.pool.MPI_Pool method)</a>
+        <li><a href="BOBE.html#BOBE.MaternKernel.__init__">(BOBE.MaternKernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MCMCSampler.__init__">(BOBE.MCMCSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MLPClassifier.__init__">(BOBE.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NessaiSampler.__init__">(BOBE.NessaiSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NestedSampler.__init__">(BOBE.NestedSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NUTSSampler.__init__">(BOBE.NUTSSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.pool.MPI_Pool.__init__">(BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.__init__">(BOBE.PrincipalAxesTransform method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.BlackjaxNSSampler.__init__">(BOBE.samplers.BlackjaxNSSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.BlackjaxNSSampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.DynestySampler.__init__">(BOBE.samplers.DynestySampler method)</a>, <a href="api/samplers.html#BOBE.samplers.DynestySampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.__init__">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NessaiSampler.__init__">(BOBE.samplers.NessaiSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NessaiSampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NestedSampler.__init__">(BOBE.samplers.NestedSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NestedSampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NUTSSampler.__init__">(BOBE.samplers.NUTSSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NUTSSampler.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.__init__">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.__init__">(BOBE.surrogate.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.__init__">(BOBE.surrogate.clf.MLPClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.__init__">(BOBE.surrogate.clf.SVMClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.__init__">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.__init__">(BOBE.surrogate.EllipsoidClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.__init__">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.__init__">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier.__init__">(BOBE.surrogate.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier.__init__">(BOBE.surrogate.SVMClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.SVMClassifier.__init__">(BOBE.SVMClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.__init__">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.__init__">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.__init__">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.__init__">(BOBE.utils.BOBESummaryPlotter method)</a>
 </li>
         <li><a href="api/utils.html#BOBE.utils.log.LevelFilter.__init__">(BOBE.utils.log.LevelFilter method)</a>
 </li>
@@ -197,28 +265,34 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.acq_optimize">acq_optimize (BOBE.acquisition.AcquisitionFunction attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.acq_optimize">[1]</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="glossary.html#term-Acquisition-Function"><strong>Acquisition Function</strong></a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction">AcquisitionFunction (class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction">[1]</a>
 </li>
+      <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.adaptive">adaptive (BOBE.PrincipalAxesTransform property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.adaptive">(BOBE.transforms.PrincipalAxesTransform property)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.adaptive">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.batch_size">batch_size (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.batch_size">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.batch_size">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.batch_size">[1]</a>
-</li>
-      </ul></li>
       <li><a href="glossary.html#term-Bayesian-Evidence"><strong>Bayesian Evidence</strong></a>
 </li>
       <li><a href="glossary.html#term-Bayesian-Optimization"><strong>Bayesian Optimization</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.BlackjaxNSSampler">BlackjaxNSSampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.BlackjaxNSSampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.BlackjaxNSSampler">[1]</a>
+</li>
+      </ul></li>
       <li><a href="glossary.html#term-BOBE"><strong>BOBE</strong></a>
 
       <ul>
@@ -246,35 +320,33 @@
 </li>
       </ul></li>
       <li>
-    BOBE.clf
-
-      <ul>
-        <li><a href="BOBE.html#module-BOBE.clf">module</a>, <a href="api/gp_models.html#module-BOBE.clf">[1]</a>
-</li>
-      </ul></li>
-      <li>
-    BOBE.clf_gp
-
-      <ul>
-        <li><a href="BOBE.html#module-BOBE.clf_gp">module</a>
-</li>
-      </ul></li>
-      <li>
-    BOBE.gp
-
-      <ul>
-        <li><a href="BOBE.html#module-BOBE.gp">module</a>
-</li>
-      </ul></li>
-      <li>
     BOBE.kernels
 
       <ul>
         <li><a href="BOBE.html#module-BOBE.kernels">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    BOBE.kernels.base
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.kernels.base">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.kernels.matern
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.kernels.matern">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.kernels.rbf
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.kernels.rbf">module</a>
+</li>
+      </ul></li>
       <li>
     BOBE.likelihood
 
@@ -293,7 +365,7 @@
     BOBE.pool
 
       <ul>
-        <li><a href="api/utils.html#module-BOBE.pool">module</a>
+        <li><a href="BOBE.html#module-BOBE.pool">module</a>, <a href="api/utils.html#module-BOBE.pool">[1]</a>
 </li>
       </ul></li>
       <li>
@@ -301,6 +373,57 @@
 
       <ul>
         <li><a href="BOBE.html#module-BOBE.samplers">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    BOBE.surrogate
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.surrogate">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.surrogate.base
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.surrogate.base">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.surrogate.clf
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.surrogate.clf">module</a>, <a href="api/gp_models.html#module-BOBE.surrogate.clf">[1]</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.surrogate.clf_gp
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.surrogate.clf_gp">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.surrogate.gp
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.surrogate.gp">module</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.transforms
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.transforms">module</a>, <a href="api/gp_models.html#module-BOBE.transforms">[1]</a>
+</li>
+      </ul></li>
+      <li>
+    BOBE.utils
+
+      <ul>
+        <li><a href="BOBE.html#module-BOBE.utils">module</a>
 </li>
       </ul></li>
       <li>
@@ -334,21 +457,33 @@
       <li><a href="BOBE.html#BOBE.BOBEResults">BOBEResults (class in BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults">(class in BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults">(class in BOBE.utils.results)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter">BOBESummaryPlotter (class in BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter">(class in BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter">(class in BOBE.utils.plot)</a>
 </li>
       </ul></li>
+      <li><a href="BOBE.html#BOBE.samplers.build_surrogate_loglike">build_surrogate_loglike() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.build_surrogate_loglike">[1]</a>
+</li>
   </ul></td>
 </tr></table>
 
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache.C">C (BOBE.surrogate.FantasyCache attribute)</a>, <a href="BOBE.html#id5">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache.C">(BOBE.surrogate.gp.FantasyCache attribute)</a>, <a href="BOBE.html#id10">[1]</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache.C">[2]</a>, <a href="api/gp_models.html#id4">[3]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.check_convergence_ei">check_convergence_ei() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.check_convergence_ei">[1]</a>
 
       <ul>
@@ -367,16 +502,88 @@
         <li><a href="BOBE.html#BOBE.BOBE.check_max_evals_and_gpsize">(BOBE.BOBE method)</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.clear_jax_caches">clear_jax_caches() (BOBE.pool.MPI_Pool method)</a>
-</li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.clf_data_size">clf_data_size (BOBE.clf_gp.GPwithClassifier property)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.clf_data_size">[1]</a>
+      <li><a href="BOBE.html#BOBE.Classifier">Classifier (class in BOBE)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.clf_data_size">(BOBE.GPwithClassifier property)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier">(class in BOBE.surrogate)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier">(class in BOBE.surrogate.clf)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.close">close() (BOBE.pool.MPI_Pool method)</a>
+      <li><a href="glossary.html#term-ClassifierGP"><strong>ClassifierGP</strong></a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.ClassifierGP">(class in BOBE)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP">(class in BOBE.surrogate)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP">(class in BOBE.surrogate.clf_gp)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierMixin">ClassifierMixin (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin">(class in BOBE.surrogate)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin">(class in BOBE.surrogate.base)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.clear_jax_caches">clear_jax_caches() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.clear_jax_caches">[1]</a>
+</li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.clf_data_size">clf_data_size (BOBE.ClassifierGP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.ClassifierMixin.clf_data_size">(BOBE.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_data_size">(BOBE.surrogate.base.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_data_size">(BOBE.surrogate.ClassifierGP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_data_size">(BOBE.surrogate.ClassifierMixin attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.clf_data_size">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_data_size">(BOBE.surrogate.clf_gp.ClassifierGP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_data_size">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.clf_metrics">clf_metrics (BOBE.ClassifierGP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_metrics">(BOBE.surrogate.ClassifierGP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_metrics">(BOBE.surrogate.clf_gp.ClassifierGP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_metrics">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.clf_type">clf_type (BOBE.ClassifierGP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.ClassifierMixin.clf_type">(BOBE.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_type">(BOBE.surrogate.base.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_type">(BOBE.surrogate.ClassifierGP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_type">(BOBE.surrogate.ClassifierMixin attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.clf_type">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_type">(BOBE.surrogate.clf_gp.ClassifierGP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_type">[1]</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.ClassifierMixin.clf_use_size">clf_use_size (BOBE.ClassifierMixin attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_use_size">(BOBE.surrogate.base.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_use_size">(BOBE.surrogate.ClassifierMixin attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.clf_use_size">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.bo.BOBE.close">close() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.close">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.BOBE.close">(BOBE.BOBE method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.pool.MPI_Pool.close">(BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.close">[1]</a>
+</li>
+      </ul></li>
       <li><a href="glossary.html#term-Cobaya"><strong>Cobaya</strong></a>
 </li>
       <li><a href="BOBE.html#BOBE.CobayaLikelihood">CobayaLikelihood (class in BOBE)</a>
@@ -385,31 +592,55 @@
         <li><a href="BOBE.html#BOBE.likelihood.CobayaLikelihood">(class in BOBE.likelihood)</a>, <a href="api/likelihood.html#BOBE.likelihood.CobayaLikelihood">[1]</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.samplers.compute_integrals">compute_integrals() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.compute_integrals">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.copy">copy() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.copy">[1]</a>
+      <li><a href="BOBE.html#BOBE.GP.condition_fantasy_cache">condition_fantasy_cache() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.copy">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.condition_fantasy_cache">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.copy">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.copy">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.condition_fantasy_cache">(BOBE.surrogate.base.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.copy">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.condition_fantasy_cache">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.condition_fantasy_cache">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.condition_fantasy_cache">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.condition_fantasy_cache">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.condition_fantasy_cache">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.covariance">covariance() (BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.covariance">[1]</a>
+      <li><a href="BOBE.html#BOBE.Surrogate.copy">copy() (BOBE.Surrogate method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.copy">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.copy">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.copy">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Kernel.covariance">covariance() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.covariance">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.covariance">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.covariance">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.matern.MaternKernel.covariance">(BOBE.kernels.matern.MaternKernel method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.kernels.MaternKernel.covariance">(BOBE.kernels.MaternKernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.MaternKernel.covariance">[1]</a>
 </li>
+        <li><a href="BOBE.html#BOBE.kernels.rbf.RBFKernel.covariance">(BOBE.kernels.rbf.RBFKernel method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.kernels.RBFKernel.covariance">(BOBE.kernels.RBFKernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.RBFKernel.covariance">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MaternKernel.covariance">(BOBE.MaternKernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.RBFKernel.covariance">(BOBE.RBFKernel method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.create_summary_dashboard">create_summary_dashboard() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.create_summary_dashboard">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.create_summary_dashboard">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
@@ -421,44 +652,82 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.d">d (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.d">[1]</a>
+      <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.default_maxiter">default_maxiter (BOBE.acquisition.AcquisitionFunction attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.default_maxiter">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.acquisition.EI.default_maxiter">(BOBE.acquisition.EI attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.EI.default_maxiter">[1]</a>
 </li>
-      <li><a href="glossary.html#term-Deep-Sigmoidal-Location-Process-DSLP"><strong>Deep Sigmoidal Location Process (DSLP)</strong></a>
+        <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_maxiter">(BOBE.acquisition.WeightedIntegratedPosteriorBase attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_maxiter">[1]</a>
 </li>
+        <li><a href="BOBE.html#BOBE.EI.default_maxiter">(BOBE.EI attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.default_n_restarts">default_n_restarts (BOBE.acquisition.AcquisitionFunction attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.default_n_restarts">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.acquisition.EI.default_n_restarts">(BOBE.acquisition.EI attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.EI.default_n_restarts">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_n_restarts">(BOBE.acquisition.WeightedIntegratedPosteriorBase attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_n_restarts">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.EI.default_n_restarts">(BOBE.EI attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.diagonal">diagonal() (BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.diagonal">[1]</a>
+      <li><a href="BOBE.html#BOBE.Kernel.diagonal">diagonal() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.diagonal">(BOBE.kernels.base.Kernel method)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.MLPClassifier.dropout_rate">dropout_rate (BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.dropout_rate">[1]</a>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.diagonal">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.diagonal">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.gp.DummyDistribution">DummyDistribution (class in BOBE.gp)</a>
+      </ul></li>
+      <li><a href="glossary.html#term-Dimensionality-Scaled-Log-Normal-Prior-DSLP"><strong>Dimensionality-Scaled Log-Normal Prior (DSLP)</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.kernels.DummyDistribution">DummyDistribution (class in BOBE.kernels)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.DummyDistribution">(class in BOBE.kernels.base)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.DynestySampler">DynestySampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.DynestySampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.DynestySampler">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="E">E</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.MLPClassifier.early_stop_patience">early_stop_patience (BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.early_stop_patience">[1]</a>
-</li>
       <li><a href="BOBE.html#BOBE.EI">EI (class in BOBE)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.acquisition.EI">(class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.EI">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier">EllipsoidClassifier (class in BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier">[1]</a>
+      <li><a href="BOBE.html#BOBE.EllipsoidClassifier">EllipsoidClassifier (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier">(class in BOBE.surrogate)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier">(class in BOBE.surrogate.clf)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.end_timing">end_timing() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.end_timing">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.end_timing">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/utils.html#BOBE.utils.seed.ensure_reproducibility">ensure_reproducibility() (in module BOBE.utils.seed)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.bo.BOBE.evaluate_likelihood">evaluate_likelihood() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.evaluate_likelihood">[1]</a>
 
       <ul>
@@ -467,24 +736,68 @@
       </ul></li>
       <li><a href="glossary.html#term-Expected-Improvement-EI"><strong>Expected Improvement (EI)</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.Kernel.extra_hyperparam_names">extra_hyperparam_names (BOBE.Kernel attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.extra_hyperparam_names">(BOBE.kernels.base.Kernel attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.extra_hyperparam_names">(BOBE.kernels.Kernel attribute)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.extra_hyperparam_names">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Kernel.extra_log_prior">extra_log_prior() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.extra_log_prior">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.extra_log_prior">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.extra_log_prior">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="F">F</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.fantasy_var">fantasy_var() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.fantasy_var">[1]</a>
+      <li><a href="BOBE.html#BOBE.GP.fantasy_var">fantasy_var() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.fantasy_var">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.fantasy_var">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.fantasy_var">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.fantasy_var">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.fantasy_var">(BOBE.surrogate.base.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.fantasy_var">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.fantasy_var">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.fantasy_var">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.fantasy_var">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.fantasy_var">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.fantasy_var">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.gp.fast_update_cholesky">fast_update_cholesky() (in module BOBE.gp)</a>
+      <li><a href="BOBE.html#BOBE.GP.fantasy_var_scan">fantasy_var_scan() (BOBE.GP method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.Surrogate.fantasy_var_scan">(BOBE.Surrogate method)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.fantasy_var_scan">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.fantasy_var_scan">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.fantasy_var_scan">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.fantasy_var_scan">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.fantasy_var_scan">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.fantasy_var_scan">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache">FantasyCache (class in BOBE.surrogate)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache">(class in BOBE.surrogate.gp)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.surrogate.fast_update_cholesky">fast_update_cholesky() (in module BOBE.surrogate)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.fast_update_cholesky">(in module BOBE.surrogate.gp)</a>
+</li>
+      </ul></li>
       <li><a href="api/utils.html#BOBE.utils.log.LevelFilter.filter">filter() (BOBE.utils.log.LevelFilter method)</a>
 </li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.finalise_results">finalise_results() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.finalise_results">[1]</a>
@@ -496,25 +809,111 @@
       <li><a href="BOBE.html#BOBE.BOBEResults.finalize">finalize() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.finalize">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.finalize">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.GP.fit">fit() (BOBE.GP method)</a>
+      <li><a href="BOBE.html#BOBE.Classifier.fit">fit() (BOBE.Classifier method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.fit">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.fit">[1]</a>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.fit">(BOBE.EllipsoidClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.GP.fit">(BOBE.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MLPClassifier.fit">(BOBE.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.fit">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.fit">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier.fit">(BOBE.surrogate.Classifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier.fit">(BOBE.surrogate.clf.Classifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.fit">(BOBE.surrogate.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.fit">(BOBE.surrogate.clf.MLPClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.fit">(BOBE.surrogate.clf.SVMClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.fit">(BOBE.surrogate.EllipsoidClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.fit">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.fit">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier.fit">(BOBE.surrogate.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.fit">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.fit">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier.fit">(BOBE.surrogate.SVMClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.SVMClassifier.fit">(BOBE.SVMClassifier method)</a>
 </li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.from_state_dict">from_state_dict() (BOBE.clf_gp.GPwithClassifier class method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.from_state_dict">[1]</a>
+      <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.forward">forward() (BOBE.PrincipalAxesTransform method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.transforms.InputTransform.forward">(BOBE.transforms.InputTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.InputTransform.forward">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.forward">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.forward">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Classifier.from_state_dict">from_state_dict() (BOBE.Classifier class method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.ClassifierGP.from_state_dict">(BOBE.ClassifierGP class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.from_state_dict">(BOBE.EllipsoidClassifier class method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.GP.from_state_dict">(BOBE.GP class method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.from_state_dict">(BOBE.gp.GP class method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.from_state_dict">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.from_state_dict">(BOBE.Kernel class method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.from_state_dict">(BOBE.GPwithClassifier class method)</a>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.from_state_dict">(BOBE.kernels.base.Kernel class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.from_state_dict">(BOBE.kernels.Kernel class method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MLPClassifier.from_state_dict">(BOBE.MLPClassifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.from_state_dict">(BOBE.PrincipalAxesTransform class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.from_state_dict">(BOBE.Surrogate class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.from_state_dict">(BOBE.surrogate.base.Surrogate class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier.from_state_dict">(BOBE.surrogate.Classifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.from_state_dict">(BOBE.surrogate.ClassifierGP class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier.from_state_dict">(BOBE.surrogate.clf.Classifier class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.from_state_dict">(BOBE.surrogate.clf.EllipsoidClassifier class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.from_state_dict">(BOBE.surrogate.clf.MLPClassifier class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.from_state_dict">(BOBE.surrogate.clf.SVMClassifier class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.from_state_dict">(BOBE.surrogate.clf_gp.ClassifierGP class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.from_state_dict">(BOBE.surrogate.EllipsoidClassifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.from_state_dict">(BOBE.surrogate.GP class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.from_state_dict">(BOBE.surrogate.gp.GP class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier.from_state_dict">(BOBE.surrogate.MLPClassifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.from_state_dict">(BOBE.surrogate.Surrogate class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.from_state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier.from_state_dict">(BOBE.surrogate.SVMClassifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.SVMClassifier.from_state_dict">(BOBE.SVMClassifier class method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.from_state_dict">(BOBE.transforms.PrincipalAxesTransform class method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.from_state_dict">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.fun">fun() (BOBE.acquisition.AcquisitionFunction method)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.fun">[1]</a>
@@ -524,17 +923,11 @@
 </li>
         <li><a href="BOBE.html#BOBE.acquisition.LogEI.fun">(BOBE.acquisition.LogEI method)</a>, <a href="api/acquisition.html#BOBE.acquisition.LogEI.fun">[1]</a>
 </li>
-        <li><a href="BOBE.html#BOBE.acquisition.WIPStd.fun">(BOBE.acquisition.WIPStd method)</a>, <a href="api/acquisition.html#BOBE.acquisition.WIPStd.fun">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.acquisition.WIPV.fun">(BOBE.acquisition.WIPV method)</a>, <a href="api/acquisition.html#BOBE.acquisition.WIPV.fun">[1]</a>
+        <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.fun">(BOBE.acquisition.WeightedIntegratedPosteriorBase method)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.fun">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.EI.fun">(BOBE.EI method)</a>
 </li>
         <li><a href="BOBE.html#BOBE.LogEI.fun">(BOBE.LogEI method)</a>
-</li>
-        <li><a href="BOBE.html#BOBE.WIPStd.fun">(BOBE.WIPStd method)</a>
-</li>
-        <li><a href="BOBE.html#BOBE.WIPV.fun">(BOBE.WIPV method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -548,30 +941,34 @@
       <li><a href="BOBE.html#BOBE.BOBEResults.get_acquisition_data">get_acquisition_data() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_acquisition_data">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_acquisition_data">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.get_best_loglike_data">get_best_loglike_data() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_best_loglike_data">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_best_loglike_data">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points">get_cobaya_initial_points() (BOBE.pool.MPI_Pool method)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points">get_cobaya_initial_points() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points">[1]</a>
 </li>
       <li><a href="api/utils.html#BOBE.utils.plot.get_data_format_examples">get_data_format_examples() (in module BOBE.utils.plot)</a>
 </li>
       <li><a href="BOBE.html#BOBE.get_dimension_based_defaults">get_dimension_based_defaults() (in module BOBE)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.bo.get_dimension_based_defaults">(in module BOBE.bo)</a>
+        <li><a href="BOBE.html#BOBE.bo.get_dimension_based_defaults">(in module BOBE.bo)</a>, <a href="api/core.html#BOBE.bo.get_dimension_based_defaults">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.get_ellipsoid_predict_proba_fn">get_ellipsoid_predict_proba_fn() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.get_ellipsoid_predict_proba_fn">[1]</a>
-</li>
       <li><a href="BOBE.html#BOBE.BOBEResults.get_getdist_samples">get_getdist_samples() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_getdist_samples">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_getdist_samples">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
@@ -580,40 +977,86 @@
       <li><a href="BOBE.html#BOBE.BOBEResults.get_gp_data">get_gp_data() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_gp_data">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_gp_data">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.GP.get_hyperparam_bounds">get_hyperparam_bounds() (BOBE.GP method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.Surrogate.get_hyperparam_bounds">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.get_hyperparam_bounds">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.get_hyperparam_bounds">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.get_hyperparam_bounds">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.get_hyperparam_bounds">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.get_hyperparam_bounds">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.get_hyperparam_bounds">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.GP.get_hyperparams">get_hyperparams() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.get_hyperparams">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.get_hyperparams">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.get_hyperparams">(BOBE.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.get_hyperparams">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.get_hyperparams">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.get_hyperparams">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.get_hyperparams">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.get_hyperparams">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.get_hyperparams">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.get_hyperparams">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.get_hyperparams">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.get_hyperparams">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.get_hyperparams">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.seed.get_jax_key">get_jax_key() (in module BOBE.utils.seed)</a>
+      <li><a href="BOBE.html#BOBE.utils.get_jax_key">get_jax_key() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.seed.get_jax_key">(in module BOBE.utils.seed)</a>
 </li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.BOBEResults.get_last_convergence_state">get_last_convergence_state() (BOBE.BOBEResults method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_last_convergence_state">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_last_convergence_state">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.get_last_iteration">get_last_iteration() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_last_iteration">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_last_iteration">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.get_logger">get_logger() (in module BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.get_logger">(in module BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.log.get_logger">(in module BOBE.utils.log)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.acquisition.get_mc_points">get_mc_points() (in module BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.get_mc_points">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.acquisition.get_mc_samples">get_mc_samples() (in module BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.get_mc_samples">[1]</a>
-</li>
       <li><a href="api/utils.html#BOBE.utils.seed.get_new_jax_key">get_new_jax_key() (in module BOBE.utils.seed)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.get_next_batch">get_next_batch() (BOBE.acquisition.AcquisitionFunction method)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.get_next_batch">[1]</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.get_next_batch">(BOBE.acquisition.WeightedIntegratedPosteriorBase method)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.get_next_batch">[1]</a>
+</li>
         <li><a href="BOBE.html#BOBE.bo.BOBE.get_next_batch">(BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.get_next_batch">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.BOBE.get_next_batch">(BOBE.BOBE method)</a>
@@ -629,50 +1072,78 @@
         <li><a href="BOBE.html#BOBE.EI.get_next_point">(BOBE.EI method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.get_nn_predict_proba_fn">get_nn_predict_proba_fn() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.get_nn_predict_proba_fn">[1]</a>
+      <li><a href="BOBE.html#BOBE.utils.get_numpy_rng">get_numpy_rng() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.seed.get_numpy_rng">(in module BOBE.utils.seed)</a>
 </li>
-      <li><a href="api/utils.html#BOBE.utils.seed.get_numpy_rng">get_numpy_rng() (in module BOBE.utils.seed)</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.get_R">get_R() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.core.get_R">(in module BOBE.utils.core)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.get_random_point">get_random_point() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.get_random_point">[1]</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.get_random_point">get_random_point() (BOBE.ClassifierGP method)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.GP.get_random_point">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.get_random_point">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.get_random_point">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.get_random_point">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.get_random_point">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.get_random_point">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.get_random_point">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.get_random_point">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.get_random_point">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.get_random_point">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.get_random_point">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.get_random_point">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.get_random_point">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.get_random_point">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.get_results_dict">get_results_dict() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_results_dict">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_results_dict">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.get_svm_predict_proba_fn">get_svm_predict_proba_fn() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.get_svm_predict_proba_fn">[1]</a>
+      <li><a href="BOBE.html#BOBE.BOBEResults.get_state_dict">get_state_dict() (BOBE.BOBEResults method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_state_dict">(BOBE.utils.BOBEResults method)</a>
 </li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_state_dict">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+      </ul></li>
       <li><a href="api/utils.html#BOBE.utils.core.get_threshold_for_nsigma">get_threshold_for_nsigma() (in module BOBE.utils.core)</a>
 </li>
       <li><a href="BOBE.html#BOBE.BOBEResults.get_timing_summary">get_timing_summary() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.get_timing_summary">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_timing_summary">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.GP">GP (class in BOBE)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP">(class in BOBE.gp)</a>, <a href="api/gp_models.html#BOBE.gp.GP">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.GP">(class in BOBE.surrogate)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP">(class in BOBE.surrogate.gp)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.gp_fit">gp_fit() (BOBE.pool.MPI_Pool method)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.gp_fit">gp_fit() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.gp_fit">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.gp.gp_mll">gp_mll() (in module BOBE.gp)</a>
-</li>
-      <li><a href="BOBE.html#BOBE.GPwithClassifier">GPwithClassifier (class in BOBE)</a>
+      <li><a href="BOBE.html#BOBE.surrogate.gp_mll">gp_mll() (in module BOBE.surrogate)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier">(class in BOBE.clf_gp)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.gp_mll">(in module BOBE.surrogate.gp)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -681,14 +1152,32 @@
 <h2 id="H">H</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.MLPClassifier.hidden_dims">hidden_dims (BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.hidden_dims">[1]</a>
+      <li><a href="BOBE.html#BOBE.GP.has_adaptive_kernel_rotation">has_adaptive_kernel_rotation (BOBE.GP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.has_adaptive_kernel_rotation">(BOBE.surrogate.GP property)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.has_adaptive_kernel_rotation">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.has_adaptive_kernel_rotation">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.hyperparams_dict">hyperparams_dict() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.hyperparams_dict">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.hyperparams_dict">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.hyperparams_dict">(BOBE.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.hyperparams_dict">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.hyperparams_dict">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.hyperparams_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.hyperparams_dict">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.hyperparams_dict">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.hyperparams_dict">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.hyperparams_dict">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.hyperparams_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.hyperparams_dict">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.hyperparams_dict">[1]</a>
 </li>
       </ul></li>
   </ul></td>
@@ -697,16 +1186,78 @@
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.init_scale">init_scale (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.init_scale">[1]</a>
-</li>
-      <li><a href="api/utils.html#BOBE.utils.core.is_cluster_environment">is_cluster_environment() (in module BOBE.utils.core)</a>
-</li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.BOBEResults.is_resuming">is_resuming() (BOBE.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.initialize">initialize() (BOBE.ClassifierGP method)</a>
 
       <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.is_resuming">(BOBE.utils.results.BOBEResults method)</a>
+        <li><a href="BOBE.html#BOBE.GP.initialize">(BOBE.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Kernel.initialize">(BOBE.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.initialize">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.initialize">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.initialize">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.initialize">(BOBE.PrincipalAxesTransform method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.initialize">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.initialize">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.initialize">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.initialize">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.initialize">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.initialize">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.initialize">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.initialize">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.initialize">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.initialize">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.initialize">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.initialize">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.transforms.InputTransform">InputTransform (class in BOBE.transforms)</a>, <a href="api/gp_models.html#BOBE.transforms.InputTransform">[1]</a>
+</li>
+      <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.inverse">inverse() (BOBE.PrincipalAxesTransform method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.transforms.InputTransform.inverse">(BOBE.transforms.InputTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.InputTransform.inverse">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.inverse">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.inverse">[1]</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.utils.is_cluster_environment">is_cluster_environment() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.core.is_cluster_environment">(in module BOBE.utils.core)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Classifier.is_fitted">is_fitted (BOBE.Classifier property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.is_fitted">(BOBE.EllipsoidClassifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MLPClassifier.is_fitted">(BOBE.MLPClassifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier.is_fitted">(BOBE.surrogate.Classifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier.is_fitted">(BOBE.surrogate.clf.Classifier property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier.is_fitted">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.is_fitted">(BOBE.surrogate.clf.EllipsoidClassifier property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.is_fitted">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.is_fitted">(BOBE.surrogate.clf.MLPClassifier property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier.is_fitted">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.is_fitted">(BOBE.surrogate.clf.SVMClassifier property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier.is_fitted">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.is_fitted">(BOBE.surrogate.EllipsoidClassifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier.is_fitted">(BOBE.surrogate.MLPClassifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier.is_fitted">(BOBE.surrogate.SVMClassifier property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.SVMClassifier.is_fitted">(BOBE.SVMClassifier property)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -723,21 +1274,27 @@
 <h2 id="K">K</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel">Kernel (class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel">[1]</a>
-</li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.kernel">kernel() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.kernel">[1]</a>
+      <li><a href="BOBE.html#BOBE.Kernel">Kernel (class in BOBE)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.kernel">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel">(class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel">(class in BOBE.kernels.base)</a>
 </li>
       </ul></li>
+      <li><a href="glossary.html#term-Kernel-Rotation"><strong>Kernel Rotation</strong></a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.kernel_variance">kernel_variance (BOBE.kernels.Kernel attribute)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.kernel_variance">[1]</a>
+      <li><a href="BOBE.html#BOBE.GP.kernel_rotation">kernel_rotation (BOBE.GP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.kernel_rotation">(BOBE.surrogate.GP property)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.kernel_rotation">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.kernel_rotation">[1]</a>
+</li>
+      </ul></li>
       <li><a href="api/utils.html#BOBE.utils.core.kl_divergence_gaussian">kl_divergence_gaussian() (in module BOBE.utils.core)</a>
-</li>
-      <li><a href="api/utils.html#BOBE.utils.core.kl_divergence_samples">kl_divergence_samples() (in module BOBE.utils.core)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -745,8 +1302,12 @@
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.lengthscales">lengthscales (BOBE.kernels.Kernel attribute)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.lengthscales">[1]</a>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache.L">L (BOBE.surrogate.FantasyCache attribute)</a>, <a href="BOBE.html#id1">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache.L">(BOBE.surrogate.gp.FantasyCache attribute)</a>, <a href="BOBE.html#id6">[1]</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache.L">[2]</a>, <a href="api/gp_models.html#id0">[3]</a>
 </li>
+      </ul></li>
       <li><a href="api/utils.html#BOBE.utils.log.LevelFilter">LevelFilter (class in BOBE.utils.log)</a>
 </li>
       <li><a href="BOBE.html#BOBE.Likelihood">Likelihood (class in BOBE)</a>
@@ -755,42 +1316,54 @@
         <li><a href="BOBE.html#BOBE.likelihood.Likelihood">(class in BOBE.likelihood)</a>, <a href="api/likelihood.html#BOBE.likelihood.Likelihood">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.load">load() (BOBE.clf_gp.GPwithClassifier class method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.load">[1]</a>
+      <li><a href="BOBE.html#BOBE.Surrogate.load">load() (BOBE.Surrogate class method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.load">(BOBE.GP class method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.load">(BOBE.surrogate.base.Surrogate class method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.load">(BOBE.gp.GP class method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.load">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.load">(BOBE.GPwithClassifier class method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.load">(BOBE.surrogate.Surrogate class method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.load">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.bo.load_gp_file">load_gp_file() (in module BOBE.bo)</a>
+      <li><a href="BOBE.html#BOBE.BOBEResults.load_checkpoint">load_checkpoint() (BOBE.BOBEResults method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.load_checkpoint">(BOBE.utils.BOBEResults method)</a>
 </li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.load_checkpoint">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.bo.load_gp_statedict">load_gp_statedict() (in module BOBE.bo)</a>
-</li>
       <li><a href="BOBE.html#BOBE.BOBEResults.load_results">load_results() (BOBE.BOBEResults class method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.load_results">(BOBE.utils.BOBEResults class method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.load_results">(BOBE.utils.results.BOBEResults class method)</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-Log-Evidence"><strong>Log Evidence</strong></a>
 </li>
-      <li><a href="BOBE.html#BOBE.gp.DummyDistribution.log_prob">log_prob() (BOBE.gp.DummyDistribution method)</a>
+      <li><a href="glossary.html#term-Log-Expected-Improvement-LogEI"><strong>Log Expected Improvement (LogEI)</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.Kernel.log_prior">log_prior() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.log_prior">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.log_prior">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.log_prior">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.kernels.base.DummyDistribution.log_prob">log_prob() (BOBE.kernels.base.DummyDistribution method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.DummyDistribution.log_prob">(BOBE.kernels.DummyDistribution method)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.LogEI">LogEI (class in BOBE)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.acquisition.LogEI">(class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.LogEI">[1]</a>
-</li>
-      </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.lr">lr (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.lr">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.lr">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.lr">[1]</a>
 </li>
       </ul></li>
   </ul></td>
@@ -799,14 +1372,36 @@
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.gp.make_distribution">make_distribution() (in module BOBE.gp)</a>
+      <li><a href="BOBE.html#BOBE.kernels.make_distribution">make_distribution() (in module BOBE.kernels)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.make_distribution">(in module BOBE.kernels.base)</a>
 </li>
+      </ul></li>
       <li><a href="glossary.html#term-Marginal-Likelihood"><strong>Marginal Likelihood</strong></a>
 </li>
-      <li><a href="BOBE.html#BOBE.kernels.MaternKernel">MaternKernel (class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.MaternKernel">[1]</a>
+      <li><a href="BOBE.html#BOBE.MaternKernel">MaternKernel (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.MaternKernel">(class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.MaternKernel">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.MLPClassifier">MLPClassifier (class in BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier">[1]</a>
+        <li><a href="BOBE.html#BOBE.kernels.matern.MaternKernel">(class in BOBE.kernels.matern)</a>
 </li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.MCMCSampler">MCMCSampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.MLPClassifier">MLPClassifier (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier">(class in BOBE.surrogate)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier">(class in BOBE.surrogate.clf)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier">[1]</a>
+</li>
+      </ul></li>
       <li>
     module
 
@@ -817,21 +1412,35 @@
 </li>
         <li><a href="BOBE.html#module-BOBE.bo">BOBE.bo</a>
 </li>
-        <li><a href="BOBE.html#module-BOBE.clf">BOBE.clf</a>, <a href="api/gp_models.html#module-BOBE.clf">[1]</a>
-</li>
-        <li><a href="BOBE.html#module-BOBE.clf_gp">BOBE.clf_gp</a>
-</li>
-        <li><a href="BOBE.html#module-BOBE.gp">BOBE.gp</a>
-</li>
         <li><a href="BOBE.html#module-BOBE.kernels">BOBE.kernels</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.kernels.base">BOBE.kernels.base</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.kernels.matern">BOBE.kernels.matern</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.kernels.rbf">BOBE.kernels.rbf</a>
 </li>
         <li><a href="BOBE.html#module-BOBE.likelihood">BOBE.likelihood</a>
 </li>
         <li><a href="BOBE.html#module-BOBE.optim">BOBE.optim</a>, <a href="api/optim.html#module-BOBE.optim">[1]</a>
 </li>
-        <li><a href="api/utils.html#module-BOBE.pool">BOBE.pool</a>
+        <li><a href="BOBE.html#module-BOBE.pool">BOBE.pool</a>, <a href="api/utils.html#module-BOBE.pool">[1]</a>
 </li>
         <li><a href="BOBE.html#module-BOBE.samplers">BOBE.samplers</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.surrogate">BOBE.surrogate</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.surrogate.base">BOBE.surrogate.base</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.surrogate.clf">BOBE.surrogate.clf</a>, <a href="api/gp_models.html#module-BOBE.surrogate.clf">[1]</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.surrogate.clf_gp">BOBE.surrogate.clf_gp</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.surrogate.gp">BOBE.surrogate.gp</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.transforms">BOBE.transforms</a>, <a href="api/gp_models.html#module-BOBE.transforms">[1]</a>
+</li>
+        <li><a href="BOBE.html#module-BOBE.utils">BOBE.utils</a>
 </li>
         <li><a href="api/utils.html#module-BOBE.utils.core">BOBE.utils.core</a>
 </li>
@@ -844,9 +1453,7 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool">MPI_Pool (class in BOBE.pool)</a>
-</li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.mu">mu (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.mu">[1]</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool">MPI_Pool (class in BOBE.pool)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool">[1]</a>
 </li>
   </ul></td>
 </tr></table>
@@ -854,18 +1461,6 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.n_epochs">n_epochs (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.n_epochs">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.n_epochs">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.n_epochs">[1]</a>
-</li>
-      </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.n_restarts">n_restarts (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.n_restarts">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.n_restarts">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.n_restarts">[1]</a>
-</li>
-      </ul></li>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.name">name (BOBE.acquisition.AcquisitionFunction attribute)</a>, <a href="BOBE.html#id0">[1]</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.name">[2]</a>, <a href="api/acquisition.html#id0">[3]</a>
 
       <ul>
@@ -877,13 +1472,39 @@
 </li>
         <li><a href="BOBE.html#BOBE.acquisition.WIPV.name">(BOBE.acquisition.WIPV attribute)</a>, <a href="api/acquisition.html#BOBE.acquisition.WIPV.name">[1]</a>
 </li>
-        <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.name">(BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.name">[1]</a>
+        <li><a href="BOBE.html#BOBE.BlackjaxNSSampler.name">(BOBE.BlackjaxNSSampler attribute)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.name">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.name">[1]</a>
+        <li><a href="BOBE.html#BOBE.DynestySampler.name">(BOBE.DynestySampler attribute)</a>
 </li>
         <li><a href="BOBE.html#BOBE.EI.name">(BOBE.EI attribute)</a>
 </li>
         <li><a href="BOBE.html#BOBE.LogEI.name">(BOBE.LogEI attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MCMCSampler.name">(BOBE.MCMCSampler attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NessaiSampler.name">(BOBE.NessaiSampler attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NestedSampler.name">(BOBE.NestedSampler attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NUTSSampler.name">(BOBE.NUTSSampler attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.name">(BOBE.PrincipalAxesTransform attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.BlackjaxNSSampler.name">(BOBE.samplers.BlackjaxNSSampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.BlackjaxNSSampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.DynestySampler.name">(BOBE.samplers.DynestySampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.DynestySampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.name">(BOBE.samplers.MCMCSampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NessaiSampler.name">(BOBE.samplers.NessaiSampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.NessaiSampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NestedSampler.name">(BOBE.samplers.NestedSampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.NestedSampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NUTSSampler.name">(BOBE.samplers.NUTSSampler attribute)</a>, <a href="api/samplers.html#BOBE.samplers.NUTSSampler.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.InputTransform.name">(BOBE.transforms.InputTransform attribute)</a>, <a href="api/gp_models.html#BOBE.transforms.InputTransform.name">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.name">(BOBE.transforms.PrincipalAxesTransform attribute)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.name">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.WIPStd.name">(BOBE.WIPStd attribute)</a>
 </li>
@@ -892,30 +1513,64 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.Surrogate.ndim">ndim (BOBE.Surrogate attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.ndim">(BOBE.surrogate.base.Surrogate attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.ndim">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.ndim">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.neg_mll">neg_mll() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.neg_mll">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.neg_mll">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.neg_mll">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.neg_mll">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.neg_mll">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.NessaiSampler">NessaiSampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.NessaiSampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.NessaiSampler">[1]</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-Nested-Sampling"><strong>Nested Sampling</strong></a>
 </li>
-      <li><a href="BOBE.html#BOBE.samplers.nested_sampling_Dy">nested_sampling_Dy() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.nested_sampling_Dy">[1]</a>
+      <li><a href="BOBE.html#BOBE.NestedSampler">NestedSampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.NestedSampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.NestedSampler">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.noise">noise (BOBE.kernels.Kernel attribute)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.noise">[1]</a>
-</li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.npoints">npoints (BOBE.clf_gp.GPwithClassifier property)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.npoints">[1]</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.npoints">npoints (BOBE.ClassifierGP property)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.GP.npoints">(BOBE.GP property)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.npoints">(BOBE.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.gp.GP.npoints">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.npoints">(BOBE.Surrogate property)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.npoints">(BOBE.GPwithClassifier property)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.npoints">(BOBE.surrogate.base.Surrogate property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.npoints">(BOBE.surrogate.ClassifierGP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.npoints">(BOBE.surrogate.clf_gp.ClassifierGP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.npoints">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.npoints">(BOBE.surrogate.GP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.npoints">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.npoints">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.npoints">(BOBE.surrogate.Surrogate property)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.npoints">[1]</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-NumPyro"><strong>NumPyro</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.NUTSSampler">NUTSSampler (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.NUTSSampler">(class in BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.NUTSSampler">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -940,168 +1595,298 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.parent">parent (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.parent">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.parent">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.parent">[1]</a>
-</li>
-      </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.patience">patience (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.patience">[1]</a>
-</li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_acquisition_evolution">plot_acquisition_evolution() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_acquisition_evolution">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_acquisition_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_best_loglike_evolution">plot_best_loglike_evolution() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_best_loglike_evolution">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_best_loglike_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_convergence_diagnostics">plot_convergence_diagnostics() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_convergence_diagnostics">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_convergence_diagnostics">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_evidence_evolution">plot_evidence_evolution() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_evidence_evolution">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_evidence_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.plot.plot_final_samples">plot_final_samples() (in module BOBE.utils.plot)</a>
+      <li><a href="BOBE.html#BOBE.utils.plot_final_samples">plot_final_samples() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.plot.plot_final_samples">(in module BOBE.utils.plot)</a>
 </li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_gp_hyperparameters">plot_gp_hyperparameters() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_hyperparameters">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_gp_hyperparameters">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_gp_kernel_variance">plot_gp_kernel_variance() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_kernel_variance">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_gp_kernel_variance">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_gp_lengthscales">plot_gp_lengthscales() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_lengthscales">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_gp_lengthscales">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_kl_divergences">plot_kl_divergences() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_kl_divergences">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_kl_divergences">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_parameter_evolution">plot_parameter_evolution() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_parameter_evolution">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_parameter_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_summary_stats">plot_summary_stats() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_summary_stats">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_summary_stats">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_timing_breakdown">plot_timing_breakdown() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_timing_breakdown">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_timing_breakdown">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
+</li>
+      </ul></li>
+      <li><a href="glossary.html#term-Posterior"><strong>Posterior</strong></a>
+</li>
+      <li><a href="BOBE.html#BOBE.Kernel.pre_transform">pre_transform() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.pre_transform">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.pre_transform">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.pre_transform">[1]</a>
 </li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="glossary.html#term-Posterior"><strong>Posterior</strong></a>
-</li>
-      <li><a href="BOBE.html#BOBE.GP.predict_batched">predict_batched() (BOBE.GP method)</a>
+      <li><a href="BOBE.html#BOBE.GP.precompute_fantasy_cache">precompute_fantasy_cache() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_batched">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_batched">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.precompute_fantasy_cache">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.precompute_fantasy_cache">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.precompute_fantasy_cache">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.precompute_fantasy_cache">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.precompute_fantasy_cache">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.precompute_fantasy_cache">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.precompute_fantasy_cache">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_mean_batched">predict_mean_batched() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.predict_mean_batched">[1]</a>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.predict">predict() (BOBE.ClassifierGP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.predict_mean_batched">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.GP.predict">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_mean_batched">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_mean_batched">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.predict">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.predict_mean_batched">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.predict">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.predict">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.predict">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.predict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.predict">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.predict">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.predict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.predict">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.predict">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_mean_single">predict_mean_single() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.predict_mean_single">[1]</a>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.predict_mean">predict_mean() (BOBE.ClassifierGP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.predict_mean_single">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.GP.predict_mean">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_mean_single">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_mean_single">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.predict_mean">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.predict_mean_single">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.predict_mean">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.predict_mean">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.predict_mean">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.predict_mean">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.predict_mean">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.predict_mean">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.predict_mean">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.predict_mean">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.predict_mean">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_single">predict_single() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.predict_single">[1]</a>
+      <li><a href="BOBE.html#BOBE.Classifier.predict_proba">predict_proba() (BOBE.Classifier method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.predict_single">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.predict_proba">(BOBE.EllipsoidClassifier method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_single">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_single">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier.predict_proba">(BOBE.surrogate.Classifier method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.predict_single">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier.predict_proba">(BOBE.surrogate.clf.Classifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier.predict_proba">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.predict_proba">(BOBE.surrogate.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.predict_proba">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.predict_proba">(BOBE.surrogate.EllipsoidClassifier method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_var_batched">predict_var_batched() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.predict_var_batched">[1]</a>
+      <li><a href="BOBE.html#BOBE.Surrogate.predict_var">predict_var() (BOBE.Surrogate method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.predict_var_batched">(BOBE.GP method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.predict_var">(BOBE.surrogate.base.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_var_batched">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_var_batched">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.predict_var_batched">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.predict_var">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.predict_var">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_var_single">predict_var_single() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.predict_var_single">[1]</a>
+      <li><a href="api/utils.html#BOBE.utils.core.principal_axes">principal_axes() (in module BOBE.utils.core)</a>
+</li>
+      <li><a href="BOBE.html#BOBE.PrincipalAxesTransform">PrincipalAxesTransform (class in BOBE)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.predict_var_single">(BOBE.GP method)</a>
-</li>
-        <li><a href="BOBE.html#BOBE.gp.GP.predict_var_single">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.predict_var_single">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.predict_var_single">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform">(class in BOBE.transforms)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform">[1]</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-Prior"><strong>Prior</strong></a>
 </li>
-      <li><a href="BOBE.html#BOBE.samplers.prior_transform">prior_transform() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.prior_transform">[1]</a>
+      <li><a href="BOBE.html#BOBE.ClassifierMixin.probability_threshold">probability_threshold (BOBE.ClassifierMixin attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.probability_threshold">(BOBE.surrogate.base.ClassifierMixin attribute)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.probability_threshold">(BOBE.surrogate.ClassifierMixin attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.probability_threshold">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.RBFKernel">RBFKernel (class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.RBFKernel">[1]</a>
+      <li><a href="BOBE.html#BOBE.kernels.rbf_from_sqdist">rbf_from_sqdist() (in module BOBE.kernels)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.rbf.rbf_from_sqdist">(in module BOBE.kernels.rbf)</a>
 </li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.RBFKernel">RBFKernel (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.RBFKernel">(class in BOBE.kernels)</a>, <a href="api/gp_models.html#BOBE.kernels.RBFKernel">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.rbf.RBFKernel">(class in BOBE.kernels.rbf)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.recompute_cholesky">recompute_cholesky() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.recompute_cholesky">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.recompute_cholesky">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.recompute_cholesky">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.recompute_cholesky">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.recompute_cholesky">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.core.renormalise_log_weights">renormalise_log_weights() (in module BOBE.utils.core)</a>
+      <li><a href="api/utils.html#BOBE.utils.core.regularize_covariance">regularize_covariance() (in module BOBE.utils.core)</a>
 </li>
-      <li><a href="api/utils.html#BOBE.utils.core.resample_equal">resample_equal() (in module BOBE.utils.core)</a>
+      <li><a href="BOBE.html#BOBE.utils.renormalise_log_weights">renormalise_log_weights() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.core.renormalise_log_weights">(in module BOBE.utils.core)</a>
 </li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.resample_equal">resample_equal() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.core.resample_equal">(in module BOBE.utils.core)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.MCMCSampler.reset">reset() (BOBE.MCMCSampler method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.NestedSampler.reset">(BOBE.NestedSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.reset">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.reset">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NestedSampler.reset">(BOBE.samplers.NestedSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NestedSampler.reset">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="api/utils.html#BOBE.utils.core.resolve_parameter_dimensions">resolve_parameter_dimensions() (in module BOBE.utils.core)</a>
+</li>
+      <li><a href="BOBE.html#BOBE.MCMCSampler.resolve_settings">resolve_settings() (BOBE.MCMCSampler method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.NUTSSampler.resolve_settings">(BOBE.NUTSSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.resolve_settings">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.resolve_settings">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NUTSSampler.resolve_settings">(BOBE.samplers.NUTSSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NUTSSampler.resolve_settings">[1]</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.BOBEResults.restore_from_checkpoint">restore_from_checkpoint() (BOBE.BOBEResults method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.restore_from_checkpoint">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.restore_from_checkpoint">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.MCMCSampler.reweight_samples">reweight_samples() (BOBE.MCMCSampler method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.reweight_samples">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.reweight_samples">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.run">run() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.run">[1]</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.BOBE.run">(BOBE.BOBE method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MCMCSampler.run">(BOBE.MCMCSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.NestedSampler.run">(BOBE.NestedSampler method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.run">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.run">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.samplers.NestedSampler.run">(BOBE.samplers.NestedSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.NestedSampler.run">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.run_EI">run_EI() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.run_EI">[1]</a>
@@ -1110,9 +1895,7 @@
         <li><a href="BOBE.html#BOBE.BOBE.run_EI">(BOBE.BOBE method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.run_map_objective">run_map_objective() (BOBE.pool.MPI_Pool method)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.run_map_objective">run_map_objective() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.run_map_objective">[1]</a>
 </li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.run_weighted_integrated_posterior">run_weighted_integrated_posterior() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.run_weighted_integrated_posterior">[1]</a>
 
@@ -1138,95 +1921,111 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.gp.saas_prior_logprob">saas_prior_logprob() (in module BOBE.gp)</a>
-</li>
-      <li><a href="BOBE.html#BOBE.samplers.sample_GP_NUTS">sample_GP_NUTS() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.sample_GP_NUTS">[1]</a>
-</li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.save">save() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.save">[1]</a>
+      <li><a href="BOBE.html#BOBE.kernels.saas_prior_logprob">saas_prior_logprob() (in module BOBE.kernels)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GP.save">(BOBE.GP method)</a>
-</li>
-        <li><a href="BOBE.html#BOBE.gp.GP.save">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.save">[1]</a>
-</li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.save">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.kernels.base.saas_prior_logprob">(in module BOBE.kernels.base)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBEResults.save_all_formats">save_all_formats() (BOBE.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.Surrogate.save">save() (BOBE.Surrogate method)</a>
 
       <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_all_formats">(BOBE.utils.results.BOBEResults method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.save">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.save">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.save">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.save_all_plots">save_all_plots() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.save_all_plots">(BOBE.utils.BOBESummaryPlotter method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.save_all_plots">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.save_chain_files">save_chain_files() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.save_chain_files">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_chain_files">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBEResults.save_intermediate">save_intermediate() (BOBE.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.BOBEResults.save_checkpoint">save_checkpoint() (BOBE.BOBEResults method)</a>
 
       <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_intermediate">(BOBE.utils.results.BOBEResults method)</a>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.save_checkpoint">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_checkpoint">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBEResults.save_main_results">save_main_results() (BOBE.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.BOBEResults.save_minimum_files">save_minimum_files() (BOBE.BOBEResults method)</a>
 
       <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_main_results">(BOBE.utils.results.BOBEResults method)</a>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.save_minimum_files">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_minimum_files">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBEResults.save_summary_stats">save_summary_stats() (BOBE.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.BOBEResults.save_summary_json">save_summary_json() (BOBE.BOBEResults method)</a>
 
       <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_summary_stats">(BOBE.utils.results.BOBEResults method)</a>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.save_summary_json">(BOBE.utils.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_summary_json">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBEResults.save_timing_data">save_timing_data() (BOBE.BOBEResults method)</a>
-
-      <ul>
-        <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.save_timing_data">(BOBE.utils.results.BOBEResults method)</a>
+      <li><a href="BOBE.html#BOBE.transforms.scale_covariance_to_unit">scale_covariance_to_unit() (in module BOBE.transforms)</a>, <a href="api/gp_models.html#BOBE.transforms.scale_covariance_to_unit">[1]</a>
 </li>
-      </ul></li>
       <li><a href="BOBE.html#BOBE.scale_from_unit">scale_from_unit() (in module BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.scale_from_unit">(in module BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.core.scale_from_unit">(in module BOBE.utils.core)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.scale_to_unit">scale_to_unit() (in module BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.scale_to_unit">(in module BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.core.scale_to_unit">(in module BOBE.utils.core)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.scope">scope (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.scope">[1]</a>
+      <li><a href="BOBE.html#BOBE.MCMCSampler.seed_samples">seed_samples() (BOBE.MCMCSampler method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.scope">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.scope">[1]</a>
+        <li><a href="BOBE.html#BOBE.samplers.MCMCSampler.seed_samples">(BOBE.samplers.MCMCSampler method)</a>, <a href="api/samplers.html#BOBE.samplers.MCMCSampler.seed_samples">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.seed_offset">seed_offset (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.seed_offset">[1]</a>
+      <li><a href="BOBE.html#BOBE.utils.set_global_seed">set_global_seed() (in module BOBE.utils)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.seed_offset">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.seed_offset">[1]</a>
+        <li><a href="api/utils.html#BOBE.utils.seed.set_global_seed">(in module BOBE.utils.seed)</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.seed.set_global_seed">set_global_seed() (in module BOBE.utils.seed)</a>
+      <li><a href="BOBE.html#BOBE.Kernel.set_hyperparams">set_hyperparams() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.set_hyperparams">(BOBE.kernels.base.Kernel method)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.setup">setup() (BOBE.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.setup">[1]</a>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.set_hyperparams">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.set_hyperparams">[1]</a>
 </li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Kernel.set_input_transform">set_input_transform() (BOBE.Kernel method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.set_input_transform">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.set_input_transform">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.set_input_transform">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.setup_logging">setup_logging() (in module BOBE)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.setup_logging">(in module BOBE.utils)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.log.setup_logging">(in module BOBE.utils.log)</a>
 </li>
       </ul></li>
@@ -1234,158 +2033,304 @@
 </li>
       <li><a href="api/utils.html#BOBE.utils.seed.split_jax_key">split_jax_key() (in module BOBE.utils.seed)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.split_seed">split_seed (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.split_seed">[1]</a>
+      <li><a href="BOBE.html#BOBE.Kernel.sq_dist">sq_dist() (BOBE.Kernel method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.split_seed">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.split_seed">[1]</a>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.sq_dist">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.sq_dist">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.sq_dist">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.core.split_vmap">split_vmap() (in module BOBE.utils.core)</a>
-</li>
-      <li><a href="BOBE.html#BOBE.kernels.Kernel.sq_dist">sq_dist() (BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.sq_dist">[1]</a>
-</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.BOBEResults.start_timing">start_timing() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.start_timing">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.start_timing">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.state_dict">state_dict() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.state_dict">[1]</a>
+      <li><a href="BOBE.html#BOBE.Classifier.state_dict">state_dict() (BOBE.Classifier method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.ClassifierGP.state_dict">(BOBE.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.EllipsoidClassifier.state_dict">(BOBE.EllipsoidClassifier method)</a>
+</li>
         <li><a href="BOBE.html#BOBE.GP.state_dict">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.state_dict">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.state_dict">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.state_dict">(BOBE.Kernel method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.state_dict">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.state_dict">(BOBE.kernels.base.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.Kernel.state_dict">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.matern.MaternKernel.state_dict">(BOBE.kernels.matern.MaternKernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.MaternKernel.state_dict">(BOBE.kernels.MaternKernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.MaternKernel.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MaternKernel.state_dict">(BOBE.MaternKernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.MLPClassifier.state_dict">(BOBE.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.state_dict">(BOBE.PrincipalAxesTransform method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.state_dict">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.state_dict">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Classifier.state_dict">(BOBE.surrogate.Classifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.state_dict">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.Classifier.state_dict">(BOBE.surrogate.clf.Classifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.Classifier.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.state_dict">(BOBE.surrogate.clf.EllipsoidClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.EllipsoidClassifier.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.state_dict">(BOBE.surrogate.clf.MLPClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.MLPClassifier.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.state_dict">(BOBE.surrogate.clf.SVMClassifier method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.state_dict">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.state_dict">(BOBE.surrogate.EllipsoidClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.state_dict">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.state_dict">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.MLPClassifier.state_dict">(BOBE.surrogate.MLPClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.state_dict">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.state_dict">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier.state_dict">(BOBE.surrogate.SVMClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.SVMClassifier.state_dict">(BOBE.SVMClassifier method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.state_dict">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.state_dict">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.core.suppress_stdout_stderr">suppress_stdout_stderr() (in module BOBE.utils.core)</a>
+      <li><a href="BOBE.html#BOBE.GP.supports_fantasy_conditioning">supports_fantasy_conditioning (BOBE.GP attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.Surrogate.supports_fantasy_conditioning">(BOBE.Surrogate attribute)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.supports_fantasy_conditioning">(BOBE.surrogate.base.Surrogate attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.supports_fantasy_conditioning">(BOBE.surrogate.GP attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.supports_fantasy_conditioning">(BOBE.surrogate.gp.GP attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.supports_fantasy_conditioning">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.supports_fantasy_conditioning">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.supports_fantasy_conditioning">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Surrogate">Surrogate (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate">(class in BOBE.surrogate)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate">(class in BOBE.surrogate.base)</a>
+</li>
+      </ul></li>
       <li><a href="glossary.html#term-Surrogate-Model"><strong>Surrogate Model</strong></a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.svm_predict">svm_predict() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.svm_predict">[1]</a>
+      <li><a href="BOBE.html#BOBE.SVMClassifier">SVMClassifier (class in BOBE)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.SVMClassifier">(class in BOBE.surrogate)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.svm_predict_proba">svm_predict_proba() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.svm_predict_proba">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.clf.SVMClassifier">(class in BOBE.surrogate.clf)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf.SVMClassifier">[1]</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="T">T</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_ACQUISITION_OPT">TASK_ACQUISITION_OPT (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_ACQUISITION_OPT">TASK_ACQUISITION_OPT (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_ACQUISITION_OPT">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_CLEAR_JAX_CACHES">TASK_CLEAR_JAX_CACHES (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_CLEAR_JAX_CACHES">TASK_CLEAR_JAX_CACHES (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_CLEAR_JAX_CACHES">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_COBAYA_INIT">TASK_COBAYA_INIT (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_COBAYA_INIT">TASK_COBAYA_INIT (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_COBAYA_INIT">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_EXIT">TASK_EXIT (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_EXIT">TASK_EXIT (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_EXIT">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_GP_FIT">TASK_GP_FIT (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_GP_FIT">TASK_GP_FIT (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_GP_FIT">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_INIT">TASK_INIT (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_INIT">TASK_INIT (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_INIT">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL">TASK_OBJECTIVE_EVAL (BOBE.pool.MPI_Pool attribute)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL">TASK_OBJECTIVE_EVAL (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.train_classifier">train_classifier() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.train_classifier">[1]</a>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.train_classifier">train_classifier() (BOBE.ClassifierGP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.train_classifier">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.ClassifierMixin.train_classifier">(BOBE.ClassifierMixin method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.train_classifier">(BOBE.surrogate.base.ClassifierMixin method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.train_classifier">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.train_classifier">(BOBE.surrogate.ClassifierMixin method)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.train_classifier">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.train_classifier">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.train_classifier">[1]</a>
 </li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.train_ellipsoid">train_ellipsoid() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_ellipsoid">[1]</a>
+      <li><a href="BOBE.html#BOBE.Surrogate.train_x">train_x (BOBE.Surrogate attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.train_x">(BOBE.surrogate.base.Surrogate attribute)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_ellipsoid_classifier">train_ellipsoid_classifier() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_ellipsoid_classifier">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.train_x">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.train_x">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_ellipsoid_multiple_restarts">train_ellipsoid_multiple_restarts() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_ellipsoid_multiple_restarts">[1]</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.Surrogate.train_y">train_y (BOBE.Surrogate attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.train_y">(BOBE.surrogate.base.Surrogate attribute)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_nn">train_nn() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_nn">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.train_y">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.train_y">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_nn_classifier">train_nn_classifier() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_nn_classifier">[1]</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.try_update">try_update() (BOBE.PrincipalAxesTransform method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.try_update">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.try_update">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_nn_multiple_restarts">train_nn_multiple_restarts() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_nn_multiple_restarts">[1]</a>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.GP.try_update_kernel_rotation">try_update_kernel_rotation() (BOBE.GP method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.try_update_kernel_rotation">(BOBE.surrogate.GP method)</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_svm_classifier">train_svm_classifier() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_svm_classifier">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.try_update_kernel_rotation">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.try_update_kernel_rotation">[1]</a>
 </li>
-      <li><a href="BOBE.html#BOBE.clf.train_with_restarts">train_with_restarts() (in module BOBE.clf)</a>, <a href="api/gp_models.html#BOBE.clf.train_with_restarts">[1]</a>
-</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf_gp.GPwithClassifier.update">update() (BOBE.clf_gp.GPwithClassifier method)</a>, <a href="api/gp_models.html#BOBE.clf_gp.GPwithClassifier.update">[1]</a>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.update">update() (BOBE.ClassifierGP method)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.GP.update">(BOBE.GP method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.gp.GP.update">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.update">[1]</a>
+        <li><a href="BOBE.html#BOBE.Surrogate.update">(BOBE.Surrogate method)</a>
 </li>
-        <li><a href="BOBE.html#BOBE.GPwithClassifier.update">(BOBE.GPwithClassifier method)</a>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.update">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.update">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.update">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.update">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.update">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.update">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.update">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.update">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.update">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.update_acquisition">update_acquisition() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.update_acquisition">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.update_acquisition">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.update_best_loglike">update_best_loglike() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.update_best_loglike">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.update_best_loglike">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.update_convergence">update_convergence() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.update_convergence">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.update_convergence">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.bo.BOBE.update_gp">update_gp() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.update_gp">[1]</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.BOBE.update_gp">(BOBE.BOBE method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.BOBEResults.update_gp_hyperparams">update_gp_hyperparams() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.update_gp_hyperparams">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.update_gp_hyperparams">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.GP.update_hyperparams">update_hyperparams() (BOBE.GP method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.gp.GP.update_hyperparams">(BOBE.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.gp.GP.update_hyperparams">[1]</a>
+        <li><a href="BOBE.html#BOBE.Kernel.update_hyperparams">(BOBE.Kernel method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.kernels.base.Kernel.update_hyperparams">(BOBE.kernels.base.Kernel method)</a>
 </li>
         <li><a href="BOBE.html#BOBE.kernels.Kernel.update_hyperparams">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.update_hyperparams">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.update_hyperparams">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.update_hyperparams">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.update_hyperparams">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.update_hyperparams">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.update_hyperparams">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.update_hyperparams">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.update_hyperparams">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults.update_kl_divergences">update_kl_divergences() (BOBE.BOBEResults method)</a>
 
       <ul>
+        <li><a href="BOBE.html#BOBE.utils.BOBEResults.update_kl_divergences">(BOBE.utils.BOBEResults method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.update_kl_divergences">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
       <li><a href="api/utils.html#BOBE.utils.log.update_verbosity">update_verbosity() (in module BOBE.utils.log)</a>
 </li>
+      <li><a href="BOBE.html#BOBE.ClassifierMixin.use_clf">use_clf (BOBE.ClassifierMixin attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.use_clf">(BOBE.surrogate.base.ClassifierMixin attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierMixin.use_clf">(BOBE.surrogate.ClassifierMixin attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.ClassifierMixin.use_clf">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.val_frac">val_frac (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.val_frac">[1]</a>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache.V">V (BOBE.surrogate.FantasyCache attribute)</a>, <a href="BOBE.html#id3">[1]</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.val_frac">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.val_frac">[1]</a>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache.V">(BOBE.surrogate.gp.FantasyCache attribute)</a>, <a href="BOBE.html#id8">[1]</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache.V">[2]</a>, <a href="api/gp_models.html#id2">[3]</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache.var0">var0 (BOBE.surrogate.FantasyCache attribute)</a>, <a href="BOBE.html#id4">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache.var0">(BOBE.surrogate.gp.FantasyCache attribute)</a>, <a href="BOBE.html#id9">[1]</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache.var0">[2]</a>, <a href="api/gp_models.html#id3">[3]</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1394,13 +2339,11 @@
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.clf.EllipsoidClassifier.weight_decay">weight_decay (BOBE.clf.EllipsoidClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.EllipsoidClassifier.weight_decay">[1]</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.clf.MLPClassifier.weight_decay">(BOBE.clf.MLPClassifier attribute)</a>, <a href="api/gp_models.html#BOBE.clf.MLPClassifier.weight_decay">[1]</a>
+      <li><a href="glossary.html#term-Weighted-Integrated-Posterior-Standard-Deviation-WIPStd"><strong>Weighted Integrated Posterior Standard Deviation (WIPStd)</strong></a>
 </li>
-      </ul></li>
       <li><a href="glossary.html#term-Weighted-Integrated-Posterior-Variance-WIPV"><strong>Weighted Integrated Posterior Variance (WIPV)</strong></a>
+</li>
+      <li><a href="api/utils.html#BOBE.utils.core.weighted_mean_and_covariance">weighted_mean_and_covariance() (in module BOBE.utils.core)</a>
 </li>
       <li><a href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase">WeightedIntegratedPosteriorBase (class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.WeightedIntegratedPosteriorBase">[1]</a>
 </li>
@@ -1418,8 +2361,44 @@
         <li><a href="BOBE.html#BOBE.acquisition.WIPV">(class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.WIPV">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.pool.MPI_Pool.worker_wait">worker_wait() (BOBE.pool.MPI_Pool method)</a>
+      <li><a href="BOBE.html#BOBE.pool.MPI_Pool.worker_wait">worker_wait() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.worker_wait">[1]</a>
 </li>
+  </ul></td>
+</tr></table>
+
+<h2 id="X">X</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.surrogate.FantasyCache.X">X (BOBE.surrogate.FantasyCache attribute)</a>, <a href="BOBE.html#id2">[1]</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.FantasyCache.X">(BOBE.surrogate.gp.FantasyCache attribute)</a>, <a href="BOBE.html#id7">[1]</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.FantasyCache.X">[2]</a>, <a href="api/gp_models.html#id1">[3]</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Y">Y</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.Surrogate.y_mean">y_mean (BOBE.Surrogate attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.y_mean">(BOBE.surrogate.base.Surrogate attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.y_mean">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.y_mean">[1]</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.Surrogate.y_std">y_std (BOBE.Surrogate attribute)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.y_std">(BOBE.surrogate.base.Surrogate attribute)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.y_std">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.y_std">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1432,7 +2411,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
+    <p>&#169; Copyright 2025-2026, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

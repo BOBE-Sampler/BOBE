@@ -1,7 +1,22 @@
-Gaussian Process Models
-=======================
+Gaussian Process & Surrogate Models
+===================================
 
-JaxBo provides several Gaussian Process implementations optimized for different scenarios.
+BOBE uses an object-composition architecture for surrogate models: kernels, input transforms, and feasibility classifiers are configured as standalone objects and passed into :class:`~BOBE.surrogate.gp.GP` or :class:`~BOBE.surrogate.clf_gp.ClassifierGP`.
+
+Surrogate Interfaces
+--------------------
+
+Abstract base classes defining the surrogate contract required by :class:`~BOBE.bo.BOBE`.
+
+.. autoclass:: BOBE.surrogate.Surrogate
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: BOBE.surrogate.ClassifierMixin
+   :members:
+   :undoc-members:
+   :show-inheritance:
 
 Base GP Class
 -------------
@@ -11,10 +26,14 @@ Base GP Class
    :undoc-members:
    :show-inheritance:
 
+.. autoclass:: BOBE.surrogate.gp.FantasyCache
+   :members:
+   :undoc-members:
+
 Gaussian Process with Classifier
 ---------------------------------
 
-For handling constraints and invalid regions.
+For handling constraints and invalid (``-inf``) likelihood regions.
 
 .. autoclass:: BOBE.surrogate.clf_gp.ClassifierGP
    :members:
@@ -24,7 +43,7 @@ For handling constraints and invalid regions.
 Kernel Functions
 ----------------
 
-JaxBo uses object-oriented kernel implementations for GP covariance computation.
+BOBE uses object-oriented kernel implementations that own their hyperparameters, priors, bounds, observation noise, and optional input transforms.
 
 .. autoclass:: BOBE.kernels.Kernel
    :members:
@@ -37,6 +56,16 @@ JaxBo uses object-oriented kernel implementations for GP covariance computation.
    :show-inheritance:
 
 .. autoclass:: BOBE.kernels.MaternKernel
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Kernel Input Transforms
+-----------------------
+
+Static and adaptive principal-axes metric rotations for strongly correlated posteriors.
+
+.. automodule:: BOBE.transforms
    :members:
    :undoc-members:
    :show-inheritance:

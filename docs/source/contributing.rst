@@ -23,8 +23,8 @@ Development Setup
    conda create -n BOBE-dev python=3.12
    conda activate BOBE-dev
    
-   # Install in editable mode
-   pip install -e .
+   # Install in editable mode with dev and documentation dependencies
+   pip install -e ".[dev,docs]"
 
 Documentation
 -------------
@@ -49,7 +49,12 @@ Submitting Changes
 
 2. Make your changes
 
-3. Test your changes with examples
+3. Run the test suite:
+
+   .. code-block:: bash
+
+      pytest            # fast unit tests
+      pytest --runslow  # full suite including end-to-end BO tests
 
 4. Commit your changes:
 
@@ -62,7 +67,7 @@ Submitting Changes
 Reporting Issues
 ----------------
 
-Please report bugs and feature requests via the `GitHub issue tracker <https://github.com/Ameek94/BOBE/issues>`_.
+Please report bugs and feature requests via the `GitHub issue tracker <https://github.com/BOBE-Sampler/BOBE/issues>`_.
 
 When reporting bugs, please include:
 

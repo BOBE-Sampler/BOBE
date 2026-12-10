@@ -6,15 +6,15 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOBE &mdash; BOBE 0.1.0 documentation</title>
+  <title>BOBE &mdash; BOBE 1.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=30d0d2dd" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=632812c2" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -55,11 +55,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models, Kernels, Classifiers &amp; Transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/faq.html">Frequently Asked Questions</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
@@ -67,9 +67,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to BOBE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development Guide</a></li>
 </ul>
 
         </div>
@@ -88,7 +90,7 @@
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">BOBE</li>
       <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com/Ameek94/JaxBo/blob/main/docs/source/index.rst" class="fa fa-github"> Edit on GitHub</a>
+              <a href="https://github.com/BOBE-Sampler/BOBE/blob/main/docs/source/index.rst" class="fa fa-github"> Edit on GitHub</a>
       </li>
   </ul>
   <hr/>
@@ -98,13 +100,13 @@
              
   <section id="bobe">
 <h1>BOBE<a class="headerlink" href="#bobe" title="Link to this heading"></a></h1>
-<p>BOBE (Bayesian Optimisation for Bayesian Evidence) is a JAX-powered Bayesian Optimisation package for efficiently estimating the Bayesian evidence
+<p>BOBE (Bayesian Optimization for Bayesian Evidence) is a JAX-powered Bayesian Optimization package for efficiently estimating the Bayesian evidence
 for expensive likelihood functions. It is designed primarily for cosmological applications but works
-with any likelihood that can be called from Python. BOBE trains a Gaussian Process surrogate for the expensive likelihood and runs nested sampling on the
-surrogate to compute Bayesian Evidence (and parameter posteriors) efficiently. The code is implemented in JAX for high performance and automatic differentiation support.
-BOBE is available for download from <a class="reference external" href="https://github.com/Ameek94/BOBE">GitHub</a> and its core algorithm is explained in detail in our accompanying <a class="reference external" href="https://arxiv.org/abs/2512.xxxxx">paper</a>.
+with any likelihood that can be called from Python. BOBE trains a Gaussian Process surrogate for the expensive likelihood and runs MCMC/nested sampling on the
+surrogate to compute Bayesian Evidence and parameter posteriors efficiently. The code is implemented in JAX for high performance and automatic differentiation support.
+BOBE is available for download from <a class="reference external" href="https://github.com/BOBE-Sampler/BOBE">GitHub</a> and its core algorithm is explained in detail in our accompanying <a class="reference external" href="https://arxiv.org/abs/2601.11150">paper</a>.
 We welcome bug reports, patches, feature requests, and other comments via the
-<a class="reference external" href="https://github.com/Ameek94/BOBE/issues">GitHub issue tracker</a>.</p>
+<a class="reference external" href="https://github.com/BOBE-Sampler/BOBE/issues">GitHub issue tracker</a>.</p>
 <section id="when-to-use-bobe">
 <h2>When to use BOBE<a class="headerlink" href="#when-to-use-bobe" title="Link to this heading"></a></h2>
 <p>BOBE is designed for scenarios where the likelihood evaluation is costly (e.g., takes more than a second per evaluation).
@@ -117,15 +119,17 @@ In such cases, standard nested sampling or MCMC methods become computationally p
 </ul>
 <p>BOBE works best for problems with up to ~20 parameters, although this can vary based on the specific problem and likelihood structure.
 It has been tested to work well upto 30 dimensions for simple multivariate Gaussian likelihoods and upto 16 dimensions for cosmological likelihoods (LCDM+ <span class="math notranslate nohighlight">\(\Omega_k\)</span> with the Planck Camspec likelihood).
-BOBE may not be necessary if your likelihood already evaluates in milliseconds, as the overhead of training the GP surrogate and running Bayesian optimisation
+BOBE may not be necessary if your likelihood already evaluates in milliseconds, as the overhead of training the GP surrogate and running Bayesian optimization
 may not be worth the speedup. For such cases, there is generally no need to go beyond standard MCMC/nested sampling tools.</p>
+<p>For cosmological likelihoods with large number of nuisance parameters (e.g. SPT, Planck-plik etc.) and a fast-slow parameter hierarchy, BOBE can work by focusing on the slow parameters and numerically marginalizing over the fast ones.
+Check out our package <a class="reference external" href="https://github.com/BOBE-Sampler/marginalise_fast_slow">marg_fast_slow</a> for more details.</p>
 </section>
 <section id="getting-started">
 <h2>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h2>
 <p>To begin, follow the <a class="reference internal" href="installation.html"><span class="doc">Installation Guide</span></a> guide to get BOBE installed on your system.
 After that, you can learn most of what you need from the examples section (start with
 <a class="reference internal" href="examples/quickstart.html"><span class="doc">Quick Start</span></a> and continue from there). If you need more details about any specific functionality,
-the User Guide (currently in development) should have you covered.</p>
+the User Guide should have you covered.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Install</span></p>
 <ul>
@@ -143,11 +147,11 @@ the User Guide (currently in development) should have you covered.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models, Kernels, Classifiers &amp; Transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/faq.html">Frequently Asked Questions</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
@@ -159,9 +163,11 @@ the User Guide (currently in development) should have you covered.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to BOBE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development Guide</a></li>
 </ul>
 </div>
 </section>
@@ -185,7 +191,7 @@ the User Guide (currently in development) should have you covered.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
+    <p>&#169; Copyright 2025-2026, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

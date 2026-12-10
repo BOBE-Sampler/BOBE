@@ -1,361 +1,157 @@
 Development Guide
 =================
 
-This guide covers advanced development topics for BOBE contributors.
+This guide covers architecture, extension points, and testing guidelines for BOBE contributors.
 
 Architecture Overview
 ---------------------
 
-BOBE is structured around several key components:
+BOBE is built around clean abstract interfaces and object composition:
 
-Core Components
-~~~~~~~~~~~~~~~
+Core Modules
+~~~~~~~~~~~~
 
-- **BOBE Class** (``bo.py``): Main optimization engine
-- **Gaussian Processes** (``gp.py``, ``clf_gp.py``): Surrogate models
-- **Acquisition Functions** (``acquisition.py``): Sampling strategies
-- **Likelihood Interfaces** (``likelihood.py``): Model evaluation
-- **Utilities** (``utils/``): Supporting functionality
+* **Optimization Engine** (``BOBE/bo.py``): :class:`~BOBE.bo.BOBE` orchestrates initialization,
+  GP refitting, acquisition batching, adaptive kernel rotation, periodic nested sampling,
+  convergence checks, and unified checkpointing.
+* **Surrogate Interfaces & Models** (``BOBE/surrogate/``):
+  :class:`~BOBE.surrogate.Surrogate` and :class:`~BOBE.surrogate.ClassifierMixin` ABCs (``base.py``),
+  implemented by :class:`~BOBE.surrogate.gp.GP` (with rank-1 :class:`~BOBE.surrogate.gp.FantasyCache`)
+  and :class:`~BOBE.surrogate.clf_gp.ClassifierGP`.
+* **Kernels & Input Transforms** (``BOBE/kernels/``, ``BOBE/transforms.py``):
+  :class:`~BOBE.kernels.Kernel` ABC (``RBFKernel``, ``MaternKernel``) and
+  :class:`~BOBE.transforms.InputTransform` ABC (``PrincipalAxesTransform``).
+* **Feasibility Classifiers** (``BOBE/surrogate/clf.py``): :class:`~BOBE.surrogate.clf.Classifier` ABC
+  implemented by ``EllipsoidClassifier`` (SciPy L-BFGS-B + pure-JAX prediction, default),
+  ``SVMClassifier`` (scikit-learn + pure-JAX prediction), and ``MLPClassifier`` (Equinox + Optax).
+* **Acquisition Functions** (``BOBE/acquisition.py``): ``AcquisitionFunction``,
+  ``WeightedIntegratedPosteriorBase``, ``WIPStd``, ``WIPV``, ``EI``, ``LogEI``.
+* **Samplers & Optimizers** (``BOBE/samplers/``, ``BOBE/optim.py``): :class:`~BOBE.samplers.NestedSampler`
+  implementations (``DynestySampler``, ``BlackjaxNSSampler``, ``NessaiSampler``),
+  :class:`~BOBE.samplers.MCMCSampler` (``NUTSSampler`` with optional importance reweighting),
+  and SciPy / Optax gradient-based optimizers.
+* **Likelihoods & Parallel Pool** (``BOBE/likelihood.py``, ``BOBE/pool.py``):
+  ``Likelihood``, ``CobayaLikelihood``, and ``MPI_Pool``.
+* **Utilities** (``BOBE/utils/``): ``results.py`` (``BOBEResults``), ``plot.py``
+  (``BOBESummaryPlotter``), ``core.py``, ``log.py``, and ``seed.py``.
 
-Data Flow
-~~~~~~~~~
+Extending BOBE
+--------------
 
-1. **Initialization**: Generate initial sample points
-2. **Evaluation**: Compute log-likelihood via likelihood interface
-3. **GP Fitting**: Train GP on accumulated data
-4. **Acquisition**: Find next evaluation point
-5. **Iteration**: Repeat until convergence
-
-Adding New Features
--------------------
-
-New Acquisition Functions
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-To add a new acquisition function:
-
-.. code-block:: python
-
-   # In acquisition.py
-   class NewAcquisition(BaseAcquisition):
-       def __init__(self, gp, **kwargs):
-           super().__init__(gp, **kwargs)
-           # Initialize acquisition-specific parameters
-       
-       def __call__(self, x):
-           """Compute acquisition value at point x"""
-           # Implementation here
-           return acquisition_value
-       
-       def grad(self, x):
-           """Compute gradient (optional for optimization)"""
-           # Implementation here
-           return gradient
-
-Register in ``bo.py``:
-
-.. code-block:: python
-
-   _acq_funcs = {
-       "wipv": WIPV, 
-       "ei": EI, 
-       "logei": LogEI,
-       "new_acq": NewAcquisition  # Add here
-   }
-
-New GP Models
-~~~~~~~~~~~~~
-
-To add a new GP variant:
-
-.. code-block:: python
-
-   # In gp.py
-   class NewGP(GP):
-       def __init__(self, **kwargs):
-           super().__init__(**kwargs)
-           # Initialize GP-specific components
-       
-       def fit(self, X, y):
-           """Fit GP to data"""
-           # Implementation here
-       
-       def predict(self, X):
-           """Make predictions"""
-           # Return mean, variance
-           return mean, variance
-
-Register in ``bo.py``:
-
-.. code-block:: python
-
-   def _get_gp(gp_type, **kwargs):
-       if gp_type == "dslp":
-           return DSLP_GP(**kwargs)
-       elif gp_type == "saas":
-           return SAAS_GP(**kwargs)
-       elif gp_type == "new_gp":
-           return NewGP(**kwargs)  # Add here
-
-New Likelihood Interfaces
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-To support a new likelihood interface:
-
-.. code-block:: python
-
-   # In likelihood.py
-   class NewLikelihood(Likelihood):
-       def __init__(self, config, **kwargs):
-           super().__init__(**kwargs)
-           # Initialize interface
-       
-       def log_likelihood(self, theta):
-           """Evaluate log-likelihood"""
-           # Implementation here
-           return loglike
-
-JAX Integration
----------------
-
-BOBE leverages JAX for performance. Key principles:
-
-Pure Functions
+Custom Kernels
 ~~~~~~~~~~~~~~
 
-Write functions that are JAX-compatible:
+Subclass :class:`~BOBE.kernels.Kernel` and implement ``covariance(self, xa, xb, include_noise=True)``.
+Subclasses are automatically registered in ``KERNEL_REGISTRY`` for checkpoint serialization.
+If your kernel introduces additional positive hyperparameters, declare ``extra_hyperparam_names``
+and ``extra_hyperparam_bounds`` (and override ``state_dict`` / ``_init_kwargs_from_state`` if
+needed):
 
 .. code-block:: python
 
    import jax.numpy as jnp
-   from jax import jit, grad, vmap
-   
-   @jit  # JIT compile for speed
-   def my_function(x):
-       # Use jnp instead of np
-       return jnp.sum(x**2)
-   
-   # Vectorize over batch dimension
-   batched_function = vmap(my_function)
+   from BOBE.kernels import Kernel
 
-Random Number Generation
-~~~~~~~~~~~~~~~~~~~~~~~~
+   class CustomKernel(Kernel):
+       def covariance(self, xa, xb, include_noise=True):
+           xa = self._transform_inputs(xa) / self.lengthscales
+           xb = self._transform_inputs(xb) / self.lengthscales
+           dsq = self.sq_dist(xa, xb)
+           K = self.kernel_variance * jnp.exp(-0.5 * dsq)
+           if include_noise:
+               K = K + self.noise * jnp.eye(K.shape[0])
+           return K
 
-Use JAX's stateful random number generation:
+Custom Classifiers
+~~~~~~~~~~~~~~~~~~
 
-.. code-block:: python
+Subclass :class:`~BOBE.surrogate.clf.Classifier` and implement ``is_fitted``, ``fit``,
+``_predict_proba_single`` (pure JAX so it works inside ``jit``/``vmap``/``grad``),
+``state_dict``, and ``from_state_dict``. Subclasses auto-register in ``CLASSIFIER_REGISTRY``.
 
-   from jax import random
-   
-   # Get key from seed utilities
-   key = get_jax_key()
-   
-   # Split key for multiple random operations
-   key, subkey = random.split(key)
-   samples = random.normal(subkey, shape=(100,))
-
-Gradient Computation
-~~~~~~~~~~~~~~~~~~~~
-
-JAX provides automatic differentiation:
-
-.. code-block:: python
-
-   from jax import grad, jacfwd, jacrev
-   
-   # Gradient of scalar function
-   grad_fn = grad(my_scalar_function)
-   
-   # Jacobian
-   jac_fn = jacfwd(my_vector_function)  # Forward mode
-   jac_fn = jacrev(my_vector_function)  # Reverse mode
-
-Performance Optimization
-------------------------
-
-Memory Management
+Custom Surrogates
 ~~~~~~~~~~~~~~~~~
 
-- Use ``max_gp_size`` to limit memory usage
-- Implement data subset selection for large datasets
-- Consider using ``jax.device_put`` for GPU memory management
+Subclass :class:`~BOBE.surrogate.Surrogate` (and optionally :class:`~BOBE.surrogate.ClassifierMixin`)
+and implement all abstract methods (``npoints``, ``predict_mean``, ``predict``,
+``precompute_fantasy_cache``, ``fantasy_var``, ``get_random_point``, ``update``, ``fit``,
+``update_hyperparams``, ``state_dict``, ``from_state_dict``, ``hyperparams_dict``,
+``get_hyperparams``, ``get_hyperparam_bounds``). Subclasses auto-register in ``SURROGATE_REGISTRY``.
 
-Computational Efficiency
-~~~~~~~~~~~~~~~~~~~~~~~~
+Custom Acquisition Functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- JIT compile critical functions with ``@jit``
-- Use ``vmap`` for batch operations
-- Profile code to identify bottlenecks
-- Consider using ``pmap`` for multi-device parallelization
+Subclass :class:`~BOBE.acquisition.AcquisitionFunction` (or
+:class:`~BOBE.acquisition.WeightedIntegratedPosteriorBase` for posterior-integrated criteria),
+implement ``fun`` and ``get_next_point``, and register the key in ``_acq_funcs`` in ``BOBE/bo.py``.
 
-GPU/TPU Support
-~~~~~~~~~~~~~~~
+JAX Guidelines
+--------------
 
-BOBE automatically uses available accelerators:
+* **64-bit precision**: ``BOBE/__init__.py`` enables ``jax.config.update("jax_enable_x64", True)``
+  at import time. Keep likelihood and GP math compatible with ``float64``.
+* **Pure functions**: Keep kernel evaluations, classifier ``_predict_proba_single``, and
+  acquisition objectives pure JAX so ``jax.jit``, ``jax.vmap``, and ``jax.value_and_grad`` work.
+* **Randomness**: Draw keys/RNGs via ``BOBE.utils.seed`` (``get_new_jax_key()`` and
+  ``get_numpy_rng()``) so runs remain deterministic under ``seed``.
+* **Debugging NaNs/Infs**:
 
 .. code-block:: python
 
    import jax
-   print(f"Available devices: {jax.devices()}")
-   print(f"Default backend: {jax.default_backend()}")
+   jax.config.update("jax_debug_nans", True)
+   jax.config.update("jax_debug_infs", True)
 
-Testing Guidelines
-------------------
+Testing
+-------
 
-Unit Tests
-~~~~~~~~~~
+Install development dependencies and run ``pytest``:
 
-Write tests for individual components:
+.. code-block:: bash
+
+   pip install -e ".[dev,nn]"
+
+   # Fast unit tests (default; skips tests marked @pytest.mark.slow)
+   pytest
+
+   # Include slow end-to-end BO and determinism tests
+   pytest --runslow
+
+   # Run only slow tests
+   pytest -m slow
+
+Example unit test using the current API:
 
 .. code-block:: python
 
-   # tests/test_gp.py
-   import pytest
-   from jaxbo.gp import DSLP_GP
-   
-   def test_gp_fitting():
-       gp = DSLP_GP(input_dim=2)
-       X = jnp.array([[0, 0], [1, 1]])
-       y = jnp.array([0.0, 1.0])
-       
-       gp.fit(X, y)
+   import jax.numpy as jnp
+   from BOBE import GP, RBFKernel
+
+   def test_gp_predict():
+       X = jnp.array([[0.1, 0.2], [0.8, 0.9]])
+       y = jnp.array([[-1.0], [-2.0]])
+       gp = GP(kernel=RBFKernel(), train_x=X, train_y=y)
+       gp.fit()
        mean, var = gp.predict(X)
-       
        assert mean.shape == (2,)
        assert var.shape == (2,)
-
-Integration Tests
-~~~~~~~~~~~~~~~~~
-
-Test complete workflows:
-
-.. code-block:: python
-
-   def test_bobe_integration():
-       likelihood = ToyLikelihood()
-       bobe = BOBE(likelihood, max_eval_budget=50)
-       results = bobe.run()
-       
-       assert results.n_evaluations <= 50
-       assert results.log_evidence is not None
-
-Performance Tests
-~~~~~~~~~~~~~~~~~
-
-Monitor performance regressions:
-
-.. code-block:: python
-
-   def test_performance():
-       # Time critical operations
-       import time
-       start = time.time()
-       # ... operation ...
-       duration = time.time() - start
-       assert duration < threshold
 
 Documentation Standards
 -----------------------
 
-Docstring Format
-~~~~~~~~~~~~~~~~
+* Use NumPy-style docstrings with type annotations.
+* Build docs locally before opening a PR:
 
-Use NumPy-style docstrings:
+.. code-block:: bash
 
-.. code-block:: python
-
-   def my_function(x, y=None):
-       """
-       Brief description.
-       
-       Longer description explaining the function's purpose,
-       algorithm, and any important details.
-       
-       Parameters
-       ----------
-       x : array_like
-           Description of parameter x.
-       y : float, optional
-           Description of parameter y. Default is None.
-       
-       Returns
-       -------
-       result : ndarray
-           Description of return value.
-       
-       Raises
-       ------
-       ValueError
-           When invalid input is provided.
-       
-       Examples
-       --------
-       >>> result = my_function([1, 2, 3])
-       >>> print(result)
-       6
-       """
-
-Type Hints
-~~~~~~~~~~
-
-Use type hints for better code clarity:
-
-.. code-block:: python
-
-   from typing import Optional, Union, Tuple
-   import jax.numpy as jnp
-   
-   def my_function(
-       x: jnp.ndarray, 
-       y: Optional[float] = None
-   ) -> Tuple[jnp.ndarray, float]:
-       pass
-
-Release Process
----------------
-
-Version Numbering
-~~~~~~~~~~~~~~~~~
-
-We use semantic versioning (MAJOR.MINOR.PATCH):
-
-- **MAJOR**: Incompatible API changes
-- **MINOR**: New functionality (backward compatible)
-- **PATCH**: Bug fixes (backward compatible)
+   pip install -e ".[docs]"
+   cd docs && make clean html
 
 Release Checklist
-~~~~~~~~~~~~~~~~~
+-----------------
 
-1. Update version in ``pyproject.toml``
-2. Update ``CHANGELOG.md``
-3. Run full test suite
-4. Build and test documentation
-5. Create release tag
-6. Update documentation deployment
-
-Debugging Tips
---------------
-
-Common Issues
-~~~~~~~~~~~~~
-
-- **JAX array device mismatch**: Use ``jax.device_put()``
-- **Gradient computation fails**: Check for non-differentiable operations
-- **Memory errors**: Reduce batch sizes or use gradient checkpointing
-- **NaN values**: Add numerical stability checks
-
-Development Tools
-~~~~~~~~~~~~~~~~~
-
-Useful tools for debugging:
-
-.. code-block:: python
-
-   # JAX debugging
-   from jax.config import config
-   config.update("jax_debug_nans", True)
-   config.update("jax_debug_infs", True)
-   
-   # Print intermediate values
-   from jax import debug
-   debug.print("Value: {}", x)
+1. Update ``version`` in ``pyproject.toml``, ``BOBE/__init__.py``, and ``docs/source/conf.py``
+2. Update ``CHANGELOG.md`` and ``docs/source/changelog.rst``
+3. Run the full test suite (``pytest --runslow``)
+4. Build and check the Sphinx documentation (``cd docs && make clean html``)
+5. Tag and publish the release

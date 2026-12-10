@@ -1,7 +1,7 @@
 API Reference
 =============
 
-Complete API documentation for all BOBE modules (work in progress).
+Complete API documentation for all BOBE modules.
 
 .. toctree::
    :maxdepth: 1

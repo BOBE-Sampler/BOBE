@@ -6,15 +6,15 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOBE &mdash; BOBE 0.1.0 documentation</title>
+  <title>BOBE &mdash; BOBE 1.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=30d0d2dd" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=632812c2" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -53,11 +53,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models, Kernels, Classifiers &amp; Transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/faq.html">Frequently Asked Questions</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
@@ -65,9 +65,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to BOBE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development Guide</a></li>
 </ul>
 
         </div>
@@ -86,7 +88,7 @@
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">BOBE</li>
       <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com/Ameek94/JaxBo/blob/main/docs/source/modules.rst" class="fa fa-github"> Edit on GitHub</a>
+              <a href="https://github.com/BOBE-Sampler/BOBE/blob/main/docs/source/modules.rst" class="fa fa-github"> Edit on GitHub</a>
       </li>
   </ul>
   <hr/>
@@ -107,6 +109,8 @@
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.optimizer_options"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.optimizer_options</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.acq_optimize"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.acq_optimize</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#id0"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.default_maxiter"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.default_maxiter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.default_n_restarts"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.default_n_restarts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.__init__"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.fun"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.fun()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.AcquisitionFunction.get_next_point"><code class="docutils literal notranslate"><span class="pre">AcquisitionFunction.get_next_point()</span></code></a></li>
@@ -115,6 +119,8 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI"><code class="docutils literal notranslate"><span class="pre">EI</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.name"><code class="docutils literal notranslate"><span class="pre">EI.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.default_maxiter"><code class="docutils literal notranslate"><span class="pre">EI.default_maxiter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.default_n_restarts"><code class="docutils literal notranslate"><span class="pre">EI.default_n_restarts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.__init__"><code class="docutils literal notranslate"><span class="pre">EI.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.fun"><code class="docutils literal notranslate"><span class="pre">EI.fun()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.EI.get_next_point"><code class="docutils literal notranslate"><span class="pre">EI.get_next_point()</span></code></a></li>
@@ -127,27 +133,26 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_maxiter"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.default_maxiter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.default_n_restarts"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.default_n_restarts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.__init__"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.fun"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.fun()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.get_next_point"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.get_next_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WeightedIntegratedPosteriorBase.get_next_batch"><code class="docutils literal notranslate"><span class="pre">WeightedIntegratedPosteriorBase.get_next_batch()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPV"><code class="docutils literal notranslate"><span class="pre">WIPV</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPV.name"><code class="docutils literal notranslate"><span class="pre">WIPV.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPV.fun"><code class="docutils literal notranslate"><span class="pre">WIPV.fun()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPStd"><code class="docutils literal notranslate"><span class="pre">WIPStd</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPStd.name"><code class="docutils literal notranslate"><span class="pre">WIPStd.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.acquisition.WIPStd.fun"><code class="docutils literal notranslate"><span class="pre">WIPStd.fun()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.get_mc_samples"><code class="docutils literal notranslate"><span class="pre">get_mc_samples()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.acquisition.get_mc_points"><code class="docutils literal notranslate"><span class="pre">get_mc_points()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.bo">bo</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.bo.load_gp_file"><code class="docutils literal notranslate"><span class="pre">load_gp_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.bo.load_gp_statedict"><code class="docutils literal notranslate"><span class="pre">load_gp_statedict()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.bo.get_dimension_based_defaults"><code class="docutils literal notranslate"><span class="pre">get_dimension_based_defaults()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE"><code class="docutils literal notranslate"><span class="pre">BOBE</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.__init__"><code class="docutils literal notranslate"><span class="pre">BOBE.__init__()</span></code></a></li>
@@ -159,6 +164,7 @@
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.check_convergence_ei"><code class="docutils literal notranslate"><span class="pre">BOBE.check_convergence_ei()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.check_convergence_logz"><code class="docutils literal notranslate"><span class="pre">BOBE.check_convergence_logz()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.run"><code class="docutils literal notranslate"><span class="pre">BOBE.run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.close"><code class="docutils literal notranslate"><span class="pre">BOBE.close()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.run_EI"><code class="docutils literal notranslate"><span class="pre">BOBE.run_EI()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.run_weighted_integrated_posterior"><code class="docutils literal notranslate"><span class="pre">BOBE.run_weighted_integrated_posterior()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.bo.BOBE.run_WIPStd"><code class="docutils literal notranslate"><span class="pre">BOBE.run_WIPStd()</span></code></a></li>
@@ -167,131 +173,29 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.clf">clf</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_svm_classifier"><code class="docutils literal notranslate"><span class="pre">train_svm_classifier()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.get_svm_predict_proba_fn"><code class="docutils literal notranslate"><span class="pre">get_svm_predict_proba_fn()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_nn_classifier"><code class="docutils literal notranslate"><span class="pre">train_nn_classifier()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.get_nn_predict_proba_fn"><code class="docutils literal notranslate"><span class="pre">get_nn_predict_proba_fn()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_ellipsoid_classifier"><code class="docutils literal notranslate"><span class="pre">train_ellipsoid_classifier()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.get_ellipsoid_predict_proba_fn"><code class="docutils literal notranslate"><span class="pre">get_ellipsoid_predict_proba_fn()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.svm_predict"><code class="docutils literal notranslate"><span class="pre">svm_predict()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.svm_predict_proba"><code class="docutils literal notranslate"><span class="pre">svm_predict_proba()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_with_restarts"><code class="docutils literal notranslate"><span class="pre">train_with_restarts()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier"><code class="docutils literal notranslate"><span class="pre">MLPClassifier</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.hidden_dims"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.hidden_dims</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.dropout_rate"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.dropout_rate</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.lr"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.lr</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.weight_decay"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.weight_decay</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.n_epochs"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.n_epochs</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.batch_size"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.batch_size</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.early_stop_patience"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.early_stop_patience</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.n_restarts"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.n_restarts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.val_frac"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.val_frac</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.seed_offset"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.seed_offset</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.split_seed"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.split_seed</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.__init__()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.name"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.parent"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.parent</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.MLPClassifier.scope"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.scope</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_nn"><code class="docutils literal notranslate"><span class="pre">train_nn()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_nn_multiple_restarts"><code class="docutils literal notranslate"><span class="pre">train_nn_multiple_restarts()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.d"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.d</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.mu"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.mu</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.init_scale"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.init_scale</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.lr"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.lr</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.weight_decay"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.weight_decay</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.n_epochs"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.n_epochs</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.batch_size"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.batch_size</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.patience"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.patience</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.n_restarts"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.n_restarts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.val_frac"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.val_frac</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.seed_offset"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.seed_offset</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.split_seed"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.split_seed</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.setup"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.setup()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.__init__()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.name"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.parent"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.parent</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf.EllipsoidClassifier.scope"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.scope</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_ellipsoid"><code class="docutils literal notranslate"><span class="pre">train_ellipsoid()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf.train_ellipsoid_multiple_restarts"><code class="docutils literal notranslate"><span class="pre">train_ellipsoid_multiple_restarts()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.clf_gp">clf_gp</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.__init__()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.train_classifier"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.train_classifier()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_mean_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_mean_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_var_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_var_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_mean_batched"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_mean_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_var_batched"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_var_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.predict_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.fantasy_var()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.update"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.update()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.kernel"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.kernel()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.get_random_point"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.get_random_point()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.from_state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.save"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.load"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.load()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.copy"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.copy()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.clf_data_size"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.clf_data_size</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.clf_gp.GPwithClassifier.npoints"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.npoints</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.gp">gp</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.DummyDistribution"><code class="docutils literal notranslate"><span class="pre">DummyDistribution</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.DummyDistribution.log_prob"><code class="docutils literal notranslate"><span class="pre">DummyDistribution.log_prob()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.make_distribution"><code class="docutils literal notranslate"><span class="pre">make_distribution()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.saas_prior_logprob"><code class="docutils literal notranslate"><span class="pre">saas_prior_logprob()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.gp_mll"><code class="docutils literal notranslate"><span class="pre">gp_mll()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.fast_update_cholesky"><code class="docutils literal notranslate"><span class="pre">fast_update_cholesky()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.gp.GP"><code class="docutils literal notranslate"><span class="pre">GP</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.__init__"><code class="docutils literal notranslate"><span class="pre">GP.__init__()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.neg_mll"><code class="docutils literal notranslate"><span class="pre">GP.neg_mll()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.fit"><code class="docutils literal notranslate"><span class="pre">GP.fit()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.update_hyperparams()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_mean_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_var_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_var_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_mean_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_var_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_var_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.predict_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.update"><code class="docutils literal notranslate"><span class="pre">GP.update()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.recompute_cholesky"><code class="docutils literal notranslate"><span class="pre">GP.recompute_cholesky()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.get_random_point"><code class="docutils literal notranslate"><span class="pre">GP.get_random_point()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.state_dict"><code class="docutils literal notranslate"><span class="pre">GP.state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GP.from_state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.load"><code class="docutils literal notranslate"><span class="pre">GP.load()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.save"><code class="docutils literal notranslate"><span class="pre">GP.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.copy"><code class="docutils literal notranslate"><span class="pre">GP.copy()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.npoints"><code class="docutils literal notranslate"><span class="pre">GP.npoints</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparams()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.gp.GP.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">GP.hyperparams_dict()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.kernels">kernels</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.DummyDistribution"><code class="docutils literal notranslate"><span class="pre">DummyDistribution</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.DummyDistribution.log_prob"><code class="docutils literal notranslate"><span class="pre">DummyDistribution.log_prob()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel"><code class="docutils literal notranslate"><span class="pre">Kernel</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.lengthscales"><code class="docutils literal notranslate"><span class="pre">Kernel.lengthscales</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.kernel_variance"><code class="docutils literal notranslate"><span class="pre">Kernel.kernel_variance</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.noise"><code class="docutils literal notranslate"><span class="pre">Kernel.noise</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.extra_hyperparam_names"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_hyperparam_names</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.__init__"><code class="docutils literal notranslate"><span class="pre">Kernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.initialize"><code class="docutils literal notranslate"><span class="pre">Kernel.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.set_input_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.set_input_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.pre_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.pre_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.extra_log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_log_prior()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.sq_dist"><code class="docutils literal notranslate"><span class="pre">Kernel.sq_dist()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.covariance"><code class="docutils literal notranslate"><span class="pre">Kernel.covariance()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.diagonal"><code class="docutils literal notranslate"><span class="pre">Kernel.diagonal()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.update_hyperparams()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.__call__"><code class="docutils literal notranslate"><span class="pre">Kernel.__call__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.log_prior()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.set_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.set_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.Kernel.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.from_state_dict()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.RBFKernel"><code class="docutils literal notranslate"><span class="pre">RBFKernel</span></code></a><ul>
@@ -299,7 +203,58 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.MaternKernel"><code class="docutils literal notranslate"><span class="pre">MaternKernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.MaternKernel.__init__"><code class="docutils literal notranslate"><span class="pre">MaternKernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.MaternKernel.state_dict"><code class="docutils literal notranslate"><span class="pre">MaternKernel.state_dict()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.MaternKernel.covariance"><code class="docutils literal notranslate"><span class="pre">MaternKernel.covariance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.make_distribution"><code class="docutils literal notranslate"><span class="pre">make_distribution()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.saas_prior_logprob"><code class="docutils literal notranslate"><span class="pre">saas_prior_logprob()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.rbf_from_sqdist"><code class="docutils literal notranslate"><span class="pre">rbf_from_sqdist()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.kernels.base">kernels.base</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.DummyDistribution"><code class="docutils literal notranslate"><span class="pre">DummyDistribution</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.DummyDistribution.log_prob"><code class="docutils literal notranslate"><span class="pre">DummyDistribution.log_prob()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.make_distribution"><code class="docutils literal notranslate"><span class="pre">make_distribution()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.saas_prior_logprob"><code class="docutils literal notranslate"><span class="pre">saas_prior_logprob()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel"><code class="docutils literal notranslate"><span class="pre">Kernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.extra_hyperparam_names"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_hyperparam_names</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.__init__"><code class="docutils literal notranslate"><span class="pre">Kernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.initialize"><code class="docutils literal notranslate"><span class="pre">Kernel.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.set_input_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.set_input_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.pre_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.pre_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.extra_log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_log_prior()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.sq_dist"><code class="docutils literal notranslate"><span class="pre">Kernel.sq_dist()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.covariance"><code class="docutils literal notranslate"><span class="pre">Kernel.covariance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.diagonal"><code class="docutils literal notranslate"><span class="pre">Kernel.diagonal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.__call__"><code class="docutils literal notranslate"><span class="pre">Kernel.__call__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.log_prior()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.set_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.set_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.base.Kernel.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.kernels.rbf">kernels.rbf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.rbf.rbf_from_sqdist"><code class="docutils literal notranslate"><span class="pre">rbf_from_sqdist()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.rbf.RBFKernel"><code class="docutils literal notranslate"><span class="pre">RBFKernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.rbf.RBFKernel.covariance"><code class="docutils literal notranslate"><span class="pre">RBFKernel.covariance()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.kernels.matern">kernels.matern</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.kernels.matern.MaternKernel"><code class="docutils literal notranslate"><span class="pre">MaternKernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.matern.MaternKernel.__init__"><code class="docutils literal notranslate"><span class="pre">MaternKernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.matern.MaternKernel.state_dict"><code class="docutils literal notranslate"><span class="pre">MaternKernel.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.kernels.matern.MaternKernel.covariance"><code class="docutils literal notranslate"><span class="pre">MaternKernel.covariance()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -317,17 +272,430 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.samplers">samplers</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.compute_integrals"><code class="docutils literal notranslate"><span class="pre">compute_integrals()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.prior_transform"><code class="docutils literal notranslate"><span class="pre">prior_transform()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.nested_sampling_Dy"><code class="docutils literal notranslate"><span class="pre">nested_sampling_Dy()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.sample_GP_NUTS"><code class="docutils literal notranslate"><span class="pre">sample_GP_NUTS()</span></code></a></li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.optim">optim</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.optim.optimize_optax"><code class="docutils literal notranslate"><span class="pre">optimize_optax()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.optim.optimize_optax_vmap"><code class="docutils literal notranslate"><span class="pre">optimize_optax_vmap()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.optim.optimize_scipy"><code class="docutils literal notranslate"><span class="pre">optimize_scipy()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.pool">pool</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool"><code class="docutils literal notranslate"><span class="pre">MPI_Pool</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_OBJECTIVE_EVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_GP_FIT"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_GP_FIT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_ACQUISITION_OPT"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_ACQUISITION_OPT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_COBAYA_INIT"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_COBAYA_INIT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_CLEAR_JAX_CACHES"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_CLEAR_JAX_CACHES</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_INIT"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_INIT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.TASK_EXIT"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.TASK_EXIT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.__init__"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.worker_wait"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.worker_wait()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.run_map_objective"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.run_map_objective()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.gp_fit"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.gp_fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.get_cobaya_initial_points()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.clear_jax_caches"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.clear_jax_caches()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.pool.MPI_Pool.close"><code class="docutils literal notranslate"><span class="pre">MPI_Pool.close()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.samplers">samplers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.NestedSampler"><code class="docutils literal notranslate"><span class="pre">NestedSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NestedSampler.name"><code class="docutils literal notranslate"><span class="pre">NestedSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NestedSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NestedSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NestedSampler.reset"><code class="docutils literal notranslate"><span class="pre">NestedSampler.reset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NestedSampler.run"><code class="docutils literal notranslate"><span class="pre">NestedSampler.run()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.DynestySampler"><code class="docutils literal notranslate"><span class="pre">DynestySampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.DynestySampler.name"><code class="docutils literal notranslate"><span class="pre">DynestySampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.DynestySampler.__init__"><code class="docutils literal notranslate"><span class="pre">DynestySampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.BlackjaxNSSampler"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.BlackjaxNSSampler.name"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.BlackjaxNSSampler.__init__"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.NessaiSampler"><code class="docutils literal notranslate"><span class="pre">NessaiSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NessaiSampler.name"><code class="docutils literal notranslate"><span class="pre">NessaiSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NessaiSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NessaiSampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler"><code class="docutils literal notranslate"><span class="pre">MCMCSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.name"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.__init__"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.reset"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.reset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.seed_samples"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.seed_samples()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.resolve_settings"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.resolve_settings()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.reweight_samples"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.reweight_samples()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.MCMCSampler.run"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.run()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.NUTSSampler"><code class="docutils literal notranslate"><span class="pre">NUTSSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NUTSSampler.name"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NUTSSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.samplers.NUTSSampler.resolve_settings"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.resolve_settings()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.build_surrogate_loglike"><code class="docutils literal notranslate"><span class="pre">build_surrogate_loglike()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.samplers.compute_integrals"><code class="docutils literal notranslate"><span class="pre">compute_integrals()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.surrogate">surrogate</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate"><code class="docutils literal notranslate"><span class="pre">Surrogate</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.train_x"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.train_y"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.y_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.y_std"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.ndim"><code class="docutils literal notranslate"><span class="pre">Surrogate.ndim</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.initialize"><code class="docutils literal notranslate"><span class="pre">Surrogate.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.npoints"><code class="docutils literal notranslate"><span class="pre">Surrogate.npoints</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.predict_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.predict"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.predict_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.precompute_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.fantasy_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">Surrogate.supports_fantasy_conditioning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.condition_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.get_random_point"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.update"><code class="docutils literal notranslate"><span class="pre">Surrogate.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.fit"><code class="docutils literal notranslate"><span class="pre">Surrogate.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.save"><code class="docutils literal notranslate"><span class="pre">Surrogate.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.load"><code class="docutils literal notranslate"><span class="pre">Surrogate.load()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.copy"><code class="docutils literal notranslate"><span class="pre">Surrogate.copy()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Surrogate.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparam_bounds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.use_clf"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.use_clf</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.clf_use_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_use_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.probability_threshold"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.probability_threshold</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierMixin.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.train_classifier()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP"><code class="docutils literal notranslate"><span class="pre">GP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">GP.supports_fantasy_conditioning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.__init__"><code class="docutils literal notranslate"><span class="pre">GP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.initialize"><code class="docutils literal notranslate"><span class="pre">GP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.has_adaptive_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.has_adaptive_kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.try_update_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.try_update_kernel_rotation()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.neg_mll"><code class="docutils literal notranslate"><span class="pre">GP.neg_mll()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.fit"><code class="docutils literal notranslate"><span class="pre">GP.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.predict_mean"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.predict"><code class="docutils literal notranslate"><span class="pre">GP.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.update"><code class="docutils literal notranslate"><span class="pre">GP.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.recompute_cholesky"><code class="docutils literal notranslate"><span class="pre">GP.recompute_cholesky()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.precompute_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.condition_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.get_random_point"><code class="docutils literal notranslate"><span class="pre">GP.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.state_dict"><code class="docutils literal notranslate"><span class="pre">GP.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GP.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.npoints"><code class="docutils literal notranslate"><span class="pre">GP.npoints</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparam_bounds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.GP.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">GP.hyperparams_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache"><code class="docutils literal notranslate"><span class="pre">FantasyCache</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache.L"><code class="docutils literal notranslate"><span class="pre">FantasyCache.L</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache.X"><code class="docutils literal notranslate"><span class="pre">FantasyCache.X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache.V"><code class="docutils literal notranslate"><span class="pre">FantasyCache.V</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache.var0"><code class="docutils literal notranslate"><span class="pre">FantasyCache.var0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.FantasyCache.C"><code class="docutils literal notranslate"><span class="pre">FantasyCache.C</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id1"><code class="docutils literal notranslate"><span class="pre">FantasyCache.L</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id2"><code class="docutils literal notranslate"><span class="pre">FantasyCache.X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id3"><code class="docutils literal notranslate"><span class="pre">FantasyCache.V</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id4"><code class="docutils literal notranslate"><span class="pre">FantasyCache.var0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id5"><code class="docutils literal notranslate"><span class="pre">FantasyCache.C</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP"><code class="docutils literal notranslate"><span class="pre">ClassifierGP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.__init__"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_metrics"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_metrics</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.initialize"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.train_classifier()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.predict_mean"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.predict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.update"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.get_random_point"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.ClassifierGP.npoints"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.npoints</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier"><code class="docutils literal notranslate"><span class="pre">Classifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">Classifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier.fit"><code class="docutils literal notranslate"><span class="pre">Classifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">Classifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier.state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.Classifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier"><code class="docutils literal notranslate"><span class="pre">SVMClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier.fit"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.SVMClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier"><code class="docutils literal notranslate"><span class="pre">MLPClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier.fit"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.MLPClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.fit"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.EllipsoidClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp_mll"><code class="docutils literal notranslate"><span class="pre">gp_mll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.fast_update_cholesky"><code class="docutils literal notranslate"><span class="pre">fast_update_cholesky()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.surrogate.base">surrogate.base</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate"><code class="docutils literal notranslate"><span class="pre">Surrogate</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.train_x"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.train_y"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.y_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.y_std"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.ndim"><code class="docutils literal notranslate"><span class="pre">Surrogate.ndim</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.initialize"><code class="docutils literal notranslate"><span class="pre">Surrogate.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.npoints"><code class="docutils literal notranslate"><span class="pre">Surrogate.npoints</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.predict_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.predict"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.predict_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.precompute_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.fantasy_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">Surrogate.supports_fantasy_conditioning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.condition_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.get_random_point"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.update"><code class="docutils literal notranslate"><span class="pre">Surrogate.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.fit"><code class="docutils literal notranslate"><span class="pre">Surrogate.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.save"><code class="docutils literal notranslate"><span class="pre">Surrogate.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.load"><code class="docutils literal notranslate"><span class="pre">Surrogate.load()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.copy"><code class="docutils literal notranslate"><span class="pre">Surrogate.copy()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.Surrogate.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparam_bounds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.use_clf"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.use_clf</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.clf_use_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_use_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.probability_threshold"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.probability_threshold</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.base.ClassifierMixin.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.train_classifier()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.surrogate.clf">surrogate.clf</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier"><code class="docutils literal notranslate"><span class="pre">Classifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">Classifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier.fit"><code class="docutils literal notranslate"><span class="pre">Classifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">Classifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier.state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.Classifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier"><code class="docutils literal notranslate"><span class="pre">SVMClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.fit"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.SVMClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier"><code class="docutils literal notranslate"><span class="pre">MLPClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.fit"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.MLPClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.fit"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf.EllipsoidClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.surrogate.clf_gp">surrogate.clf_gp</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP"><code class="docutils literal notranslate"><span class="pre">ClassifierGP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.__init__"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_metrics"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_metrics</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.initialize"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.train_classifier()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.predict_mean"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.predict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.update"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.get_random_point"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.npoints"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.npoints</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.surrogate.gp">surrogate.gp</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.gp_mll"><code class="docutils literal notranslate"><span class="pre">gp_mll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.fast_update_cholesky"><code class="docutils literal notranslate"><span class="pre">fast_update_cholesky()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache"><code class="docutils literal notranslate"><span class="pre">FantasyCache</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache.L"><code class="docutils literal notranslate"><span class="pre">FantasyCache.L</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache.X"><code class="docutils literal notranslate"><span class="pre">FantasyCache.X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache.V"><code class="docutils literal notranslate"><span class="pre">FantasyCache.V</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache.var0"><code class="docutils literal notranslate"><span class="pre">FantasyCache.var0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.FantasyCache.C"><code class="docutils literal notranslate"><span class="pre">FantasyCache.C</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id6"><code class="docutils literal notranslate"><span class="pre">FantasyCache.L</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id7"><code class="docutils literal notranslate"><span class="pre">FantasyCache.X</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id8"><code class="docutils literal notranslate"><span class="pre">FantasyCache.V</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id9"><code class="docutils literal notranslate"><span class="pre">FantasyCache.var0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#id10"><code class="docutils literal notranslate"><span class="pre">FantasyCache.C</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP"><code class="docutils literal notranslate"><span class="pre">GP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">GP.supports_fantasy_conditioning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.__init__"><code class="docutils literal notranslate"><span class="pre">GP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.initialize"><code class="docutils literal notranslate"><span class="pre">GP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.has_adaptive_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.has_adaptive_kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.try_update_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.try_update_kernel_rotation()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.neg_mll"><code class="docutils literal notranslate"><span class="pre">GP.neg_mll()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.fit"><code class="docutils literal notranslate"><span class="pre">GP.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.predict_mean"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.predict"><code class="docutils literal notranslate"><span class="pre">GP.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.update"><code class="docutils literal notranslate"><span class="pre">GP.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.recompute_cholesky"><code class="docutils literal notranslate"><span class="pre">GP.recompute_cholesky()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.precompute_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.condition_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.get_random_point"><code class="docutils literal notranslate"><span class="pre">GP.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.state_dict"><code class="docutils literal notranslate"><span class="pre">GP.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GP.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.npoints"><code class="docutils literal notranslate"><span class="pre">GP.npoints</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparam_bounds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.surrogate.gp.GP.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">GP.hyperparams_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.transforms">transforms</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.transforms.scale_covariance_to_unit"><code class="docutils literal notranslate"><span class="pre">scale_covariance_to_unit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.transforms.InputTransform"><code class="docutils literal notranslate"><span class="pre">InputTransform</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.InputTransform.name"><code class="docutils literal notranslate"><span class="pre">InputTransform.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.InputTransform.forward"><code class="docutils literal notranslate"><span class="pre">InputTransform.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.InputTransform.inverse"><code class="docutils literal notranslate"><span class="pre">InputTransform.inverse()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.name"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.__init__"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.adaptive"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.adaptive</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.initialize"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.try_update"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.try_update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.forward"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.inverse"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.inverse()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.state_dict"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.from_state_dict"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE.utils">utils</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults"><code class="docutils literal notranslate"><span class="pre">BOBEResults</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.__init__"><code class="docutils literal notranslate"><span class="pre">BOBEResults.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.restore_from_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.restore_from_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.save_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.load_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.load_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_last_convergence_state"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_last_convergence_state()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_state_dict"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.update_acquisition"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_acquisition()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.update_gp_hyperparams"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_gp_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.update_best_loglike"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_best_loglike()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.update_convergence"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_convergence()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.update_kl_divergences"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_kl_divergences()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_last_iteration"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_last_iteration()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.start_timing"><code class="docutils literal notranslate"><span class="pre">BOBEResults.start_timing()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.end_timing"><code class="docutils literal notranslate"><span class="pre">BOBEResults.end_timing()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_timing_summary"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_timing_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_gp_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_gp_data()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_acquisition_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_acquisition_data()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_best_loglike_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_best_loglike_data()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.finalize"><code class="docutils literal notranslate"><span class="pre">BOBEResults.finalize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_results_dict"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_results_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.save_summary_json"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_summary_json()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.save_chain_files"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_chain_files()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.save_minimum_files"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_minimum_files()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.get_getdist_samples"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_getdist_samples()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBEResults.load_results"><code class="docutils literal notranslate"><span class="pre">BOBEResults.load_results()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.__init__"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_evidence_evolution"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_evidence_evolution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_lengthscales"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_gp_lengthscales()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_kernel_variance"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_gp_kernel_variance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_hyperparameters"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_gp_hyperparameters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_best_loglike_evolution"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_best_loglike_evolution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_acquisition_evolution"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_acquisition_evolution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_timing_breakdown"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_timing_breakdown()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_convergence_diagnostics"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_convergence_diagnostics()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_kl_divergences"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_kl_divergences()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_parameter_evolution"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_parameter_evolution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.create_summary_dashboard"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.create_summary_dashboard()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_summary_stats"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.plot_summary_stats()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.utils.BOBESummaryPlotter.save_all_plots"><code class="docutils literal notranslate"><span class="pre">BOBESummaryPlotter.save_all_plots()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.plot_final_samples"><code class="docutils literal notranslate"><span class="pre">plot_final_samples()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.scale_to_unit"><code class="docutils literal notranslate"><span class="pre">scale_to_unit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.scale_from_unit"><code class="docutils literal notranslate"><span class="pre">scale_from_unit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.renormalise_log_weights"><code class="docutils literal notranslate"><span class="pre">renormalise_log_weights()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.resample_equal"><code class="docutils literal notranslate"><span class="pre">resample_equal()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.is_cluster_environment"><code class="docutils literal notranslate"><span class="pre">is_cluster_environment()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.get_R"><code class="docutils literal notranslate"><span class="pre">get_R()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.get_logger"><code class="docutils literal notranslate"><span class="pre">get_logger()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.setup_logging"><code class="docutils literal notranslate"><span class="pre">setup_logging()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.get_numpy_rng"><code class="docutils literal notranslate"><span class="pre">get_numpy_rng()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.get_jax_key"><code class="docutils literal notranslate"><span class="pre">get_jax_key()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.utils.set_global_seed"><code class="docutils literal notranslate"><span class="pre">set_global_seed()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="BOBE.html#module-BOBE">Module Contents</a><ul>
@@ -341,6 +709,7 @@
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.check_convergence_ei"><code class="docutils literal notranslate"><span class="pre">BOBE.check_convergence_ei()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.check_convergence_logz"><code class="docutils literal notranslate"><span class="pre">BOBE.check_convergence_logz()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.run"><code class="docutils literal notranslate"><span class="pre">BOBE.run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.close"><code class="docutils literal notranslate"><span class="pre">BOBE.close()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.run_EI"><code class="docutils literal notranslate"><span class="pre">BOBE.run_EI()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.run_weighted_integrated_posterior"><code class="docutils literal notranslate"><span class="pre">BOBE.run_weighted_integrated_posterior()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBE.run_WIPStd"><code class="docutils literal notranslate"><span class="pre">BOBE.run_WIPStd()</span></code></a></li>
@@ -348,49 +717,198 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.GP"><code class="docutils literal notranslate"><span class="pre">GP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">GP.supports_fantasy_conditioning</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.__init__"><code class="docutils literal notranslate"><span class="pre">GP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.initialize"><code class="docutils literal notranslate"><span class="pre">GP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.has_adaptive_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.has_adaptive_kernel_rotation</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.try_update_kernel_rotation"><code class="docutils literal notranslate"><span class="pre">GP.try_update_kernel_rotation()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.neg_mll"><code class="docutils literal notranslate"><span class="pre">GP.neg_mll()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.fit"><code class="docutils literal notranslate"><span class="pre">GP.fit()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.update_hyperparams()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_mean_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_var_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_var_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_mean_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_var_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_var_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_single"><code class="docutils literal notranslate"><span class="pre">GP.predict_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_batched"><code class="docutils literal notranslate"><span class="pre">GP.predict_batched()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict_mean"><code class="docutils literal notranslate"><span class="pre">GP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.predict"><code class="docutils literal notranslate"><span class="pre">GP.predict()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.update"><code class="docutils literal notranslate"><span class="pre">GP.update()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.recompute_cholesky"><code class="docutils literal notranslate"><span class="pre">GP.recompute_cholesky()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.precompute_fantasy_cache()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">GP.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">GP.condition_fantasy_cache()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.get_random_point"><code class="docutils literal notranslate"><span class="pre">GP.get_random_point()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.state_dict"><code class="docutils literal notranslate"><span class="pre">GP.state_dict()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GP.from_state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.load"><code class="docutils literal notranslate"><span class="pre">GP.load()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.save"><code class="docutils literal notranslate"><span class="pre">GP.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.copy"><code class="docutils literal notranslate"><span class="pre">GP.copy()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.npoints"><code class="docutils literal notranslate"><span class="pre">GP.npoints</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">GP.get_hyperparam_bounds()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GP.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">GP.hyperparams_dict()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.__init__()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.train_classifier"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.train_classifier()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.predict_mean_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_mean_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.predict_var_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_var_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.predict_mean_batched"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_mean_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.predict_var_batched"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_var_batched()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.predict_single"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.predict_single()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.fantasy_var"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.fantasy_var()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.update"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.update()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.kernel"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.kernel()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.get_random_point"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.get_random_point()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.from_state_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.save"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.load"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.load()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.copy"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.copy()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.clf_data_size"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.clf_data_size</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.GPwithClassifier.npoints"><code class="docutils literal notranslate"><span class="pre">GPwithClassifier.npoints</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP"><code class="docutils literal notranslate"><span class="pre">ClassifierGP</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.__init__"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.clf_metrics"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_metrics</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.initialize"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.train_classifier()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.predict_mean"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.predict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.update"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.get_random_point"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.from_state_dict"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierGP.npoints"><code class="docutils literal notranslate"><span class="pre">ClassifierGP.npoints</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.Classifier"><code class="docutils literal notranslate"><span class="pre">Classifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Classifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">Classifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Classifier.fit"><code class="docutils literal notranslate"><span class="pre">Classifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Classifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">Classifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Classifier.state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Classifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Classifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier"><code class="docutils literal notranslate"><span class="pre">SVMClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier.fit"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.SVMClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">SVMClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier"><code class="docutils literal notranslate"><span class="pre">MLPClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier.fit"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MLPClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">MLPClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.__init__"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.is_fitted"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.is_fitted</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.fit"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.predict_proba"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.predict_proba()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EllipsoidClassifier.from_state_dict"><code class="docutils literal notranslate"><span class="pre">EllipsoidClassifier.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.Kernel"><code class="docutils literal notranslate"><span class="pre">Kernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.extra_hyperparam_names"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_hyperparam_names</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.__init__"><code class="docutils literal notranslate"><span class="pre">Kernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.initialize"><code class="docutils literal notranslate"><span class="pre">Kernel.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.set_input_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.set_input_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.pre_transform"><code class="docutils literal notranslate"><span class="pre">Kernel.pre_transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.extra_log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.extra_log_prior()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.sq_dist"><code class="docutils literal notranslate"><span class="pre">Kernel.sq_dist()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.covariance"><code class="docutils literal notranslate"><span class="pre">Kernel.covariance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.diagonal"><code class="docutils literal notranslate"><span class="pre">Kernel.diagonal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.__call__"><code class="docutils literal notranslate"><span class="pre">Kernel.__call__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.log_prior"><code class="docutils literal notranslate"><span class="pre">Kernel.log_prior()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.set_hyperparams"><code class="docutils literal notranslate"><span class="pre">Kernel.set_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Kernel.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Kernel.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.RBFKernel"><code class="docutils literal notranslate"><span class="pre">RBFKernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.RBFKernel.covariance"><code class="docutils literal notranslate"><span class="pre">RBFKernel.covariance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.MaternKernel"><code class="docutils literal notranslate"><span class="pre">MaternKernel</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MaternKernel.__init__"><code class="docutils literal notranslate"><span class="pre">MaternKernel.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MaternKernel.state_dict"><code class="docutils literal notranslate"><span class="pre">MaternKernel.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MaternKernel.covariance"><code class="docutils literal notranslate"><span class="pre">MaternKernel.covariance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.name"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.__init__"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.adaptive"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.adaptive</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.initialize"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.try_update"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.try_update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.forward"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.forward()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.inverse"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.inverse()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.state_dict"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.PrincipalAxesTransform.from_state_dict"><code class="docutils literal notranslate"><span class="pre">PrincipalAxesTransform.from_state_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.Surrogate"><code class="docutils literal notranslate"><span class="pre">Surrogate</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.train_x"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_x</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.train_y"><code class="docutils literal notranslate"><span class="pre">Surrogate.train_y</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.y_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_mean</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.y_std"><code class="docutils literal notranslate"><span class="pre">Surrogate.y_std</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.ndim"><code class="docutils literal notranslate"><span class="pre">Surrogate.ndim</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.initialize"><code class="docutils literal notranslate"><span class="pre">Surrogate.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.npoints"><code class="docutils literal notranslate"><span class="pre">Surrogate.npoints</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.predict_mean"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_mean()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.predict"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.predict_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.predict_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.precompute_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.precompute_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.fantasy_var"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.supports_fantasy_conditioning"><code class="docutils literal notranslate"><span class="pre">Surrogate.supports_fantasy_conditioning</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.fantasy_var_scan"><code class="docutils literal notranslate"><span class="pre">Surrogate.fantasy_var_scan()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.condition_fantasy_cache"><code class="docutils literal notranslate"><span class="pre">Surrogate.condition_fantasy_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.get_random_point"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_random_point()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.update"><code class="docutils literal notranslate"><span class="pre">Surrogate.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.fit"><code class="docutils literal notranslate"><span class="pre">Surrogate.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.update_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.update_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.from_state_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.from_state_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.save"><code class="docutils literal notranslate"><span class="pre">Surrogate.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.load"><code class="docutils literal notranslate"><span class="pre">Surrogate.load()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.copy"><code class="docutils literal notranslate"><span class="pre">Surrogate.copy()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.hyperparams_dict"><code class="docutils literal notranslate"><span class="pre">Surrogate.hyperparams_dict()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.get_hyperparams"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparams()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.Surrogate.get_hyperparam_bounds"><code class="docutils literal notranslate"><span class="pre">Surrogate.get_hyperparam_bounds()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.use_clf"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.use_clf</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.clf_type"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_type</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.clf_data_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_data_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.clf_use_size"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.clf_use_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.probability_threshold"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.probability_threshold</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.ClassifierMixin.train_classifier"><code class="docutils literal notranslate"><span class="pre">ClassifierMixin.train_classifier()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.NestedSampler"><code class="docutils literal notranslate"><span class="pre">NestedSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NestedSampler.name"><code class="docutils literal notranslate"><span class="pre">NestedSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NestedSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NestedSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NestedSampler.reset"><code class="docutils literal notranslate"><span class="pre">NestedSampler.reset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NestedSampler.run"><code class="docutils literal notranslate"><span class="pre">NestedSampler.run()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.DynestySampler"><code class="docutils literal notranslate"><span class="pre">DynestySampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.DynestySampler.name"><code class="docutils literal notranslate"><span class="pre">DynestySampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.DynestySampler.__init__"><code class="docutils literal notranslate"><span class="pre">DynestySampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.BlackjaxNSSampler"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BlackjaxNSSampler.name"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BlackjaxNSSampler.__init__"><code class="docutils literal notranslate"><span class="pre">BlackjaxNSSampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.NessaiSampler"><code class="docutils literal notranslate"><span class="pre">NessaiSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NessaiSampler.name"><code class="docutils literal notranslate"><span class="pre">NessaiSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NessaiSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NessaiSampler.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler"><code class="docutils literal notranslate"><span class="pre">MCMCSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.name"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.__init__"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.reset"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.reset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.seed_samples"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.seed_samples()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.resolve_settings"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.resolve_settings()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.reweight_samples"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.reweight_samples()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.MCMCSampler.run"><code class="docutils literal notranslate"><span class="pre">MCMCSampler.run()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.NUTSSampler"><code class="docutils literal notranslate"><span class="pre">NUTSSampler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NUTSSampler.name"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NUTSSampler.__init__"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.NUTSSampler.resolve_settings"><code class="docutils literal notranslate"><span class="pre">NUTSSampler.resolve_settings()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.get_dimension_based_defaults"><code class="docutils literal notranslate"><span class="pre">get_dimension_based_defaults()</span></code></a></li>
@@ -401,6 +919,8 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.EI"><code class="docutils literal notranslate"><span class="pre">EI</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.name"><code class="docutils literal notranslate"><span class="pre">EI.name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.default_maxiter"><code class="docutils literal notranslate"><span class="pre">EI.default_maxiter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.default_n_restarts"><code class="docutils literal notranslate"><span class="pre">EI.default_n_restarts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.__init__"><code class="docutils literal notranslate"><span class="pre">EI.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.fun"><code class="docutils literal notranslate"><span class="pre">EI.fun()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.EI.get_next_point"><code class="docutils literal notranslate"><span class="pre">EI.get_next_point()</span></code></a></li>
@@ -414,37 +934,36 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.WIPV"><code class="docutils literal notranslate"><span class="pre">WIPV</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.WIPV.name"><code class="docutils literal notranslate"><span class="pre">WIPV.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.WIPV.fun"><code class="docutils literal notranslate"><span class="pre">WIPV.fun()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.WIPStd"><code class="docutils literal notranslate"><span class="pre">WIPStd</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.WIPStd.name"><code class="docutils literal notranslate"><span class="pre">WIPStd.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.WIPStd.fun"><code class="docutils literal notranslate"><span class="pre">WIPStd.fun()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults"><code class="docutils literal notranslate"><span class="pre">BOBEResults</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.__init__"><code class="docutils literal notranslate"><span class="pre">BOBEResults.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.restore_from_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.restore_from_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.load_checkpoint"><code class="docutils literal notranslate"><span class="pre">BOBEResults.load_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_last_convergence_state"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_last_convergence_state()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_state_dict"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_state_dict()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.update_acquisition"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_acquisition()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.update_gp_hyperparams"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_gp_hyperparams()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.update_best_loglike"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_best_loglike()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.update_convergence"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_convergence()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.update_kl_divergences"><code class="docutils literal notranslate"><span class="pre">BOBEResults.update_kl_divergences()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_last_iteration"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_last_iteration()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.is_resuming"><code class="docutils literal notranslate"><span class="pre">BOBEResults.is_resuming()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.start_timing"><code class="docutils literal notranslate"><span class="pre">BOBEResults.start_timing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.end_timing"><code class="docutils literal notranslate"><span class="pre">BOBEResults.end_timing()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_timing_summary"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_timing_summary()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_timing_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_timing_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_gp_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_gp_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_acquisition_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_acquisition_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_best_loglike_data"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_best_loglike_data()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.finalize"><code class="docutils literal notranslate"><span class="pre">BOBEResults.finalize()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_results_dict"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_results_dict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_all_formats"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_all_formats()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_main_results"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_main_results()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_summary_json"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_summary_json()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_chain_files"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_chain_files()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_summary_stats"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_summary_stats()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_intermediate"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_intermediate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.save_minimum_files"><code class="docutils literal notranslate"><span class="pre">BOBEResults.save_minimum_files()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.get_getdist_samples"><code class="docutils literal notranslate"><span class="pre">BOBEResults.get_getdist_samples()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="BOBE.html#BOBE.BOBEResults.load_results"><code class="docutils literal notranslate"><span class="pre">BOBEResults.load_results()</span></code></a></li>
 </ul>
@@ -491,7 +1010,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
+    <p>&#169; Copyright 2025-2026, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

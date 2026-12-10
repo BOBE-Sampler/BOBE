@@ -20,82 +20,38 @@ Core Dependencies
 - **Matplotlib**: Visualization
 - **tqdm**: Progress bars
 
-.. Optional Dependencies
-.. ~~~~~~~~~~~~~~~~~~~~~
+Optional Dependencies
+~~~~~~~~~~~~~~~~~~~~~
 
-.. JaxBO has several optional dependencies for extended functionality:
+BOBE has several optional extras for extended functionality (installable from source with ``pip install -e '.[<extra>]'`` or from PyPI with ``pip install 'BOBE[<extra>]'``):
 
-.. **Neural Network Classifiers (Flax + Optax)**
-..   Install with: ``pip install 'jaxbo[nn]'``
-  
-..   - Enables MLPClassifier and EllipsoidClassifier for GP filtering
-..   - Required for using ``clf_type='nn'`` or ``clf_type='ellipsoid'``
-  
-.. **Cobaya Likelihoods**
-..   Install with: ``pip install 'jaxbo[cobaya]'``
-  
-..   - Enables CobayaLikelihood class for cosmological likelihoods
-..   - Required for interfacing with Cobaya cosmological models
-  
-.. **MPI Parallelization**
-..   Install with: ``pip install 'jaxbo[mpi]'``
-  
-..   - Enables parallel likelihood evaluation and gp fitting across multiple processes
-..   - Highly recommended for expensive likelihoods (evaluation time > 1 second)
+- **Cosmology Suite** (``cosmo``): Installs both Cobaya and ``mpi4py``.
+- **Cobaya Likelihoods** (``cobaya``): Enables :class:`~BOBE.likelihood.CobayaLikelihood` for cosmological models.
+- **MPI Parallelization** (``mpi``): Installs ``mpi4py`` (requires a system MPI library such as OpenMPI or MPICH) for parallel likelihood evaluation and GP fitting.
+- **Neural Network Classifier / Optax** (``nn``): Installs ``equinox`` and ``optax``, enabling :class:`~BOBE.surrogate.clf.MLPClassifier` and ``optimizer='optax'``.
+- **Additional Nested Samplers** (``samplers``): Installs ``nessai`` and ``blackjax``, enabling :class:`~BOBE.samplers.NessaiSampler` and :class:`~BOBE.samplers.BlackjaxNSSampler`.
+- **All Optional Dependencies** (``all``): Installs ``cobaya``, ``mpi4py``, ``equinox``, ``optax``, ``nessai``, and ``blackjax``.
 
-.. **All Optional Dependencies**
-..   Install with: ``pip install 'jaxbo[all]'``
-
-..    By default, only SVM classifiers are available. The core BO functionality 
-..    works with scipy optimization and does not require optax.
+.. note::
+   By default, :class:`~BOBE.surrogate.clf.EllipsoidClassifier` (default for :class:`~BOBE.surrogate.clf_gp.ClassifierGP`), :class:`~BOBE.surrogate.clf.SVMClassifier`, :class:`~BOBE.samplers.DynestySampler`, :class:`~BOBE.samplers.NUTSSampler`, and ``optimizer='scipy'`` work out of the box without any optional extras.
 
 Installation Methods
 --------------------
 
-From PyPI (Recommended)
-~~~~~~~~~~~~~~~~~~~~~~~
-
-BOBE is available on PyPI and can be installed with pip:
-
-.. code-block:: bash
-
-   pip install BOBE
-
-Optional Dependencies
-~~~~~~~~~~~~~~~~~~~~~
-
-BOBE has several optional dependencies for extended functionality:
-
-.. code-block:: bash
-   
-   # For cosmological likelihoods through Cobaya + MPI support
-   pip install BOBE[cosmo]
-   
-   # For Cobaya only
-   pip install BOBE[cobaya]
-   
-   # For MPI support only
-   pip install BOBE[mpi]
-
-   # For neural network classifiers
-   pip install BOBE[nn]
-   
-   # For all optional dependencies
-   pip install BOBE[all]
-
-From Source (Development)
+From Source (Recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For development or to use the latest unreleased features:
+BOBE is under active development and the PyPI release can lag behind the GitHub repository.
+Installing from source is recommended to get the latest features and bug fixes:
 
 1. Clone the repository:
 
 .. code-block:: bash
 
-   git clone https://github.com/Ameek94/BOBE.git
+   git clone https://github.com/BOBE-Sampler/BOBE.git
    cd BOBE
 
-2. Install in editable mode:
+2. Install in editable mode (or run ``pip install .`` for a standard install):
 
 .. code-block:: bash
 
@@ -104,12 +60,44 @@ For development or to use the latest unreleased features:
 3. (Optional) Install with additional features:
 
 .. code-block:: bash
-   
-   pip install -e '.[cosmo]'   # Cobaya + MPI
-   pip install -e '.[cobaya]'  # Cobaya only
-   pip install -e '.[mpi]'     # MPI only
-   pip install -e '.[nn]'      # Neural networks
-   pip install -e '.[all]'     # Everything
+
+   pip install -e '.[cosmo]'    # Cobaya + MPI
+   pip install -e '.[cobaya]'   # Cobaya only
+   pip install -e '.[mpi]'      # MPI only
+   pip install -e '.[nn]'       # Neural networks & optax
+   pip install -e '.[samplers]' # Additional nested samplers (nessai, blackjax)
+   pip install -e '.[all]'      # Everything
+
+From PyPI
+~~~~~~~~~
+
+BOBE is also available on PyPI, though releases there may lag behind the latest version on GitHub:
+
+.. code-block:: bash
+
+   pip install BOBE
+
+Optional extras can be installed from PyPI using:
+
+.. code-block:: bash
+
+   # For cosmological likelihoods through Cobaya + MPI support
+   pip install 'BOBE[cosmo]'
+
+   # For Cobaya only
+   pip install 'BOBE[cobaya]'
+
+   # For MPI support only
+   pip install 'BOBE[mpi]'
+
+   # For neural network classifiers and optax optimizer
+   pip install 'BOBE[nn]'
+
+   # For additional nested samplers (nessai, blackjax)
+   pip install 'BOBE[samplers]'
+
+   # For all optional dependencies
+   pip install 'BOBE[all]'
 
 Virtual Environment Setup
 --------------------------
@@ -123,7 +111,9 @@ Using conda
 
    conda create -n BOBE python=3.12
    conda activate BOBE
-   pip install BOBE
+   git clone https://github.com/BOBE-Sampler/BOBE.git
+   cd BOBE
+   pip install -e .
 
 Using venv
 ~~~~~~~~~~
@@ -132,7 +122,9 @@ Using venv
 
    python -m venv BOBE_env
    source BOBE_env/bin/activate
-   pip install BOBE
+   git clone https://github.com/BOBE-Sampler/BOBE.git
+   cd BOBE
+   pip install -e .
 
 GPU/TPU Support
 ---------------
@@ -148,7 +140,7 @@ In progress...
 ..    # Install CUDA-compatible JAX (check JAX documentation for latest versions)
 ..    pip install --upgrade "jax[cuda12]"
 
-.. note::
+.. .. note::
 ..    JAX GPU support requires NVIDIA GPU with CUDA installed. See the 
 ..    `JAX documentation <https://jax.readthedocs.io/en/latest/installation.html>`_ 
 ..    for detailed GPU installation instructions.
@@ -178,7 +170,7 @@ In case of installation issues, you can also create a virtual environment with t
 
 .. code-block:: bash
 
-   git clone https://github.com/Ameek94/BOBE.git
+   git clone https://github.com/BOBE-Sampler/BOBE.git
    cd BOBE
 
    # Create environment from the minimal essential packages
@@ -228,5 +220,5 @@ Getting Help
 If you encounter installation issues:
 
 1. Check the `JAX installation guide <https://jax.readthedocs.io/en/latest/installation.html>`_
-2. Review the `GitHub Issues <https://github.com/Ameek94/BOBE/issues>`_, create a new issue if needed
+2. Review the `GitHub Issues <https://github.com/BOBE-Sampler/BOBE/issues>`_, create a new issue if needed
 3. Contact the developers (see main documentation page)
