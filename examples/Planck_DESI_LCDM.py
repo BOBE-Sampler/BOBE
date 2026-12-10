@@ -1,12 +1,13 @@
 import os
+from pathlib import Path
 import sys
 
 os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
     os.cpu_count()
 )
 
-from BOBE import BOBE
-from BOBE.utils.core import renormalise_log_weights, scale_from_unit
+from BOBE import BOBE, ClassifierGP, NUTSSampler, RBFKernel
+from BOBE.utils.core import get_threshold_for_nsigma, renormalise_log_weights, scale_from_unit
 import time
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -22,21 +23,27 @@ def main():
     print("Starting BOBE run...")
 
     # Pass Cobaya YAML file path directly to BOBE
+    ndim = 15
+    kernel = RBFKernel(lengthscale_prior=None)
+    gp = ClassifierGP(
+        kernel=kernel,
+        clf_threshold=get_threshold_for_nsigma(10, ndim),
+    )
+    mcmc_sampler = NUTSSampler(warmup_steps=512, num_samples=4096, num_chains=4, reweight=True
+                               ,max_reweight_steps=5)
     bobe = BOBE(
         loglikelihood=cobaya_input_file,
         likelihood_name=likelihood_name,
         confidence_for_unbounded=0.9999995,
-        resume=True,
+        gp=gp,
+        mcmc_sampler=mcmc_sampler,
+        resume=False,
         resume_file=f'./results/LCDM/{likelihood_name}',
         save_dir='./results/LCDM/',
         save=True,
         verbosity='INFO',
         n_cobaya_init=8,
         n_sobol_init=32,
-        optimizer='scipy',
-        gp_kwargs={'lengthscale_prior': None, 'lengthscale_bounds': [1e-2,4.]},
-        use_clf=True,
-        clf_type='svm',
         seed=42,
     )
     
@@ -46,15 +53,11 @@ def main():
         max_evals=2500,
         max_gp_size=1500,
         convergence_n_iters=2,
-        fit_n_points=10,
+        fit_n_points=25,
         batch_size=5,
         ns_n_points=10,
-        num_hmc_warmup=512,
-        num_hmc_samples=4096,
         mc_points_size=512,
-        num_chains=6,
         logz_threshold=0.5,
-        do_final_ns=True,
     )
 
     end = time.time()
@@ -75,15 +78,24 @@ def main():
 
         print("\n" + "="*60)
         print("RUN COMPLETED")
-        print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+        logz_mean = logz_dict.get('mean')
+        print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
         if 'upper' in logz_dict and 'lower' in logz_dict:
             print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 
         print("="*60)
         print(f"Manual timing: {manual_timing:.2f} seconds ({manual_timing/60:.2f} minutes)")
 
+        ref_chain_root = (
+            Path(__file__).resolve().parents[2]
+            / "Reference_chains"
+            / "cosmo_input"
+            / "chains"
+            / "Planck_DESI_LCDM"
+            / "Planck_DESIDr2_LCDM_MCMC"
+        )
         reference_samples = loadMCSamples(
-            './cosmo_input/chains/Planck_DESIDr2_LCDM_MCMC',
+            str(ref_chain_root),
             settings={'ignore_rows': 0.3, 'label': 'MCMC'}
         )
 

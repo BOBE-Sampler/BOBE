@@ -14,34 +14,37 @@ Basic Example
 
 .. code-block:: python
 
-   from BOBE import BOBE
+   import numpy as np
+   from BOBE import BOBE, GP, RBFKernel
 
    # Define your likelihood function
    def my_likelihood(X):
-      x, y = X[0], X[1]
-      logpdf = -0.25 * (5 * (0.2 - x))**2 - (20 * (y/4 - x**4))**2 # Example: a likelihood with a curved degeneracy
-      return logpdf 
+       x, y = X[0], X[1]
+       logpdf = -0.25 * (5 * (0.2 - x))**2 - (20 * (y/4 - x**4))**2 # Example: a likelihood with a curved degeneracy
+       return logpdf 
 
+   # Create the GP surrogate
+   gp = GP(kernel=RBFKernel())
 
    # Initialize BOBE with setup parameters
    sampler = BOBE(
-      loglikelihood=my_likelihood,
-      param_list=['x1', 'x2'], # list of parameter names
-      param_bounds=np.array([[-1, 1], [-1, 2]]).T, # lower and upper bounds for parameters (2, ndim) shaped
-      n_sobol_init=2, # number of initial Sobol samples to start the run from
-      likelihood_name='quickstart_example', # name for output files
-      save_dir='./results', # directory to save results
-
+       loglikelihood=my_likelihood,
+       param_list=['x1', 'x2'], # list of parameter names
+       param_bounds=np.array([[-1, 1], [-1, 2]]).T, # lower and upper bounds for parameters (2, ndim) shaped
+       gp=gp, # surrogate model instance
+       n_sobol_init=2, # number of initial Sobol samples to start the run from
+       likelihood_name='quickstart_example', # name for output files
+       save_dir='./results', # directory to save results
    )
 
    # Run optimization with convergence and run settings
    results = sampler.run(
-      min_evals=10, # do at least 20 evaluations
-      max_evals=100, # max evaluation budget
-      batch_size=2, # acquisition function batch size
-      fit_n_points=4, # fit gp after every 4 likelihood evaluations
-      ns_n_points=4, # run nested sampling after every 4 likelihood evaluations
-      logz_threshold=0.1, # target logz uncertainty from GP
+       min_evals=10, # do at least 10 evaluations
+       max_evals=100, # max evaluation budget
+       batch_size=2, # acquisition function batch size
+       fit_n_points=4, # fit gp after every 4 likelihood evaluations
+       ns_n_points=4, # run nested sampling after every 4 likelihood evaluations
+       logz_threshold=0.1, # target logz uncertainty from GP
    )
 
    # Access the evidence and posterior samples
@@ -63,17 +66,19 @@ For Cobaya cosmological likelihoods, simply pass the YAML file path instead of s
 
 .. code-block:: python
 
-   from BOBE import BOBE
-   
+   from BOBE import BOBE, ClassifierGP, RBFKernel
+
+   # Use ClassifierGP (defaults to EllipsoidClassifier) to filter low-likelihood / -inf regions
+   gp = ClassifierGP(kernel=RBFKernel())
+
    # Initialize BOBE with Cobaya YAML file - CobayaLikelihood created internally
    sampler = BOBE(
        loglikelihood='path/to/cobaya_input.yaml',
-       likelihood_name='CobayaLikelihood',
+       likelihood_name='quickstart_cobaya_example', # name for output files
+       gp=gp,
        n_sobol_init=4,
        n_cobaya_init=4,  # We can also specify reference dists in the Cobaya yaml file to generate additional initial points
-       likelihood_name='quickstart_cobaya_example', # name for output files
        save_dir='./results',
-      use_clf=True
    )
    
    # Run with optimization settings
@@ -100,10 +105,10 @@ Here's what the parameters in the examples above do:
 - ``loglikelihood``: Your likelihood function or Cobaya YAML file path
 - ``param_list``: List of parameter names (required for callable functions)
 - ``param_bounds``: Parameter bounds as array of shape (2, ndim) (required for callable functions)
+- ``gp``: Surrogate model instance, e.g. ``GP(kernel=RBFKernel())`` or ``ClassifierGP(kernel=RBFKernel())`` (the latter is recommended for cosmological examples where likelihoods can return ``-inf`` values)
 - ``likelihood_name``: Name for output files
 - ``n_sobol_init``: Number of initial space-filling Sobol points
 - ``n_cobaya_init``: Number of initial points from Cobaya reference distribution (only for Cobaya likelihoods)
-- ``use_clf``: Enable classifier to filter low-likelihood regions (recommended for cosmological examples where likelihood can return -inf values)
 - ``save_dir``: Directory for saving results
 
 **Execution parameters** (passed to ``run()``):

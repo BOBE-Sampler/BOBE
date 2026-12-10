@@ -7,19 +7,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "BOBE"
-version = "0.1.0" 
+version = "1.0.0"
 description = "A Bayesian Optimization package for cosmology using JAX"
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.14"
 license = "MIT"
 authors = [
-    {name = "Ameek Malhotra", email = "ameekmalhotra@gmail.com"},
+    {name = "Ameek Malhotra", email = "ameekmalhotra@as.edu.tw"},
     {name = "Nathan Cohen", email = "nathan.cohen@unsw.edu.au"},
     {name = "Jan Hamann", email = "jan.hamann@unsw.edu.au"},  
 ]
 dependencies = [
-    "jax>=0.4.20,<=0.6.2",
-    "jaxlib>=0.4.20,<=0.6.2",
+    "jax>=0.4.20",
+    "jaxlib>=0.4.20",
     "numpy>=1.24.0",
     "numpyro>=0.12.0",
     "scipy>=1.9.0",
@@ -27,7 +27,6 @@ dependencies = [
     "tqdm>=4.60.0",
     "dynesty>=1.2.0",
     "scikit-learn>=1.0.0",
-    "tensorflow-probability>=0.20.0",
     "matplotlib>=3.5.0"
 ]
 
@@ -37,7 +36,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -45,10 +43,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Ameek94/BOBE"
+Homepage = "https://github.com/BOBE-Sampler/BOBE"
 Documentation = "https://BOBE.readthedocs.io"
-Repository = "https://github.com/Ameek94/BOBE"
-"Bug Tracker" = "https://github.com/Ameek94/BOBE/issues"
+Repository = "https://github.com/BOBE-Sampler/BOBE"
+"Bug Tracker" = "https://github.com/BOBE-Sampler/BOBE/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -71,7 +69,7 @@ mpi = [
     "mpi4py>=3.1.0"
 ]
 nn = [
-    "flax>=0.6.0",
+    "equinox>=0.10.0",
     "optax>=0.1.0"
 ]
 cobaya = [
@@ -81,13 +79,24 @@ cosmo = [
     "mpi4py>=3.1.0",
     "cobaya>=3.0.0"
 ]
+samplers = [
+    "nessai>=0.12.0",
+    "blackjax>=1.6.0"
+]
 all = [
     "mpi4py>=3.1.0",
-    "flax>=0.6.0",
+    "equinox>=0.10.0",
     "optax>=0.1.0",
-    "cobaya>=3.0.0"
+    "cobaya>=3.0.0",
+    "nessai>=0.12.0",
+    "blackjax>=1.6.0"
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["BOBE*"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: end-to-end BO and determinism tests (skipped by default; run with --runslow or -m slow)",
+]

@@ -10,10 +10,10 @@ import sys
 sys.path.insert(0, os.path.abspath("../../"))   # adjust so your package root is on PYTHONPATH
 
 project = 'BOBE'
-copyright = '2025, Ameek Malhotra, Nathan Cohen and Jan Hamann'
+copyright = '2025-2026, Ameek Malhotra, Nathan Cohen and Jan Hamann'
 author = 'Ameek Malhotra, Nathan Cohen and Jan Hamann'
-release = '0.1.0'
-version = '0.1.0'
+release = '1.0.0'
+version = '1.0.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -67,22 +67,9 @@ intersphinx_mapping = {
     'jax': ('https://jax.readthedocs.io/en/latest/', None),
 }
 
-# MyST settings for both Markdown and Jupyter notebooks
-myst_enable_extensions = [
-    "deflist",
-    "tasklist",
-    "html_admonition",
-    "html_image",
-]
-
-# MyST-NB settings for Jupyter notebooks
-nb_execution_mode = "off"  # Don't execute notebooks during build
-nb_execution_timeout = 60  # Timeout for notebook execution (if enabled)
-nb_execution_allow_errors = True  # Allow errors in notebooks
-nb_merge_streams = True  # Merge stdout/stderr streams
-
+# Templates and exclusions
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'user guide/faq.rst']
 
 # Source parsers and file types - removed the source_suffix override
 
@@ -99,7 +86,6 @@ html_theme_options = {
     'canonical_url': '',
     'analytics_id': '',
     'logo_only': False,
-    'display_version': True,
     'prev_next_buttons_location': 'bottom',
     'style_external_links': False,
     'vcs_pageview_mode': '',
@@ -120,8 +106,8 @@ html_css_files = [
 # HTML context
 html_context = {
     'display_github': True,
-    'github_user': 'Ameek94',
-    'github_repo': 'JaxBo',
+    'github_user': 'BOBE-Sampler',
+    'github_repo': 'BOBE',
     'github_version': 'main',
     'conf_py_path': '/docs/source/',
 }

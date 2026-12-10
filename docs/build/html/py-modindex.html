@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Module Index &mdash; BOBE 0.1.0 documentation</title>
+  <title>Python Module Index &mdash; BOBE 1.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=30d0d2dd" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=632812c2" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -55,11 +55,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/gp.html">Gaussian Process Models, Kernels, Classifiers &amp; Transforms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="user%20guide/faq.html">Frequently Asked Questions</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
@@ -67,9 +67,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing to BOBE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development Guide</a></li>
 </ul>
 
         </div>
@@ -125,22 +127,22 @@
      <tr class="cg-1">
        <td></td>
        <td>&#160;&#160;&#160;
-       <a href="api/gp_models.html#module-BOBE.clf"><code class="xref">BOBE.clf</code></a></td><td>
-       <em></em></td></tr>
-     <tr class="cg-1">
-       <td></td>
-       <td>&#160;&#160;&#160;
-       <a href="BOBE.html#module-BOBE.clf_gp"><code class="xref">BOBE.clf_gp</code></a></td><td>
-       <em></em></td></tr>
-     <tr class="cg-1">
-       <td></td>
-       <td>&#160;&#160;&#160;
-       <a href="BOBE.html#module-BOBE.gp"><code class="xref">BOBE.gp</code></a></td><td>
-       <em></em></td></tr>
-     <tr class="cg-1">
-       <td></td>
-       <td>&#160;&#160;&#160;
        <a href="BOBE.html#module-BOBE.kernels"><code class="xref">BOBE.kernels</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.kernels.base"><code class="xref">BOBE.kernels.base</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.kernels.matern"><code class="xref">BOBE.kernels.matern</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.kernels.rbf"><code class="xref">BOBE.kernels.rbf</code></a></td><td>
        <em></em></td></tr>
      <tr class="cg-1">
        <td></td>
@@ -161,6 +163,41 @@
        <td></td>
        <td>&#160;&#160;&#160;
        <a href="BOBE.html#module-BOBE.samplers"><code class="xref">BOBE.samplers</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.surrogate"><code class="xref">BOBE.surrogate</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.surrogate.base"><code class="xref">BOBE.surrogate.base</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="api/gp_models.html#module-BOBE.surrogate.clf"><code class="xref">BOBE.surrogate.clf</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.surrogate.clf_gp"><code class="xref">BOBE.surrogate.clf_gp</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.surrogate.gp"><code class="xref">BOBE.surrogate.gp</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="api/gp_models.html#module-BOBE.transforms"><code class="xref">BOBE.transforms</code></a></td><td>
+       <em></em></td></tr>
+     <tr class="cg-1">
+       <td></td>
+       <td>&#160;&#160;&#160;
+       <a href="BOBE.html#module-BOBE.utils"><code class="xref">BOBE.utils</code></a></td><td>
        <em></em></td></tr>
      <tr class="cg-1">
        <td></td>
@@ -192,7 +229,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
+    <p>&#169; Copyright 2025-2026, Ameek Malhotra, Nathan Cohen and Jan Hamann.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

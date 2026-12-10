@@ -11,10 +11,13 @@ import os
 os.environ["XLA_FLAGS"] = f"--xla_force_host_platform_device_count={os.cpu_count()}"
 
 import numpy as np
+import pytest
 import sys
 import tempfile
 import shutil
-from BOBE import BOBE
+from BOBE import BOBE, GP, ClassifierGP, NUTSSampler, SVMClassifier, RBFKernel
+
+pytestmark = pytest.mark.slow
 
 
 def rosenbrock_loglike(x):
@@ -22,47 +25,61 @@ def rosenbrock_loglike(x):
     return -((1 - x[0])**2 + 100 * (x[1] - x[0]**2)**2)
 
 
-def _run_bobe(acq, seed, save_dir, *, use_clf=False, clf_type='svm'):
+def _run_bobe(
+    acq, seed, save_dir, *, use_clf=False, classifier_factory=SVMClassifier, max_evals=None
+):
     """Run a short BOBE optimization and return the result dict."""
     param_bounds = np.array([[-2, 2], [-2, 2]]).T
     param_list = ['x', 'y']
+
+    if use_clf:
+        gp = ClassifierGP(
+            kernel=RBFKernel(lengthscale_prior="DSLP"),
+            classifier=classifier_factory(),
+            clf_use_size=8,
+            clf_threshold=75.0,
+            gp_threshold=150.0,
+            minus_inf=-1e10,
+        )
+    else:
+        gp = GP(kernel=RBFKernel())
 
     bobe = BOBE(
         loglikelihood=rosenbrock_loglike,
         param_list=param_list,
         param_bounds=param_bounds,
         likelihood_name=f"determinism_{acq}_{seed}",
+        gp=gp,
+        mcmc_sampler=NUTSSampler(warmup_steps=16, num_samples=32, thinning=2, num_chains=2),
         n_sobol_init=4,
         save=False,
         save_dir=save_dir,
-        use_clf=use_clf,
-        clf_type=clf_type,
-        clf_use_size=10,
         seed=seed,
         verbosity='ERROR',
-        gp_kwargs={},  # fresh dict per call — BOBE mutates this default
     )
 
     if acq == 'ei':
+        n_max = 12 if max_evals is None else max_evals
         return bobe.run(
             acq='ei',
-            min_evals=10,
-            max_evals=20,
-            max_gp_size=20,
+            min_evals=min(6, n_max),
+            max_evals=n_max,
+            max_gp_size=n_max + 2,
             ei_goal=1e-6,
-            fit_n_points=5,
+            fit_n_points=4,
             batch_size=1,
         )
+    n_max = 14 if max_evals is None else max_evals
     return bobe.run(
         acq='wipstd',
-        min_evals=15,
-        max_evals=25,
-        max_gp_size=25,
+        min_evals=min(8, n_max),
+        max_evals=n_max,
+        max_gp_size=n_max + 2,
         logz_threshold=0.5,
-        fit_n_points=8,
-        ns_n_points=15,
-        batch_size=1,
-        mc_points_method='uniform',
+        fit_n_points=4,
+        ns_n_points=100,
+        batch_size=2,
+        mc_points_size=32,
     )
 
 
@@ -144,7 +161,7 @@ def test_determinism_with_classifier():
     print("TEST: BOBE WIPStd + SVM classifier determinism (seed=456, two runs)")
     print("=" * 80)
 
-    pair = _run_pair('wipstd', seed=456, use_clf=True, clf_type='svm')
+    pair = _run_pair('wipstd', seed=456, use_clf=True)
     if pair is None:
         return
     _assert_runs_match(*pair, label='wipstd+svm seed=456')
@@ -160,8 +177,8 @@ def test_different_seeds_diverge():
     dir_a = tempfile.mkdtemp()
     dir_b = tempfile.mkdtemp()
     try:
-        result_a = _run_bobe('ei', seed=42, save_dir=dir_a)
-        result_b = _run_bobe('ei', seed=43, save_dir=dir_b)
+        result_a = _run_bobe('ei', seed=42, save_dir=dir_a, max_evals=8)
+        result_b = _run_bobe('ei', seed=43, save_dir=dir_b, max_evals=8)
         if result_a is None or result_b is None:
             return
 

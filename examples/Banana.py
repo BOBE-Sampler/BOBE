@@ -2,7 +2,7 @@ import os
 os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
     os.cpu_count()
 )
-from BOBE import BOBE
+from BOBE import BOBE, GP, NUTSSampler, RBFKernel
 from BOBE.utils.core import renormalise_log_weights, scale_from_unit
 import time
 import matplotlib.pyplot as plt
@@ -11,7 +11,7 @@ from getdist import MCSamples, plots
 import numpy as np
 from dynesty import DynamicNestedSampler
 
-def loglike(X, slow=True):
+def loglike(X, slow=False):
     logpdf = -0.25 * (5 * (0.2 - X[0])) ** 2 - (20 * (X[1] / 4 - X[0] ** 4)) ** 2
     if slow: # artificial delay to simulate slow likelihood
         time.sleep(2)
@@ -33,17 +33,20 @@ def main():
     start = time.time()
     print("Starting BOBE run...")
 
-    # Initialize BOBE instance
+    # Initialize surrogate, sampler, and BOBE instance
+    kernel = RBFKernel(noise=1e-6)
+    gp = GP(kernel=kernel)
+    mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=2048, num_chains=4)
     bobe = BOBE(
         loglikelihood=loglike,
         param_list=param_list,
         param_bounds=param_bounds,
         param_labels=param_labels,
         likelihood_name=likelihood_name,
+        gp=gp,
+        mcmc_sampler=mcmc_sampler,
         verbosity='INFO',
         n_sobol_init=8,
-        optimizer='scipy',
-        use_clf=False,
         seed=42,
         save_dir='./results/',
         save=True,
@@ -56,14 +59,10 @@ def main():
         max_evals=250,
         max_gp_size=250,
         logz_threshold=5e-2,
-        do_final_ns=True,
         fit_n_points=1,
         batch_size=1,
         ns_n_points=2,
-        num_hmc_warmup=256,
-        num_hmc_samples=2048,
         mc_points_size=512,
-        num_chains=4,
         convergence_n_iters=2,
     )
 
@@ -81,7 +80,8 @@ def main():
 
         print("\n" + "="*60)
         print("RUN COMPLETED")
-        print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+        logz_mean = logz_dict.get('mean')
+        print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
         if 'upper' in logz_dict and 'lower' in logz_dict:
             print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 

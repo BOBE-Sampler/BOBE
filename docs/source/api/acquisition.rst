@@ -3,10 +3,23 @@ Acquisition Functions
 
 Acquisition functions determine where to sample next in the parameter space.
 
-Base Acquisition Function
+Base Acquisition Functions
 --------------------------
 
 .. autoclass:: BOBE.acquisition.AcquisitionFunction
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: BOBE.acquisition.WeightedIntegratedPosteriorBase
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Weighted Integrated Posterior Standard Deviation (WIPStd)
+---------------------------------------------------------
+
+.. autoclass:: BOBE.acquisition.WIPStd
    :members:
    :undoc-members:
    :show-inheritance:
@@ -42,6 +55,6 @@ Acquisition-related utility functions.
 
 .. automodule:: BOBE.acquisition
    :members:
-   :exclude-members: AcquisitionFunction, WIPV, EI, LogEI
+   :exclude-members: AcquisitionFunction, WeightedIntegratedPosteriorBase, WIPStd, WIPV, EI, LogEI
    :undoc-members:
    :show-inheritance:

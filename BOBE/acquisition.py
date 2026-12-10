@@ -1,19 +1,59 @@
 from typing import Any, List, Optional, Dict, Tuple
 import jax
 import jax.numpy as jnp
-from jax import lax,jit
 import numpy as np
-from scipy.stats import qmc
 from jax.scipy.stats import norm
-from jax import config
-import tensorflow_probability.substrates.jax as tfp
 from .optim import optimize_optax, optimize_optax_vmap, optimize_scipy
 from .utils.log import get_logger
 from .utils.seed import get_numpy_rng
-from .samplers import nested_sampling_Dy, sample_GP_NUTS
-from .gp import GP
-config.update("jax_enable_x64", True)
+from .surrogate import GP
 log = get_logger("acq")
+
+# log1mexp and erfc are only available in newer jax versions
+# simple implementations used here to make older versions work
+
+def _erfcx_jax(x):
+    """
+    Pure-JAX scaled complementary error function ``erfcx(x) = exp(x^2) * erfc(x)``,
+    using the direct formula for ``x <= 25`` and the asymptotic expansion
+    (Abramowitz & Stegun 7.1.23) for large positive ``x``.
+    """
+    x_small = jnp.where(x <= 25.0, x, 0.0)
+    direct = jnp.exp(x_small ** 2) * jax.scipy.special.erfc(x_small)
+
+    x_large = jnp.where(x > 25.0, x, 25.0)
+    inv_2x2 = 0.5 / (x_large ** 2)
+    asymp = (
+        1.0
+        + inv_2x2 * (
+            -1.0
+            + inv_2x2 * (
+                3.0
+                + inv_2x2 * (
+                    -15.0
+                    + inv_2x2 * (
+                        105.0
+                        + inv_2x2 * (-945.0 + inv_2x2 * 10395.0)
+                    )
+                )
+            )
+        )
+    ) / (jnp.sqrt(jnp.pi) * x_large)
+    return jnp.where(x <= 25.0, direct, asymp)
+
+def _log1mexp_jax(x):
+    """
+    Pure-JAX log(1 - exp(x)) for x < 0, numerically stable (Mächler 2012).  
+    """
+    cut = -jnp.log(2.0)
+    above = x > cut
+    x_above = jnp.where(above, x, cut)
+    x_below = jnp.where(above, cut, x)
+    return jnp.where(
+        above,
+        jnp.log(-jnp.expm1(x_above)),
+        jnp.log1p(-jnp.exp(x_below)),
+    )
 
 #------------------Helper functions-------------------------
 # These are jax versions of the BoTorch functions. 
@@ -38,7 +78,7 @@ def _log_abs_u_Phi_div_phi(u):
     neg_inv_sqrt2 = -1.0 / jnp.sqrt(2.0)
     log_sqrt_pi_div_2 = 0.5 * jnp.log(jnp.pi / 2.0)
 
-    erfcx_val = tfp.math.erfcx(neg_inv_sqrt2 * u)
+    erfcx_val = _erfcx_jax(neg_inv_sqrt2 * u)
     return jnp.log(jnp.abs(u) * erfcx_val) + log_sqrt_pi_div_2
 
 def _log_ei_helper(u):
@@ -67,7 +107,7 @@ def _log_ei_helper(u):
 
     second_term = jnp.where(
         u > neg_inv_sqrt_eps,
-        tfp.math.log1mexp(w),
+        _log1mexp_jax(w),
         -2.0 * jnp.log(jnp.abs(u_lower))
     )
     log_ei_lower = log_phi_u + second_term
@@ -95,10 +135,13 @@ class AcquisitionFunction:
     """
 
     name: str = "BaseAcquisitionFunction"
+    default_maxiter: int = 500
+    default_n_restarts: int = 8
 
-    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = {}):
+    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = None):
         self.optimizer = optimizer
-        self.optimizer_options = optimizer_options
+        # Private copy: the optimizers must never see (or alias) a caller's dict.
+        self.optimizer_options = {} if optimizer_options is None else dict(optimizer_options)
         if self.optimizer == "scipy":
             self.acq_optimize = optimize_scipy
         else:
@@ -107,13 +150,15 @@ class AcquisitionFunction:
     def fun(self, x):
         raise NotImplementedError
 
-    def get_next_point(self, gp: GP,
-                       acq_kwargs: Dict[str, Any] = {},
-                       maxiter: int = 500,
-                       n_restarts: int = 8,
-                       verbose: bool = True,
-                       early_stop_patience: int = 25,
-                       rng=None) -> Tuple[np.ndarray, float]:
+    def get_next_point(
+        self,
+        gp: GP,
+        acq_kwargs: Optional[Dict[str, Any]] = None,
+        maxiter: Optional[int] = None,
+        n_restarts: Optional[int] = None,
+        verbose: bool = True,
+        rng=None,
+    ) -> Tuple[np.ndarray, float]:
         """
         Optimize the acquisition function to obtain the next point to sample.
 
@@ -122,75 +167,75 @@ class AcquisitionFunction:
         gp : GP
             Gaussian process model.
         acq_kwargs : dict, optional
-            Additional arguments for the acquisition function. Default is {}.
+            Additional arguments for the acquisition function. Default is None.
         maxiter : int, optional
-            Maximum number of optimization iterations. Default is 500.
+            Maximum number of optimization iterations. Defaults to ``self.default_maxiter``.
         n_restarts : int, optional
-            Number of random restarts for optimization. Default is 8.
+            Number of random restarts for optimization. Defaults to ``self.default_n_restarts``.
         verbose : bool, optional
             Whether to print optimization progress. Default is True.
-        early_stop_patience : int, optional
-            Patience for early stopping. Default is 25.
         rng : np.random.Generator, optional
             Random number generator. Default is None.
-            
+
         Returns
         -------
         tuple
             (best_point, best_value) where best_point is shape (ndim,) and
             best_value is the acquisition function value.
-
         """
+        raise NotImplementedError("Base class get_next_point() not implemented")
 
-        raise NotImplementedError("Base class get_next() not implemented")
-
-    def get_next_batch(self, gp: GP,
-                       n_batch: int = 1,
-                       acq_kwargs: Dict[str, Any] = {},
-                       maxiter: int = 500,
-                       n_restarts: int = 8,
-                       verbose: bool = True,
-                       early_stop_patience: int = 25,
-                       rng=None) -> Tuple[np.ndarray, float]:
-
+    def get_next_batch(
+        self,
+        gp: GP,
+        n_batch: int = 1,
+        acq_kwargs: Optional[Dict[str, Any]] = None,
+        maxiter: Optional[int] = None,
+        n_restarts: Optional[int] = None,
+        verbose: bool = True,
+        rng=None,
+    ) -> Tuple[np.ndarray, np.ndarray]:
         """
         Get the next batch of points to sample.
         """
-
+        acq_kwargs = {} if acq_kwargs is None else acq_kwargs
+        maxiter = self.default_maxiter if maxiter is None else maxiter
+        n_restarts = self.default_n_restarts if n_restarts is None else n_restarts
         rng = rng if rng is not None else get_numpy_rng()
 
         x_batch, acq_vals = [], []
 
-        x_next, acq_val_next = self.get_next_point(gp, acq_kwargs=acq_kwargs,
-                                        maxiter=maxiter,
-                                        n_restarts=n_restarts,
-                                        verbose=verbose,
-                                        early_stop_patience=early_stop_patience,
-                                        rng=rng)
+        x_next, acq_val_next = self.get_next_point(
+            gp,
+            acq_kwargs=acq_kwargs,
+            maxiter=maxiter,
+            n_restarts=n_restarts,
+            verbose=verbose,
+            rng=rng,
+        )
         x_batch.append(x_next)
         acq_vals.append(acq_val_next)
 
         if n_batch > 1:
-            # Create dummy GP without classifier functionality, for now we do not use batching for EI/LogEI
-            dummy_gp = GP(train_x=gp.train_x, 
-                         train_y=gp.train_y*gp.y_std + gp.y_mean,
-                         noise=gp.noise,
-                         kernel=gp.kernel_name,
-                         lengthscales=gp.lengthscales,
-                         kernel_variance=gp.kernel_variance,)
-                        
-            dummy_gp.update(x_next, dummy_gp.predict_mean_single(x_next))
-            for i in range(1,n_batch):
-                x_next, acq_val_next = self.get_next_point(dummy_gp, acq_kwargs=acq_kwargs,
-                                                        maxiter=maxiter,
-                                                        n_restarts=n_restarts,
-                                                        verbose=verbose,
-                                                        early_stop_patience=early_stop_patience,
-                                                        rng=rng)
+            # Reconstruct explicitly as a base GP so fantasy observations do
+            # not use classifier gating, while retaining the complete fitted
+            # GP state (including any kernel input-space transform).
+            dummy_gp = GP.from_state_dict(gp.state_dict())
+
+            dummy_gp.update(x_next, dummy_gp.predict_mean(x_next))
+            for _ in range(1, n_batch):
+                x_next, acq_val_next = self.get_next_point(
+                    dummy_gp,
+                    acq_kwargs=acq_kwargs,
+                    maxiter=maxiter,
+                    n_restarts=n_restarts,
+                    verbose=verbose,
+                    rng=rng,
+                )
                 x_batch.append(x_next)
                 acq_vals.append(acq_val_next)
 
-                mu = dummy_gp.predict_mean_single(x_next)
+                mu = dummy_gp.predict_mean(x_next)
                 dummy_gp.update(x_next, mu)
 
         return np.array(x_batch), np.array(acq_vals)
@@ -216,8 +261,10 @@ class EI(AcquisitionFunction):
     """
 
     name: str = "EI"
+    default_maxiter: int = 1000
+    default_n_restarts: int = 50
 
-    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = {}):
+    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = None):
         super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
 
         if optimizer == 'optax':
@@ -243,8 +290,8 @@ class EI(AcquisitionFunction):
         float
             Negative expected improvement (for minimization).
         """
-        mu, var = gp.predict_single(x)
-        var = jnp.clip(var, a_min=1e-20)  # prevent zero variance
+        mu, var = gp.predict(x, standardized=True)
+        var = jnp.clip(var, min=1e-20)  # prevent zero variance
         sigma = jnp.sqrt(var)
 
         u = _scaled_improvement(mu - zeta, sigma, best_y)
@@ -252,14 +299,18 @@ class EI(AcquisitionFunction):
 
         return jnp.reshape(-ei, ())  # optimizer minimizes this
     
-    def get_next_point(self, gp, 
-                       acq_kwargs,
-                 maxiter: int = 250,
-                 n_restarts: int = 20,
-                 verbose: bool = True,
-                 early_stop_patience: int = 25,
-                 rng=None):
-
+    def get_next_point(
+        self,
+        gp,
+        acq_kwargs: Optional[Dict[str, Any]] = None,
+        maxiter: Optional[int] = None,
+        n_restarts: Optional[int] = None,
+        verbose: bool = True,
+        rng=None,
+    ):
+        acq_kwargs = {} if acq_kwargs is None else acq_kwargs
+        maxiter = self.default_maxiter if maxiter is None else maxiter
+        n_restarts = self.default_n_restarts if n_restarts is None else n_restarts
         rng = rng if rng is not None else get_numpy_rng()
         zeta = acq_kwargs.get('zeta', 0.)
         best_y = acq_kwargs.get('best_y', max(gp.train_y.flatten()))
@@ -312,16 +363,15 @@ class LogEI(EI):
 
     name: str = "LogEI"
 
-    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = {}):
+    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = None):
         super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
 
     def fun(self, x, gp, best_y, zeta):
         """
-        Log Expected Improvement in pure JAX.
-        Returns *positive* log-EI, so you can maximize directly.
+        Compute negative Log Expected Improvement in pure JAX (for minimization).
         """
-        mu, var = gp.predict_single(x)
-        var = jnp.clip(var, a_min=1e-18)  # prevent zero variance
+        mu, var = gp.predict(x, standardized=True)
+        var = jnp.clip(var, min=1e-18)  # prevent zero variance
         sigma = jnp.sqrt(var)
 
         u = _scaled_improvement(mu - zeta, sigma, best_y)
@@ -332,34 +382,117 @@ class LogEI(EI):
 
 class WeightedIntegratedPosteriorBase(AcquisitionFunction):
     """Base class for Weighted Integrated Posterior acquisition functions.
-    
+
     This base class provides common functionality for acquisition functions that
     integrate over MC samples from the GP posterior, such as WIPV and WIPStd.
-    
+
     Parameters
     ----------
     optimizer : str, optional
         Optimizer to use ('scipy' or 'optax'). Default is 'scipy'.
     optimizer_options : dict, optional
-        Additional options for the optimizer. Default is {}.
+        Additional options for the optimizer. Default is None.
+    share_mc_points : bool, optional
+        If False (default), each point of a batch is chosen on a freshly drawn
+        subset of MC points, so no single subset dominates the batch.
+        If True, one subset is drawn per batch and later selections reuse it
+        via O(M^2) rank-1 cache updates.
+    optimize_until_size : int or None, optional
+        Maximum number of conditioning points (training + fantasised points)
+        for which continuous optimization refines the best MC candidate.
+        Above this size, the best MC point is returned directly. Set to ``0``
+        to always skip continuous refinement, or ``None`` to always refine.
+        Default is 1000.
     """
 
-    def __init__(self, optimizer: str = "scipy", optimizer_options: Optional[Dict[str, Any]] = {}):
-        super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
+    default_maxiter: int = 200
+    default_n_restarts: int = 1
 
-    def get_next_point(self, gp,
-                 acq_kwargs,
-                 maxiter: int = 100,
-                 n_restarts: int = 1,
-                 verbose: bool = True,
-                 early_stop_patience: int = 25,
-                 rng=None):
+    def __init__(
+        self,
+        optimizer: str = "scipy",
+        optimizer_options: Optional[Dict[str, Any]] = None,
+        share_mc_points: bool = False,
+        optimize_until_size: Optional[int] = 1000,
+    ):
+        super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
+        if optimize_until_size is not None and optimize_until_size < 0:
+            raise ValueError(
+                f"optimize_until_size must be >= 0 or None, got {optimize_until_size}"
+            )
+        self.share_mc_points = share_mc_points
+        self.optimize_until_size = optimize_until_size
+
+    def _reduce(self, var, weights=None):
+        """Collapse fantasy variances over the MC points (last axis) into the acquisition value."""
+        raise NotImplementedError
+
+    def fun(self, x, gp, mc_points=None, cache=None, mc_weights=None):
+        return self._reduce(
+            gp.fantasy_var(new_x=x, mc_points=mc_points, cache=cache),
+            weights=mc_weights,
+        )
+
+    @staticmethod
+    def _draw_mc_points(acq_kwargs, rng):
+        mc_samples = acq_kwargs.get('mc_samples')
+        mc_points_size = acq_kwargs.get('mc_points_size', 128)
+        pts, weights = get_mc_points(mc_samples, mc_points_size=mc_points_size, rng=rng)
+        return jnp.asarray(pts), jnp.asarray(weights)
+
+    def _select_point(
+        self, gp, mc_points, mc_weights, cache, n_conditioning, maxiter, n_restarts, verbose
+    ):
+        """
+        Score every MC point as a candidate, then (when ``optimize_until_size``
+        is ``None`` or ``n_conditioning <= optimize_until_size``) refine the
+        best one with the continuous optimizer.
+        """
+        acq_vals = self._reduce(gp.fantasy_var_scan(mc_points, cache), weights=mc_weights)
+
+        best_idx = int(jnp.argmin(acq_vals))
+        acq_val_min = float(acq_vals[best_idx])
+        log.debug(f"{self.name} acquisition min value on MC points: {acq_val_min:.4e}")
+        x0_acq = mc_points[best_idx]
+
+        if self.optimize_until_size is not None and n_conditioning > self.optimize_until_size:
+            return x0_acq, acq_val_min
+
+        if n_restarts > 1:
+            n_starts = min(n_restarts, mc_points.shape[0])
+            x0_opt = mc_points[jnp.argsort(acq_vals)[:n_starts]]
+        else:
+            n_starts = 1
+            x0_opt = x0_acq
+
+        return self.acq_optimize(
+            fun=self.fun,
+            fun_args=(gp,),
+            fun_kwargs={'mc_points': mc_points, 'cache': cache, 'mc_weights': mc_weights},
+            num_params=gp.ndim,
+            x0=x0_opt,
+            bounds=[0, 1],
+            optimizer_options=self.optimizer_options,
+            maxiter=maxiter,
+            n_restarts=n_starts,
+            verbose=verbose,
+        )
+
+    def get_next_point(
+        self,
+        gp,
+        acq_kwargs: Optional[Dict[str, Any]] = None,
+        maxiter: Optional[int] = None,
+        n_restarts: Optional[int] = None,
+        verbose: bool = True,
+        rng=None,
+    ):
         """
         Optimize the acquisition function to obtain the next point.
-        
+
         This method is shared between WIPV and WIPStd as they follow the same
         optimization procedure but differ only in their objective function.
-        
+
         Parameters
         ----------
         gp : GP
@@ -367,123 +500,186 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         acq_kwargs : dict
             Additional arguments containing 'mc_samples' and optionally 'mc_points_size'.
         maxiter : int, optional
-            Maximum optimization iterations. Default is 100.
+            Maximum optimization iterations. Defaults to ``self.default_maxiter`` (200).
         n_restarts : int, optional
-            Number of optimization restarts. Default is 1.
+            Number of optimization restarts (seeded from the top MC points).
+            Defaults to ``self.default_n_restarts`` (1).
         verbose : bool, optional
             Whether to print progress. Default is True.
-        early_stop_patience : int, optional
-            Early stopping patience. Default is 25.
         rng : np.random.Generator, optional
             Random number generator. Default is None.
-            
+
         Returns
         -------
         tuple
             (best_point, best_value) where best_point is shape (ndim,).
         """
-        mc_samples = acq_kwargs.get('mc_samples')
-        mc_points_size = acq_kwargs.get('mc_points_size', 128)
-        mc_points = get_mc_points(mc_samples, mc_points_size=mc_points_size, rng=rng)
-        k_train_mc = gp.kernel.covariance(gp.train_x, mc_points, include_noise=False)
+        acq_kwargs = {} if acq_kwargs is None else acq_kwargs
+        maxiter = self.default_maxiter if maxiter is None else maxiter
+        n_restarts = self.default_n_restarts if n_restarts is None else n_restarts
+        mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
+        cache = gp.precompute_fantasy_cache(mc_points)
+        return self._select_point(
+            gp, mc_points, mc_weights, cache, gp.npoints, maxiter, n_restarts, verbose
+        )
 
-        @jax.jit
-        def mapped_fn(x):
-            return self.fun(x, gp, mc_points=mc_points, k_train_mc=k_train_mc)
+    def get_next_batch(
+        self,
+        gp: GP,
+        n_batch: int = 1,
+        acq_kwargs: Optional[Dict[str, Any]] = None,
+        maxiter: Optional[int] = None,
+        n_restarts: Optional[int] = None,
+        verbose: bool = True,
+        rng=None,
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Greedy (kriging-believer) batch selection.
 
-        acq_vals = lax.map(mapped_fn, mc_points)
-        acq_val_min = jnp.min(acq_vals)
-        log.debug(f"{self.name} acquisition min value on MC points: {float(acq_val_min):.4e}")
-        best_x = mc_points[jnp.argmin(acq_vals)]
-        x0_acq = best_x
+        After each selection the cache is conditioned on the chosen point via
+        ``gp.condition_fantasy_cache``, which is exact because fantasy variances
+        do not depend on the fantasised value. This avoids copying the GP and
+        refactorising its Cholesky for every batch point.
 
-        if gp.train_x.shape[0] > 500:
-            return x0_acq, float(acq_val_min)
-        else:
-            return self.acq_optimize(fun=self.fun,
-                                  fun_args=(gp,),
-                                  fun_kwargs={'mc_points': mc_points, 'k_train_mc': k_train_mc},
-                                  num_params=gp.ndim,
-                                  x0=x0_acq,
-                                  bounds = [0,1],
-                                  optimizer_options=self.optimizer_options,
-                                  maxiter=maxiter,
-                                  n_restarts=n_restarts,
-                                  verbose=verbose)
+        By default (``share_mc_points=False``) a fresh MC subset is drawn for
+        every batch point and the conditioned cache is built directly for it.
+        With ``share_mc_points=True`` the first subset is kept and later
+        selections cost only O(M^2) each.
+
+        Surrogates without ``supports_fantasy_conditioning`` fall back to the
+        base-class copy-and-update path.
+        """
+        acq_kwargs = {} if acq_kwargs is None else acq_kwargs
+        maxiter = self.default_maxiter if maxiter is None else maxiter
+        n_restarts = self.default_n_restarts if n_restarts is None else n_restarts
+        if not getattr(gp, 'supports_fantasy_conditioning', False):
+            return super().get_next_batch(
+                gp,
+                n_batch=n_batch,
+                acq_kwargs=acq_kwargs,
+                maxiter=maxiter,
+                n_restarts=n_restarts,
+                verbose=verbose,
+                rng=rng,
+            )
+
+        rng = rng if rng is not None else get_numpy_rng()
+        mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
+        cache = gp.precompute_fantasy_cache(mc_points)
+
+        x_batch, acq_vals = [], []
+        base_npoints = gp.npoints
+        for i in range(n_batch):
+            x_next, acq_val_next = self._select_point(
+                gp,
+                mc_points,
+                mc_weights,
+                cache,
+                base_npoints + i,
+                maxiter,
+                n_restarts,
+                verbose,
+            )
+            x_batch.append(np.asarray(x_next))
+            acq_vals.append(float(acq_val_next))
+            if i + 1 < n_batch:
+                if self.share_mc_points:
+                    cache = gp.condition_fantasy_cache(cache, x_next, mc_points)
+                else:
+                    mc_points, mc_weights = self._draw_mc_points(acq_kwargs, rng)
+                    cache = gp.condition_fantasy_cache(cache, x_next, new_mc_points=mc_points)
+
+        return np.array(x_batch), np.array(acq_vals)
 
 
 class WIPV(WeightedIntegratedPosteriorBase):
     """Weighted Integrated Posterior Variance acquisition function.
-    
+
     WIPV focuses on reducing uncertainty in regions weighted by posterior probability.
     It integrates the posterior variance over MC samples drawn from the GP posterior,
     making it particularly effective for Bayesian evidence estimation.
-    
+
     The criterion is defined as:
-        WIPV(x) = E_{x' ~ p(x' | D)}[Var[f(x) | D]]
-    
+        WIPV(x) = E_{x' ~ p(x' | D)}[Var[f(x') | D U {x}]]
+
     where the expectation is over MC samples x' from the posterior.
-    
+
     Parameters
     ----------
     optimizer : str, optional
         Optimizer to use ('scipy' or 'optax'). Default is 'scipy'.
     optimizer_options : dict, optional
-        Additional options for the optimizer. Default is {}.
-        
+        Additional options for the optimizer. Default is None.
+    share_mc_points : bool, optional
+        Whether to share one MC subset across a batch. Default is False.
     """
 
     name: str = "WIPV"
 
-    def fun(self, x, gp,  mc_points=None, k_train_mc = None):
-        var = gp.fantasy_var(new_x=x, mc_points=mc_points,k_train_mc=k_train_mc)
-        return jnp.mean(var)
+    def _reduce(self, var, weights=None):
+        return jnp.average(var, axis=-1, weights=weights)
 
 
 class WIPStd(WeightedIntegratedPosteriorBase):
     """Weighted Integrated Posterior Standard Deviation acquisition function.
-    
+
     WIPStd is similar to WIPV but uses standard deviation instead of variance,
     which can provide different exploration characteristics. It integrates the
     posterior standard deviation over MC samples from the GP posterior.
-    
+    It is a more conservative measure of uncertainty compared to WIPV.
+
+
     The criterion is defined as:
-        WIPStd(x) = E_{x' ~ p(x' | D)}[Std[f(x) | D]]
-    
+        WIPStd(x) = E_{x' ~ p(x' | D)}[Std[f(x') | D U {x}]]
+
     Parameters
     ----------
     optimizer : str, optional
         Optimizer to use ('scipy' or 'optax'). Default is 'scipy'.
     optimizer_options : dict, optional
-        Additional options for the optimizer. Default is {}.
+        Additional options for the optimizer. Default is None.
+    share_mc_points : bool, optional
+        Whether to share one MC subset across a batch. Default is False.
     """
 
     name: str = "WIPStd"
 
-    def fun(self, x, gp,  mc_points=None, k_train_mc = None):
-        std = jnp.sqrt(gp.fantasy_var(new_x=x, mc_points=mc_points,k_train_mc=k_train_mc))
-        return jnp.mean(std)
-
-
-def get_mc_samples(gp: GP,warmup_steps=512, num_samples=1024, thinning=4,method="NUTS",num_chains=4,np_rng=None,rng_key=None):
-    if method=='NUTS':
-        mc_samples = sample_GP_NUTS(gp=gp, warmup_steps=warmup_steps,
-            num_samples=num_samples, thinning=thinning, num_chains=num_chains,np_rng=np_rng,rng_key=rng_key
-        )
-    elif method=='NS':
-        mc_samples, logz, success = nested_sampling_Dy(gp=gp, ndim=gp.ndim, mode = 'acq', maxcall=int(2e6),
-                                            dynamic=False, dlogz=0.02,equal_weights=True, rng=np_rng)
-    elif method=='uniform':
-        mc_samples = {}
-        points = qmc.Sobol(gp.ndim, scramble=True, rng=np_rng).random(num_samples)
-        mc_samples['x'] = points
-    else:
-        raise ValueError(f"Unknown method {method} for sampling GP")
-    return mc_samples
+    def _reduce(self, var, weights=None):
+        return jnp.average(jnp.sqrt(var), axis=-1, weights=weights)
 
 
 def get_mc_points(mc_samples, mc_points_size=128, rng=None):
-    mc_size = max(mc_samples['x'].shape[0], mc_points_size)
-    rng = rng if rng is not None else get_numpy_rng()   
-    idxs = rng.choice(mc_size, size=mc_points_size, replace=False)
-    return mc_samples['x'][idxs]
+    """Select a subset of MC samples and their normalized weights for acquisition evaluation."""
+    samples = mc_samples['x']
+    weights = mc_samples.get('weights')
+    if weights is None:
+        weights = np.ones(samples.shape[0])
+    else:
+        if weights.shape != (samples.shape[0],):
+            raise ValueError(
+                f"mc_samples['weights'] shape {weights.shape} does not match "
+                f"samples length {samples.shape[0]}."
+            )
+        if np.any(weights < 0.0):
+            raise ValueError("MC sample weights must be non-negative.")
+
+    # Filter out non-finite samples/weights (and silently drop zero-weight points)
+    finite_mask = np.all(np.isfinite(samples), axis=1) & np.isfinite(weights)
+    if not np.all(finite_mask):
+        n_bad = int(np.sum(~finite_mask))
+        log.warning(f"Non-finite values detected in mc_samples! Filtering out {n_bad} bad samples.")
+
+    valid_mask = finite_mask & (weights > 0.0)
+    if not np.all(valid_mask):
+        samples = samples[valid_mask]
+        weights = weights[valid_mask]
+
+    n_available = samples.shape[0]
+    if n_available == 0:
+        raise ValueError("No valid MC samples available - cannot proceed.")
+
+    rng = rng if rng is not None else get_numpy_rng()
+    n_select = min(n_available, mc_points_size)
+    idxs = rng.choice(n_available, size=n_select, replace=False)
+    selected_weights = weights[idxs]
+    return samples[idxs], selected_weights / np.sum(selected_weights)

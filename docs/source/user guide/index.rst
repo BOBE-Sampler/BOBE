@@ -1,15 +1,15 @@
+:orphan:
+
 User Guide
 ==========
 
-Step-by-step tutorials to help you learn BOBE.
+In-depth guides to configuring and running BOBE.
 
 .. toctree::
    :maxdepth: 2
 
-   basic_usage
    gp
    initialisation
    acquisition
    convergence
    advanced
-   faq

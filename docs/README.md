@@ -23,15 +23,14 @@ open build/html/index.html
 - **source/**: Source files for documentation
   - **index.rst**: Main documentation page
   - **installation.rst**: Installation guide
-  - **quickstart.rst**: Quick start guide
+  - **examples/**: Quick start, Himmelblau tutorial, and cosmology example
+  - **user guide/**: In-depth guides (GPs, initialization, acquisition, convergence, advanced usage)
   - **api/**: API documentation
-  - **tutorials/**: Step-by-step tutorials
-  - **examples/**: Example galleries
   - **conf.py**: Sphinx configuration
 
 - **build/**: Generated documentation (git-ignored)
-- **requirements.txt**: Documentation dependencies
-- **.readthedocs.yaml**: ReadTheDocs configuration
+- **../.readthedocs.yaml**: ReadTheDocs configuration (at repository root)
+- **../pyproject.toml**: Documentation dependencies under `[project.optional-dependencies] docs`
 
 ## Features
 
@@ -131,35 +130,33 @@ make latexpdf
 
 The documentation is configured for ReadTheDocs with:
 
-- **.readthedocs.yaml**: Main configuration
-- **requirements.txt**: Dependencies
-- **pyproject.toml**: Package dependencies
+- **../.readthedocs.yaml**: Main configuration (installs `.[docs]`)
+- **../pyproject.toml**: Package and documentation dependencies
 
 ## GitHub Actions
 
 Automatic documentation building is set up via `.github/workflows/docs.yml`:
 
-- Builds on every push/PR
-- Deploys to GitHub Pages on main branch
-- Uploads artifacts for preview
+- Builds HTML documentation on pushes and pull requests to `main`/`master`
+- Uploads the built HTML output as a workflow artifact
 
 ## Configuration
 
 Key configuration in `source/conf.py`:
 
 - **Theme**: `sphinx_rtd_theme`
-- **Extensions**: autodoc, napoleon, intersphinx, etc.
-- **Cross-references**: Links to NumPy, SciPy, JAX docs
-- **Custom CSS**: Enhanced styling
+- **Extensions**: autodoc, autosummary, napoleon, intersphinx, mathjax, sphinx_autodoc_typehints, etc.
+- **Cross-references**: Links to Python, NumPy, SciPy, and JAX docs
+- **Custom CSS**: Enhanced styling in `source/_static/custom.css`
 
 ## Contributing
 
 When adding new modules or features:
 
 1. Add docstrings following NumPy style
-2. Update relevant RST files in `api/`
-3. Add examples in `examples/`
-4. Update tutorials if needed
+2. Update relevant RST files in `source/api/`
+3. Add or update examples in `source/examples/`
+4. Update guides in `source/user guide/` if needed
 5. Build locally to test: `make html`
 
 ## Troubleshooting
