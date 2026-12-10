@@ -9,30 +9,32 @@ likelihood.
 
 Main Components:
 - BOBE: Main Bayesian Optimization class (accepts raw callable or Likelihood)
-- GP: Gaussian Process implementation
-- ClassifierGP: GP with SVM/NN/Ellipsoid classifier for filtering
+- GP / ClassifierGP: Gaussian Process surrogates (with Ellipsoid, SVM, or Equinox MLP classifiers)
+- Kernels & Transforms: RBFKernel, MaternKernel, PrincipalAxesTransform
+- Samplers: DynestySampler, BlackjaxNSSampler, NessaiSampler, NUTSSampler
 - Likelihood classes: Likelihood, CobayaLikelihood (optional, wrapping handled automatically)
 - Acquisition functions: EI, LogEI, WIPV, WIPStd
 
 Quick Start:
-    >>> from BOBE import BOBE
+    >>> from BOBE import BOBE, GP, RBFKernel
     >>> import numpy as np
-    >>> 
+    >>>
     >>> def my_loglike(x):
     >>>     return -np.sum(x**2)
-    >>> 
+    >>>
+    >>> gp = GP(kernel=RBFKernel())
     >>> bobe = BOBE(
     >>>     loglikelihood=my_loglike,
     >>>     param_list=['x', 'y'],
     >>>     param_bounds=np.array([[-5, 5], [-5, 5]]).T,
-    >>>     max_evals=100,
+    >>>     gp=gp,
     >>> )
-    >>> results = bobe.run(['wipv'])
+    >>> results = bobe.run(acq='wipstd', max_evals=100)
 
-MPI parallelization and logging are handled transparently - no explicit setup needed.
+MPI parallelization and logging are handled automatically, no explicit setup required.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 # Enable 64-bit floating-point precision in JAX once at package import
 import jax

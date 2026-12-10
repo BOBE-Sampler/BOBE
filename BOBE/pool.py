@@ -20,8 +20,10 @@ class MPI_Pool:
     Enhanced MPI Pool with support for managing worker state and multiple task types.
     
     This pool implements a master-worker pattern where workers enter a waiting loop
-    and the master dispatches tasks dynamically. Workers automatically participate
-    after initialization and don't need explicit management in user code.
+    and the master dispatches tasks either statically (round-robin, default for
+    reproducibility) or dynamically (when ``dynamic_dispatch=True``). Workers
+    automatically participate after initialization and don't need explicit
+    management in user code.
     """
     
     TASK_OBJECTIVE_EVAL = 0
@@ -294,8 +296,9 @@ class MPI_Pool:
         """
         Maps a function over a list of tasks in parallel.
         
-        In MPI mode, distributes tasks to workers dynamically. Workers must be
-        in worker_wait() loop. In serial mode, evaluates locally.
+        In MPI mode, distributes tasks across ranks statically (round-robin, default)
+        or dynamically when ``dynamic_dispatch=True``. Workers must be in
+        ``worker_wait()`` loop. In serial mode, evaluates locally.
         
         Parameters
         ----------

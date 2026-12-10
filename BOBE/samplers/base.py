@@ -23,6 +23,7 @@ from ..utils.seed import get_new_jax_key, get_numpy_rng
 log = get_logger("sampler")
 
 
+# helper function taken from dynesty
 def compute_integrals(logl, logvol, reweight=None, squared=False):
     """Trapezoidal nested-sampling evidence integral over ``(logl, logvol)``."""
     loglstar_pad = np.concatenate([[-1.0e300], logl])

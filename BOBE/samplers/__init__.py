@@ -1,11 +1,14 @@
-"""Object-composition surrogate samplers for BOBE.
+"""
+Surrogate samplers for BOBE.
 
 Nested samplers:
+
 - :class:`DynestySampler` (default, ``dynesty.NestedSampler``)
 - :class:`BlackjaxNSSampler` (vectorised JAX nested slice sampling via ``blackjax.ns.nss``)
 - :class:`NessaiSampler` (normalising-flow nested sampling with vectorised JAX batches)
 
 MCMC samplers:
+
 - :class:`NUTSSampler` (default, NumPyro NUTS with optional importance reweighting)
 
 Optional backends (``blackjax``, ``nessai``) are imported on instantiation.

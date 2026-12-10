@@ -2,6 +2,7 @@
 Surrogate models and feasibility classifiers for BOBE.
 
 Provides:
+
 - :class:`Surrogate` and :class:`ClassifierMixin` abstract base classes
 - :class:`GP` exact Gaussian Process surrogate
 - :class:`ClassifierGP` GP surrogate coupled with a feasibility classifier

@@ -260,8 +260,8 @@ class Surrogate(ABC):
         ...
 
     @abstractmethod
-    def update_hyperparams(self, hyperparams: dict) -> None:
-        """Set hyperparameters from a vector returned by ``fit()``."""
+    def update_hyperparams(self, hyperparams: jnp.ndarray) -> None:
+        """Set hyperparameters from a log-space vector returned by ``fit()``."""
         ...
 
     # --- Serialisation ---

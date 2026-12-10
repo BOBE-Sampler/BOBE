@@ -9,11 +9,14 @@ from .utils.seed import get_numpy_rng
 from .surrogate import GP
 log = get_logger("acq")
 
+# log1mexp and erfc are only available in newer jax versions
+# simple implementations used here to make older versions work
+
 def _erfcx_jax(x):
     """
-    Pure-JAX erfcx(x) = exp(x^2) * erfc(x), stable for large positive x.
-
-    TODO: add ref
+    Pure-JAX scaled complementary error function ``erfcx(x) = exp(x^2) * erfc(x)``,
+    using the direct formula for ``x <= 25`` and the asymptotic expansion
+    (Abramowitz & Stegun 7.1.23) for large positive ``x``.
     """
     x_small = jnp.where(x <= 25.0, x, 0.0)
     direct = jnp.exp(x_small ** 2) * jax.scipy.special.erfc(x_small)
@@ -38,10 +41,9 @@ def _erfcx_jax(x):
     ) / (jnp.sqrt(jnp.pi) * x_large)
     return jnp.where(x <= 25.0, direct, asymp)
 
-
 def _log1mexp_jax(x):
     """
-    Pure-JAX log(1 - exp(x)) for x < 0, numerically stable (Mächler 2012).
+    Pure-JAX log(1 - exp(x)) for x < 0, numerically stable (Mächler 2012).  
     """
     cut = -jnp.log(2.0)
     above = x > cut
@@ -366,8 +368,7 @@ class LogEI(EI):
 
     def fun(self, x, gp, best_y, zeta):
         """
-        Log Expected Improvement in pure JAX.
-        Returns *positive* log-EI, so you can maximize directly.
+        Compute negative Log Expected Improvement in pure JAX (for minimization).
         """
         mu, var = gp.predict(x, standardized=True)
         var = jnp.clip(var, min=1e-18)  # prevent zero variance
@@ -599,7 +600,7 @@ class WIPV(WeightedIntegratedPosteriorBase):
     making it particularly effective for Bayesian evidence estimation.
 
     The criterion is defined as:
-        WIPV(x) = E_{x' ~ p(x' | D)}[Var[f(x) | D]]
+        WIPV(x) = E_{x' ~ p(x' | D)}[Var[f(x') | D U {x}]]
 
     where the expectation is over MC samples x' from the posterior.
 
@@ -625,9 +626,11 @@ class WIPStd(WeightedIntegratedPosteriorBase):
     WIPStd is similar to WIPV but uses standard deviation instead of variance,
     which can provide different exploration characteristics. It integrates the
     posterior standard deviation over MC samples from the GP posterior.
+    It is a more conservative measure of uncertainty compared to WIPV.
+
 
     The criterion is defined as:
-        WIPStd(x) = E_{x' ~ p(x' | D)}[Std[f(x) | D]]
+        WIPStd(x) = E_{x' ~ p(x' | D)}[Std[f(x') | D U {x}]]
 
     Parameters
     ----------

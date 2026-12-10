@@ -23,7 +23,7 @@ class Likelihood:
     name : str, optional
         Name for this likelihood. Default is "loglikelihood".
     minus_inf : float, optional
-        Value to return for failed evaluations. Default is -1e5.
+        Value to return for failed evaluations. Default is -1e10.
     """
 
     def __init__(self,

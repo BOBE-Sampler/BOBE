@@ -7,13 +7,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "BOBE"
-version = "0.1.0" 
+version = "1.0.0"
 description = "A Bayesian Optimization package for cosmology using JAX"
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
 license = "MIT"
 authors = [
-    {name = "Ameek Malhotra", email = "ameekmalhotra@gmail.com"},
+    {name = "Ameek Malhotra", email = "ameekmalhotra@as.edu.tw"},
     {name = "Nathan Cohen", email = "nathan.cohen@unsw.edu.au"},
     {name = "Jan Hamann", email = "jan.hamann@unsw.edu.au"},  
 ]
@@ -44,10 +44,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Ameek94/BOBE"
+Homepage = "https://github.com/BOBE-Sampler/BOBE"
 Documentation = "https://BOBE.readthedocs.io"
-Repository = "https://github.com/Ameek94/BOBE"
-"Bug Tracker" = "https://github.com/Ameek94/BOBE/issues"
+Repository = "https://github.com/BOBE-Sampler/BOBE"
+"Bug Tracker" = "https://github.com/BOBE-Sampler/BOBE/issues"
 
 [project.optional-dependencies]
 dev = [
