@@ -68,7 +68,7 @@ def _make_classifier(kind):
             n_restarts=2,
         )
     if kind == "ellipsoid":
-        return EllipsoidClassifier(n_epochs=80, batch_size=32, n_restarts=2)
+        return EllipsoidClassifier(maxiter=100, n_restarts=2)
     raise ValueError(kind)
 
 
@@ -114,6 +114,8 @@ def test_standalone_classifier_fit_predict_jax_and_roundtrip(kind):
     # Pure-JAX compatibility: jit, vmap, and grad (needed by NUTS / acquisition)
     p_jit = jax.jit(clf.predict_proba)(batch)
     np.testing.assert_allclose(p_jit, p_batch, rtol=1e-10, atol=1e-12)
+    p_vmap = jax.jit(jax.vmap(clf.predict_proba))(batch)
+    np.testing.assert_allclose(p_vmap, p_batch, rtol=1e-10, atol=1e-12)
     grad_val = jax.jit(jax.grad(clf.predict_proba))(good_pt)
     assert grad_val.shape == (2,)
     assert np.all(np.isfinite(grad_val))
@@ -163,6 +165,12 @@ def test_classifier_validation():
         MLPClassifier(n_epochs=0)
     with pytest.raises(ValueError, match="n_restarts"):
         EllipsoidClassifier(n_restarts=0)
+    with pytest.raises(ValueError, match="maxiter"):
+        EllipsoidClassifier(maxiter=0)
+    with pytest.raises(ValueError, match="l2_reg"):
+        EllipsoidClassifier(l2_reg=-1e-4)
+    with pytest.raises(ValueError, match="ftol"):
+        EllipsoidClassifier(ftol=-1e-9)
     with pytest.raises(ValueError, match="Unknown classifier class"):
         Classifier.from_state_dict({"classifier_class": "DoesNotExist"})
 
@@ -176,7 +184,7 @@ def test_mlp_and_ellipsoid_warm_start():
 
     for clf in [
         MLPClassifier(hidden_dims=(16, 16), n_epochs=40, early_stop_patience=10, n_restarts=1),
-        EllipsoidClassifier(n_epochs=40, n_restarts=1),
+        EllipsoidClassifier(maxiter=50, n_restarts=1),
     ]:
         clf.fit(X, labels, best_pt=best_pt)
         assert clf.is_fitted
@@ -241,13 +249,13 @@ def test_clf_gp_initialization_nn():
 
 
 def test_clf_gp_initialization_ellipsoid():
-    """Test ClassifierGP initialization with pure-JAX EllipsoidClassifier."""
+    """Test ClassifierGP initialization with EllipsoidClassifier."""
     set_global_seed(42)
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf = ClassifierGP(
         kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
-        classifier=EllipsoidClassifier(n_epochs=200, n_restarts=1),
+        classifier=EllipsoidClassifier(maxiter=100, n_restarts=1),
         train_x=X,
         train_y=y,
         clf_use_size=50,
@@ -435,15 +443,15 @@ def test_clf_gp_copy():
 
 
 def test_clf_gp_requires_kernel_and_classifier_instances():
-    """ClassifierGP requires both a Kernel instance and a Classifier instance."""
+    """ClassifierGP requires a Kernel instance and defaults classifier to EllipsoidClassifier."""
     with pytest.raises(TypeError):
         ClassifierGP()
-    with pytest.raises(TypeError):
-        ClassifierGP(kernel=RBFKernel())
     with pytest.raises(TypeError):
         ClassifierGP(kernel="rbf", classifier=SVMClassifier())
     with pytest.raises(TypeError):
         ClassifierGP(kernel=RBFKernel(), classifier="svm")
+    gp_default = ClassifierGP(kernel=RBFKernel())
+    assert isinstance(gp_default.classifier, EllipsoidClassifier)
 
 
 def test_clf_gp_deferred_initialization_and_interfaces():

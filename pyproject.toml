@@ -26,7 +26,6 @@ dependencies = [
     "getdist>=1.3.0",
     "tqdm>=4.60.0",
     "dynesty>=1.2.0",
-    "blackjax>=1.6.0",
     "scikit-learn>=1.0.0",
     "matplotlib>=3.5.0"
 ]
@@ -82,14 +81,16 @@ cosmo = [
     "cobaya>=3.0.0"
 ]
 samplers = [
-    "nessai>=0.12.0"
+    "nessai>=0.12.0",
+    "blackjax>=1.6.0"
 ]
 all = [
     "mpi4py>=3.1.0",
     "equinox>=0.10.0",
     "optax>=0.1.0",
     "cobaya>=3.0.0",
-    "nessai>=0.12.0"
+    "nessai>=0.12.0",
+    "blackjax>=1.6.0"
 ]
 
 [tool.setuptools.packages.find]

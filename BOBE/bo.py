@@ -8,7 +8,7 @@ import numpy as np
 from .acquisition import *
 from .likelihood import CobayaLikelihood, Likelihood
 from .pool import MPI_Pool
-from .samplers import BlackjaxNSSampler, MCMCSampler, NUTSSampler, NestedSampler
+from .samplers import DynestySampler, MCMCSampler, NUTSSampler, NestedSampler
 from .surrogate import ClassifierMixin, Surrogate
 from .utils.core import kl_divergence_gaussian, scale_from_unit, scale_to_unit
 from .utils.log import get_logger, update_verbosity
@@ -99,12 +99,12 @@ class BOBE:
             Confidence level for unbounded Cobaya priors. Default is 0.9999995.
         gp : Surrogate, optional
             Empty surrogate model instance (e.g. ``GP(kernel=RBFKernel(...))`` or
-            ``ClassifierGP(kernel=..., classifier=SVMClassifier())``). Required when
+            ``ClassifierGP(kernel=RBFKernel(...))``). Required when
             ``resume=False``; ignored when resuming from ``resume_file``.
         nested_sampler : NestedSampler, optional
             Nested sampler instance used for periodic/final evidence evaluation
-            (e.g. ``BlackjaxNSSampler()``, ``DynestySampler()``, or
-            ``NessaiSampler()``). Defaults to ``BlackjaxNSSampler()`` (``nlive=1500``).
+            (e.g. ``DynestySampler()``, ``BlackjaxNSSampler()``, or
+            ``NessaiSampler()``). Defaults to ``DynestySampler()``.
         mcmc_sampler : MCMCSampler, optional
             MCMC sampler instance used for posterior MC point generation in
             WIPV/WIPStd acquisition and final MCMC fallback (e.g.
@@ -150,7 +150,7 @@ class BOBE:
                 f"got {type(nested_sampler).__name__}"
             )
         self.nested_sampler: NestedSampler = (
-            nested_sampler if nested_sampler is not None else BlackjaxNSSampler()
+            nested_sampler if nested_sampler is not None else DynestySampler()
         )
         if mcmc_sampler is not None and not isinstance(mcmc_sampler, MCMCSampler):
             raise TypeError(

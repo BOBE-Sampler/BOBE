@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 os.environ["XLA_FLAGS"] = "--xla_force_host_platform_device_count={}".format(
     os.cpu_count()
 )
-from BOBE import BOBE, ClassifierGP, NUTSSampler, SVMClassifier, RBFKernel
-from BOBE.utils.core import renormalise_log_weights, scale_from_unit
+from BOBE import BOBE, ClassifierGP, NUTSSampler, RBFKernel
+from BOBE.utils.core import get_threshold_for_nsigma, renormalise_log_weights, scale_from_unit
 import time
 import matplotlib.pyplot as plt
 import seaborn as sns # optional for improved plot aesthetics
@@ -20,8 +21,12 @@ def main():
     print("Starting BOBE run...")
 
     # Pass Cobaya YAML file path directly to BOBE
+    ndim = 6
     kernel = RBFKernel()
-    gp = ClassifierGP(kernel=kernel, classifier=SVMClassifier(), minus_inf=-1e5)
+    gp = ClassifierGP(
+        kernel=kernel,
+        clf_threshold=get_threshold_for_nsigma(10, ndim),
+    )
     mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=2048)
     bobe = BOBE(
         loglikelihood=cobaya_input_file,
@@ -49,7 +54,7 @@ def main():
         ns_n_points=4,
         batch_size=4,
         mc_points_size=512,
-        logz_threshold=0.025,
+        logz_threshold=0.1,
     )
 
     end = time.time()
@@ -70,15 +75,24 @@ def main():
 
         print("\n" + "="*60)
         print("RUN COMPLETED")
-        print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+        logz_mean = logz_dict.get('mean')
+        print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
         if 'upper' in logz_dict and 'lower' in logz_dict:
             print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 
         print("="*60)
         print(f"Manual timing: {manual_timing:.2f} seconds ({manual_timing/60:.2f} minutes)")
 
+        ref_chain_root = (
+            Path(__file__).resolve().parents[2]
+            / "Reference_chains"
+            / "cosmo_input"
+            / "chains"
+            / "Planck_lite_LCDM"
+            / "Planck_lite_pchord"
+        )
         reference_samples = loadMCSamples(
-            './cosmo_input/chains/Planck_lite_pchord',
+            str(ref_chain_root),
             # settings={'ignore_rows': 0.3, 'label': 'MCMC'}
         )
 

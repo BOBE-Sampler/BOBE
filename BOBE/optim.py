@@ -2,9 +2,11 @@ from typing import Optional, Union, List, Tuple, Callable, Any
 import jax
 import jax.numpy as jnp
 import numpy as np
-from scipy.optimize import minimize 
+from scipy.optimize import minimize
 from .utils.core import scale_to_unit, scale_from_unit
 from .utils.log import get_logger
+
+log = get_logger("optim")
 
 try:
     import optax
@@ -12,10 +14,17 @@ try:
 except ImportError:
     OPTAX_AVAILABLE = False
     optax = None
-
-log = get_logger("optim")
+    log.debug("Optax is not available. optimizer='optax' requires it.")
 
 _SCIPY_DEFAULT_OPTIONS = {"method": "L-BFGS-B", "ftol": 1e-6, "gtol": 1e-6}
+
+
+def _require_optax() -> None:
+    if not OPTAX_AVAILABLE:
+        raise ImportError(
+            "Optax is required for optimizer='optax'. "
+            "Install with: pip install 'BOBE[nn]' (or pip install optax)"
+        )
 
 
 def _copy_options(optimizer_options: Optional[dict], default: Optional[dict] = None) -> dict:
@@ -33,11 +42,7 @@ def _copy_options(optimizer_options: Optional[dict], default: Optional[dict] = N
 
 def _get_optimizer(optimizer_name: str, learning_rate: float = 1e-3, optimizer_kwargs: Optional[dict] = None):
     """Get the optax optimizer."""
-    if not OPTAX_AVAILABLE:
-        raise ImportError(
-            "optax is required for this optimizer. "
-            "Install it with: pip install 'BOBE[nn]' or pip install optax"
-        )
+    _require_optax()
     optimizer_name = optimizer_name.lower()
     optimizer_kwargs = _copy_options(optimizer_kwargs)
     optimizer_kwargs.setdefault('learning_rate', learning_rate)
@@ -103,15 +108,8 @@ def optimize_optax(
     ``optimizer_options`` may contain ``name`` (default ``'adam'``), ``lr``
     (default ``1e-3``), ``early_stop_patience`` (default ``25``) and any extra
     optax keyword arguments. The caller's dict is never modified.
-
-    Requires optax to be installed. Install with: pip install 'BOBE[nn]' or pip install optax
     """
-    if not OPTAX_AVAILABLE:
-        raise ImportError(
-            "optax is required for optimize_optax. "
-            "Install it with: pip install 'BOBE[nn]' or pip install optax"
-        )
-
+    _require_optax()
     fun_args = () if fun_args is None else fun_args
     fun_kwargs = {} if fun_kwargs is None else fun_kwargs
     optimizer_options = _copy_options(optimizer_options)
@@ -217,15 +215,8 @@ def optimize_optax_vmap(
 
     ``optimizer_options`` is parsed as in :func:`optimize_optax`; the caller's
     dict is never modified.
-
-    Requires optax to be installed. Install with: pip install 'BOBE[nn]' or pip install optax
     """
-    if not OPTAX_AVAILABLE:
-        raise ImportError(
-            "optax is required for optimize_optax_vmap. "
-            "Install it with: pip install 'BOBE[nn]' or pip install optax"
-        )
-
+    _require_optax()
     fun_args = () if fun_args is None else fun_args
     fun_kwargs = {} if fun_kwargs is None else fun_kwargs
     optimizer_options = _copy_options(optimizer_options)

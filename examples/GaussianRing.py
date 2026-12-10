@@ -34,8 +34,8 @@ def main():
     print("Starting BOBE run...")
 
     # Initialize surrogate, sampler, and BOBE instance
-    kernel = RBFKernel()
-    gp = GP(kernel=kernel, optimizer='scipy')
+    kernel = RBFKernel(noise=1e-6)
+    gp = GP(kernel=kernel)
     mcmc_sampler = NUTSSampler(warmup_steps=512, num_samples=2048, num_chains=4)
     bobe = BOBE(
         loglikelihood=loglike,
@@ -47,7 +47,6 @@ def main():
         mcmc_sampler=mcmc_sampler,
         verbosity='INFO',
         n_sobol_init=8,
-        optimizer='scipy',
         seed=42,
         save_dir='./results/',
         save=True,
@@ -81,7 +80,8 @@ def main():
 
         print("\n" + "="*60)
         print("RUN COMPLETED")
-        print(f"Final LogZ: {logz_dict.get('mean', 'N/A'):.4f}")
+        logz_mean = logz_dict.get('mean')
+        print(f"Final LogZ: {logz_mean:.4f}" if logz_mean is not None else "Final LogZ: N/A")
         if 'upper' in logz_dict and 'lower' in logz_dict:
             print(f"LogZ uncertainty: ±{(logz_dict['upper'] - logz_dict['lower'])/2:.4f}")
 

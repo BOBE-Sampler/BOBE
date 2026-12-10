@@ -49,6 +49,7 @@ def _make_nested_sampler(backend, nlive=150, dlogz=0.2, logz_err_method="mean_st
             print_progress=False, logz_err_method=logz_err_method,
         )
     if backend == "blackjax_ns":
+        pytest.importorskip("blackjax.ns.nss")
         return BlackjaxNSSampler(
             nlive=nlive, num_delete=nlive // 4, num_inner_steps=20,
             dlogz=dlogz, seed=10, logz_err_method=logz_err_method,
@@ -121,7 +122,8 @@ def test_bobe_sampler_composition_and_validation():
             BOBE(loglikelihood=ll, param_list=["x0", "x1"], param_bounds=bounds, gp=GP(kernel=RBFKernel()), save=False, **bad_kw)
 
     bobe_def = BOBE(loglikelihood=ll, param_list=["x0", "x1"], param_bounds=bounds, gp=GP(kernel=RBFKernel()), n_sobol_init=8, seed=0, save=False)
-    assert isinstance(bobe_def.nested_sampler, BlackjaxNSSampler) and bobe_def.nested_sampler.nlive == 1500
+    assert isinstance(bobe_def.nested_sampler, DynestySampler)
+    assert bobe_def.results_manager.settings["nested_sampler"] == "dynesty"
     assert isinstance(bobe_def.mcmc_sampler, NUTSSampler) and bobe_def.mcmc_sampler.reweight is False
     assert bobe_def.mcmc_sampler.max_reweight_steps == 2 and bobe_def.mcmc_sampler.ess_threshold == 0.5
     bobe_def.close()

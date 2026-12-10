@@ -3,13 +3,13 @@ Classifier-GP module combining Gaussian Process regression with a classifier for
 """
 
 import time
-from typing import List
+from typing import List, Optional
 import numpy as np
 import jax.numpy as jnp
 from .gp import GP, safe_noise_floor
 from ..kernels import Kernel
 from .base import ClassifierMixin
-from .clf import Classifier
+from .clf import Classifier, EllipsoidClassifier
 from ..utils.seed import get_numpy_rng
 from ..utils.log import get_logger
 from ..utils.core import get_threshold_for_nsigma
@@ -20,13 +20,13 @@ class ClassifierGP(GP, ClassifierMixin):
     def __init__(
         self,
         kernel: Kernel,
-        classifier: Classifier,
+        classifier: Optional[Classifier] = None,
         train_x=None,
         train_y=None,
         clf_use_size: int = 10,
         clf_update_step: int = 1,
         probability_threshold: float = 0.5,
-        minus_inf: float = -1e5,
+        minus_inf: float = -1e10,
         clf_threshold: float = 100.,
         gp_threshold: float = 150.,
         optimizer: str = "scipy",
@@ -49,9 +49,10 @@ class ClassifierGP(GP, ClassifierMixin):
         ----------
         kernel : Kernel
             Kernel instance to use.
-        classifier : Classifier
-            Classifier instance to use (e.g. ``SVMClassifier()``,
-            ``MLPClassifier()``, or ``EllipsoidClassifier()``).
+        classifier : Classifier, optional
+            Classifier instance to use (e.g. ``EllipsoidClassifier()``,
+            ``SVMClassifier()``, or ``MLPClassifier()``). Defaults to
+            ``EllipsoidClassifier()``.
         train_x : array-like, shape (n_samples, n_dim), optional
             Initial training points in unit-cube coordinates. If ``None``,
             dimension-dependent setup is deferred until ``initialize(ndim)``
@@ -65,7 +66,7 @@ class ClassifierGP(GP, ClassifierMixin):
         probability_threshold : float, optional
             Threshold for classifier probability/score to consider a point feasible. Default is 0.5.
         minus_inf : float, optional
-            Value used for infeasible predictions. Default is -1e5.
+            Value used for infeasible predictions. Default is -1e10.
         clf_threshold : float, optional
             Threshold for classifier training labels. Default is 100.
         gp_threshold : float, optional
@@ -84,7 +85,9 @@ class ClassifierGP(GP, ClassifierMixin):
             raise TypeError(
                 f"kernel must be a Kernel instance, got {type(kernel).__name__}"
             )
-        if not isinstance(classifier, Classifier):
+        if classifier is None:
+            classifier = EllipsoidClassifier()
+        elif not isinstance(classifier, Classifier):
             raise TypeError(
                 f"classifier must be a Classifier instance, got {type(classifier).__name__}"
             )
@@ -101,8 +104,8 @@ class ClassifierGP(GP, ClassifierMixin):
         if train_x is not None:
             if train_y is None:
                 raise ValueError("train_y must be provided when train_x is provided")
-            train_x_arr = jnp.asarray(train_x)
-            train_y_arr = jnp.asarray(train_y)
+            train_x_arr = np.asarray(train_x, dtype=np.float64)
+            train_y_arr = np.asarray(train_y, dtype=np.float64)
             if train_x_arr.ndim != 2:
                 raise ValueError("train_x must be 2D")
             if train_x_arr.shape[0] != train_y_arr.shape[0]:
@@ -110,8 +113,8 @@ class ClassifierGP(GP, ClassifierMixin):
             if train_y_arr.ndim != 2:
                 train_y_arr = train_y_arr.reshape(-1, 1)
 
-            self.train_x_clf = train_x_arr
-            self.train_y_clf = train_y_arr
+            self.train_x_clf = train_x_arr.copy()
+            self.train_y_clf = train_y_arr.copy()
 
             if self.train_y_clf.size > 0:
                 mask_gp = self.train_y_clf.flatten() > (self.train_y_clf.max() - self.gp_threshold)
@@ -169,8 +172,8 @@ class ClassifierGP(GP, ClassifierMixin):
         if resolved_ndim is None and param_bounds is not None:
             resolved_ndim = int(np.asarray(param_bounds).shape[1])
         if self.train_x_clf is None and resolved_ndim is not None:
-            self.train_x_clf = jnp.empty((0, int(resolved_ndim)))
-            self.train_y_clf = jnp.empty((0, 1))
+            self.train_x_clf = np.empty((0, int(resolved_ndim)), dtype=np.float64)
+            self.train_y_clf = np.empty((0, 1), dtype=np.float64)
         super().initialize(
             ndim=resolved_ndim, param_bounds=param_bounds, param_names=param_names
         )
@@ -203,7 +206,7 @@ class ClassifierGP(GP, ClassifierMixin):
             self.use_clf = False
             return
 
-        best_pt = self.train_x_clf[jnp.argmax(self.train_y_clf)]
+        best_pt = self.train_x_clf[int(np.argmax(self.train_y_clf))]
         self.classifier.fit(self.train_x_clf, labels, best_pt=best_pt)
 
         log.debug(
@@ -235,8 +238,8 @@ class ClassifierGP(GP, ClassifierMixin):
         """
         Updates the classifier and GP training sets.
         """
-        new_x = jnp.atleast_2d(new_x)
-        new_y = jnp.array(new_y)
+        new_x = np.atleast_2d(np.asarray(new_x, dtype=np.float64))
+        new_y = np.asarray(new_y, dtype=np.float64)
         if new_y.ndim != 2:
             new_y = new_y.reshape(-1, 1)
 
@@ -245,17 +248,17 @@ class ClassifierGP(GP, ClassifierMixin):
             self.initialize(ndim=new_x.shape[1])
 
         # Filter NaN inputs / targets
-        if jnp.any(jnp.isnan(new_x)):
-            log.warning(f"NaN detected in new_x! Filtering out {jnp.sum(jnp.any(jnp.isnan(new_x), axis=1))} bad points.")
-            valid_mask = ~jnp.any(jnp.isnan(new_x), axis=1)
+        if np.any(np.isnan(new_x)):
+            log.warning(f"NaN detected in new_x! Filtering out {np.sum(np.any(np.isnan(new_x), axis=1))} bad points.")
+            valid_mask = ~np.any(np.isnan(new_x), axis=1)
             new_x = new_x[valid_mask]
             new_y = new_y[valid_mask]
             if new_x.shape[0] == 0:
                 log.warning("All new points contain NaN - skipping update.")
                 return
-        if jnp.any(jnp.isnan(new_y)):
-            log.warning(f"NaN detected in new_y! Filtering out {jnp.sum(jnp.any(jnp.isnan(new_y), axis=1))} bad points.")
-            valid_mask = ~jnp.any(jnp.isnan(new_y), axis=1)
+        if np.any(np.isnan(new_y)):
+            log.warning(f"NaN detected in new_y! Filtering out {np.sum(np.any(np.isnan(new_y), axis=1))} bad points.")
+            valid_mask = ~np.any(np.isnan(new_y), axis=1)
             new_x = new_x[valid_mask]
             new_y = new_y[valid_mask]
             if new_x.shape[0] == 0:
@@ -266,17 +269,17 @@ class ClassifierGP(GP, ClassifierMixin):
         new_pts_to_add = []
         new_vals_to_add = []
         for i in range(new_x.shape[0]):
-            if jnp.any(jnp.all(jnp.isclose(self.train_x_clf, new_x[i], atol=1e-6, rtol=1e-4), axis=1)):
+            if np.any(np.all(np.isclose(self.train_x_clf, new_x[i], atol=1e-6, rtol=1e-4), axis=1)):
                 log.debug(f"Point {new_x[i]} already exists in the training set, not updating")
             else:
                 new_pts_to_add.append(new_x[i])
                 new_vals_to_add.append(new_y[i])
 
         if new_pts_to_add:
-            new_pts_to_add = jnp.atleast_2d(jnp.array(new_pts_to_add))
-            new_vals_to_add = jnp.atleast_2d(jnp.array(new_vals_to_add)).reshape(-1, 1)
-            self.train_x_clf = jnp.concatenate([self.train_x_clf, new_pts_to_add], axis=0)
-            self.train_y_clf = jnp.concatenate([self.train_y_clf, new_vals_to_add], axis=0)
+            new_pts_to_add = np.atleast_2d(np.asarray(new_pts_to_add, dtype=np.float64))
+            new_vals_to_add = np.atleast_2d(np.asarray(new_vals_to_add, dtype=np.float64)).reshape(-1, 1)
+            self.train_x_clf = np.concatenate([self.train_x_clf, new_pts_to_add], axis=0)
+            self.train_y_clf = np.concatenate([self.train_y_clf, new_vals_to_add], axis=0)
 
             mask_gp = self.train_y_clf.flatten() > (self.train_y_clf.max() - self.gp_threshold)
             self._setup_training_data(self.train_x_clf[mask_gp], self.train_y_clf[mask_gp])
@@ -294,7 +297,7 @@ class ClassifierGP(GP, ClassifierMixin):
                 threshold = self.clf_threshold
 
             pts_idx = self.train_y_clf.flatten() > self.train_y_clf.max() - threshold
-            valid_indices = jnp.where(pts_idx)[0]
+            valid_indices = np.where(pts_idx)[0]
             chosen_index = rng.choice(valid_indices, size=1)[0]
             pt = self.train_x_clf[chosen_index]
             log.debug(f"Random point sampled with value {self.train_y_clf[chosen_index]}")
@@ -309,8 +312,8 @@ class ClassifierGP(GP, ClassifierMixin):
         """
         state = super().state_dict()
         state.update({
-            'train_x_clf': np.array(self.train_x_clf) if self.train_x_clf is not None else None,
-            'train_y_clf': np.array(self.train_y_clf) if self.train_y_clf is not None else None,
+            'train_x_clf': self.train_x_clf.copy() if self.train_x_clf is not None else None,
+            'train_y_clf': self.train_y_clf.copy() if self.train_y_clf is not None else None,
             'classifier_state': self.classifier.state_dict(),
             'clf_use_size': self.clf_use_size,
             'clf_update_step': self.clf_update_step,

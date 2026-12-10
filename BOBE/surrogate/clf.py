@@ -768,11 +768,11 @@ class EllipsoidClassifier(Classifier):
     @classmethod
     def from_state_dict(cls, state: Dict[str, Any]) -> "EllipsoidClassifier":
         clf = cls(
-            init_scale=state.get("init_scale", 0.1),
-            l2_reg=state.get("l2_reg", 1e-6),
-            maxiter=state.get("maxiter", 200),
-            ftol=state.get("ftol", 1e-9),
-            n_restarts=state.get("n_restarts", 2),
+            init_scale=state["init_scale"],
+            l2_reg=state["l2_reg"],
+            maxiter=state["maxiter"],
+            ftol=state["ftol"],
+            n_restarts=state["n_restarts"],
         )
         if state.get("flat_L") is not None:
             flat_L_np = np.asarray(state["flat_L"], dtype=np.float64)
