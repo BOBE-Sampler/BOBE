@@ -18,6 +18,8 @@ import jax
 import jax.numpy as jnp
 
 from BOBE.surrogate.clf import (
+    EQX_AVAILABLE,
+    OPTAX_AVAILABLE,
     Classifier,
     SVMClassifier,
     MLPClassifier,
@@ -58,6 +60,8 @@ def _make_classifier(kind):
     if kind == "svm":
         return SVMClassifier(gamma="scale", C=1e5)
     if kind == "mlp":
+        pytest.importorskip("equinox")
+        pytest.importorskip("optax")
         return MLPClassifier(
             hidden_dims=(16, 8),
             dropout_rate=0.1,
@@ -157,12 +161,13 @@ def test_classifier_validation():
     """Invalid classifier hyperparameters raise clear ValueErrors."""
     with pytest.raises(ValueError, match="kernel='rbf'"):
         SVMClassifier(kernel="linear")
-    with pytest.raises(ValueError, match="dropout_rate"):
-        MLPClassifier(dropout_rate=1.0)
-    with pytest.raises(ValueError, match="val_frac"):
-        MLPClassifier(val_frac=-0.1)
-    with pytest.raises(ValueError, match="n_epochs"):
-        MLPClassifier(n_epochs=0)
+    if EQX_AVAILABLE and OPTAX_AVAILABLE:
+        with pytest.raises(ValueError, match="dropout_rate"):
+            MLPClassifier(dropout_rate=1.0)
+        with pytest.raises(ValueError, match="val_frac"):
+            MLPClassifier(val_frac=-0.1)
+        with pytest.raises(ValueError, match="n_epochs"):
+            MLPClassifier(n_epochs=0)
     with pytest.raises(ValueError, match="n_restarts"):
         EllipsoidClassifier(n_restarts=0)
     with pytest.raises(ValueError, match="maxiter"):
@@ -182,10 +187,12 @@ def test_mlp_and_ellipsoid_warm_start():
     labels = (y.flatten() >= y.max() - 5.0).astype(float)
     best_pt = X[np.argmax(y)]
 
-    for clf in [
-        MLPClassifier(hidden_dims=(16, 16), n_epochs=40, early_stop_patience=10, n_restarts=1),
-        EllipsoidClassifier(maxiter=50, n_restarts=1),
-    ]:
+    classifiers = [EllipsoidClassifier(maxiter=50, n_restarts=1)]
+    if EQX_AVAILABLE and OPTAX_AVAILABLE:
+        classifiers.insert(
+            0, MLPClassifier(hidden_dims=(16, 16), n_epochs=40, early_stop_patience=10, n_restarts=1)
+        )
+    for clf in classifiers:
         clf.fit(X, labels, best_pt=best_pt)
         assert clf.is_fitted
         # Refit with updated best_pt / additional points
@@ -225,6 +232,8 @@ def test_clf_gp_initialization_svm():
 
 def test_clf_gp_initialization_nn():
     """Test ClassifierGP initialization with Equinox MLPClassifier."""
+    pytest.importorskip("equinox")
+    pytest.importorskip("optax")
     set_global_seed(42)
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 

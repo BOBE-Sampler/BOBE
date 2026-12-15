@@ -6,6 +6,7 @@ import pytest
 
 from BOBE.acquisition import EI, WIPStd
 from BOBE.optim import (
+    OPTAX_AVAILABLE,
     _SCIPY_DEFAULT_OPTIONS,
     _copy_options,
     _get_optimizer,
@@ -39,15 +40,16 @@ def test_setup_bounds_and_get_optimizer():
     with pytest.raises(ValueError, match="incompatible"):
         _setup_bounds(np.zeros((2, 3)), 2)
 
-    # _get_optimizer resolves known optimizers without mutating caller kwargs
-    kwargs = {"b1": 0.8}
-    opt = _get_optimizer("adam", learning_rate=1e-2, optimizer_kwargs=kwargs)
-    assert opt is not None
-    assert kwargs == {"b1": 0.8}
+    if OPTAX_AVAILABLE:
+        # _get_optimizer resolves known optimizers without mutating caller kwargs
+        kwargs = {"b1": 0.8}
+        opt = _get_optimizer("adam", learning_rate=1e-2, optimizer_kwargs=kwargs)
+        assert opt is not None
+        assert kwargs == {"b1": 0.8}
 
-    assert _get_optimizer("sgd", learning_rate=1e-2) is not None
-    with pytest.raises(ValueError, match="not found in optax"):
-        _get_optimizer("nonexistent_optimizer_xyz")
+        assert _get_optimizer("sgd", learning_rate=1e-2) is not None
+        with pytest.raises(ValueError, match="not found in optax"):
+            _get_optimizer("nonexistent_optimizer_xyz")
 
 
 def test_optimize_scipy_unbounded_bounded_and_multistart():
@@ -79,6 +81,7 @@ def test_optimize_scipy_unbounded_bounded_and_multistart():
 
 @pytest.mark.parametrize("opt_fn", [optimize_optax, optimize_optax_vmap])
 def test_optimize_optax_unbounded_and_bounded(opt_fn):
+    pytest.importorskip("optax")
     # Unbounded quadratic
     x0 = jnp.array([[1.2, -1.2], [-0.8, 0.9]])
     best_x, best_f = opt_fn(
@@ -110,6 +113,7 @@ def test_optimize_optax_unbounded_and_bounded(opt_fn):
 
 @pytest.mark.parametrize("opt_fn", [optimize_optax, optimize_optax_vmap])
 def test_optax_pairs_best_params_and_scores_final_update(opt_fn):
+    pytest.importorskip("optax")
     def bowl(x):
         return jnp.sum(x ** 2)
 
@@ -151,12 +155,13 @@ def test_optimizer_options_not_mutated_across_calls():
         optimize_scipy(_quadratic, num_params=2, x0=x0, optimizer_options=scipy_opts, maxiter=20, n_restarts=1)
         assert scipy_opts == scipy_snapshot
 
-    optax_opts = {"name": "sgd", "lr": 1e-2, "early_stop_patience": 5}
-    optax_snapshot = dict(optax_opts)
-    for fn in (optimize_optax, optimize_optax_vmap):
-        for _ in range(2):
-            fn(_quadratic, num_params=2, x0=x0, optimizer_options=optax_opts, maxiter=10, n_restarts=1)
-            assert optax_opts == optax_snapshot
+    if OPTAX_AVAILABLE:
+        optax_opts = {"name": "sgd", "lr": 1e-2, "early_stop_patience": 5}
+        optax_snapshot = dict(optax_opts)
+        for fn in (optimize_optax, optimize_optax_vmap):
+            for _ in range(2):
+                fn(_quadratic, num_params=2, x0=x0, optimizer_options=optax_opts, maxiter=10, n_restarts=1)
+                assert optax_opts == optax_snapshot
 
     # AcquisitionFunction copies caller optimizer_options rather than aliasing it
     caller_opts = {"method": "L-BFGS-B", "ftol": 1e-7}
@@ -174,6 +179,8 @@ def test_optimizer_options_not_mutated_across_calls():
 
 @pytest.mark.parametrize("opt_fn", [optimize_scipy, optimize_optax, optimize_optax_vmap])
 def test_optim_input_validation(opt_fn):
+    if opt_fn is not optimize_scipy:
+        pytest.importorskip("optax")
     with pytest.raises(ValueError, match="x0"):
         opt_fn(_quadratic, num_params=2, x0=None, n_restarts=1)
 
