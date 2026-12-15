@@ -7,7 +7,7 @@ logging, timing, and other helper functions.
 
 # Import key utilities for easy access
 from .results import BOBEResults
-from .plot import BOBESummaryPlotter, plot_final_samples
+from .plot import BOBESummaryPlotter
 from .core import (
     scale_to_unit, 
     scale_from_unit, 
@@ -23,7 +23,7 @@ __all__ = [
     # Results management
     'BOBEResults',
     # Plotting
-    'BOBESummaryPlotter', 'plot_final_samples', 
+    'BOBESummaryPlotter',
     # Core utilities
     'scale_to_unit', 'scale_from_unit',
     'renormalise_log_weights', 'resample_equal', 'is_cluster_environment', 'get_R',
