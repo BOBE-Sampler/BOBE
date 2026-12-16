@@ -760,6 +760,62 @@ def test_matern_half_integer_gp_fit_grad_and_serialization(n, tmp_path):
     np.testing.assert_allclose(loaded.predict_mean(pt), gp.predict_mean(pt), rtol=1e-12)
 
 
+def test_gp_predict_cov():
+    """Test GP.predict_cov symmetry, noise handling, and consistency with predict_var."""
+    X, y = generate_test_data(n_samples=25, d=2, seed=7)
+    noise = 1e-3
+    gp = GP(train_x=X, train_y=y, kernel=RBFKernel(noise=noise))
+    gp.fit(maxiter=100)
+
+    pts = jnp.array([[0.2, 0.3], [0.25, 0.35], [0.5, 0.5], [0.8, 0.7]])
+    cov_noisy = gp.predict_cov(pts, include_noise=True)
+    cov_latent = gp.predict_cov(pts, include_noise=False)
+    cov_std = gp.predict_cov(pts, include_noise=False, standardized=True)
+
+    assert cov_noisy.shape == (4, 4)
+    np.testing.assert_allclose(cov_latent, cov_latent.T, atol=1e-14)
+    np.testing.assert_allclose(jnp.diag(cov_noisy), gp.predict_var(pts), rtol=1e-10, atol=1e-12)
+    np.testing.assert_allclose(
+        cov_noisy - cov_latent,
+        noise * float(gp.y_std) ** 2 * jnp.eye(len(pts)),
+        rtol=1e-10,
+        atol=1e-12,
+    )
+    np.testing.assert_allclose(cov_latent, cov_std * float(gp.y_std) ** 2, rtol=1e-12)
+
+
+def test_gp_sample_function_realisations():
+    """Test correlated GP function realisations match posterior mean/cov and handle singular cov."""
+    X, y = generate_test_data(n_samples=20, d=2, seed=11)
+    gp = GP(train_x=X, train_y=y, kernel=RBFKernel(noise=1e-3))
+    gp.fit(maxiter=100)
+
+    pts = jnp.array([[0.15, 0.2], [0.2, 0.25], [0.5, 0.5], [0.85, 0.8]])
+    n_mc = 5000
+    draws = gp.sample_function_realisations(pts, n_realisations=n_mc, rng=np.random.default_rng(123))
+    assert draws.shape == (n_mc, 4)
+
+    expected_mean = np.asarray(gp.predict_mean(pts))
+    expected_cov = np.asarray(gp.predict_cov(pts, include_noise=False))
+    scale = np.sqrt(np.maximum(np.diag(expected_cov), 1e-12))
+    np.testing.assert_allclose(
+        draws.mean(axis=0),
+        expected_mean,
+        atol=float(5.0 * np.max(scale) / np.sqrt(n_mc) + 1e-4),
+    )
+    np.testing.assert_allclose(
+        np.cov(draws, rowvar=False),
+        expected_cov,
+        rtol=0.12,
+        atol=float(0.05 * np.max(np.abs(expected_cov)) + 1e-4),
+    )
+
+    # Singular covariance (duplicate points) yields identical values at duplicates
+    dup_pts = jnp.array([[0.25, 0.75], [0.25, 0.75], [0.75, 0.25]])
+    dup_draws = gp.sample_function_realisations(dup_pts, n_realisations=20, rng=np.random.default_rng(9))
+    np.testing.assert_allclose(dup_draws[:, 0], dup_draws[:, 1], atol=1e-10)
+
+
 def run_all_tests():
     """Run all GP tests."""
     print("\n" + "="*80)

@@ -497,3 +497,31 @@ def test_clf_gp_deferred_initialization_and_interfaces():
     assert gp_clf_init.train_y_clf.shape == (0, 1)
     gp_clf_init.update(X, y.flatten())
     assert gp_clf_init.npoints == 15
+
+
+def test_clf_gp_predict_cov_and_sample_realisations():
+    """ClassifierGP masks infeasible points to zero covariance and constant minus_inf realisations."""
+    set_global_seed(42)
+    X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2, seed=42)
+    gp_clf = ClassifierGP(
+        kernel=RBFKernel(noise=1e-4, lengthscale_prior="DSLP"),
+        classifier=SVMClassifier(gamma="scale", C=1e5),
+        train_x=X,
+        train_y=y,
+        clf_use_size=20,
+        clf_threshold=5.0,
+        gp_threshold=8.0,
+        minus_inf=-1e5,
+    )
+
+    pts = jnp.array([[0.48, 0.52], [0.52, 0.48], [0.02, 0.02]])
+    cov = gp_clf.predict_cov(pts, include_noise=False)
+    assert cov.shape == (3, 3)
+    assert float(cov[0, 0]) > 0.0 and float(cov[1, 1]) > 0.0
+    np.testing.assert_array_equal(np.asarray(cov[2, :]), 0.0)
+    np.testing.assert_array_equal(np.asarray(cov[:, 2]), 0.0)
+
+    draws = gp_clf.sample_function_realisations(pts, n_realisations=30, rng=np.random.default_rng(7))
+    assert draws.shape == (30, 3)
+    np.testing.assert_array_equal(draws[:, 2], gp_clf.minus_inf)
+    assert draws[:, 0].std() > 0.0

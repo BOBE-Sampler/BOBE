@@ -7,7 +7,8 @@ logging, timing, and other helper functions.
 
 # Import key utilities for easy access
 from .results import BOBEResults
-from .plot import BOBESummaryPlotter
+from .uncertainty import PosteriorEnsemble, compute_posterior_ensemble
+from .plot import BOBESummaryPlotter, plot_posterior_uncertainty
 from .core import (
     scale_to_unit, 
     scale_from_unit, 
@@ -22,8 +23,9 @@ from .seed import get_numpy_rng, get_jax_key, set_global_seed
 __all__ = [
     # Results management
     'BOBEResults',
-    # Plotting
-    'BOBESummaryPlotter',
+    # Plotting & posterior uncertainty
+    'BOBESummaryPlotter', 'plot_posterior_uncertainty',
+    'PosteriorEnsemble', 'compute_posterior_ensemble',
     # Core utilities
     'scale_to_unit', 'scale_from_unit',
     'renormalise_log_weights', 'resample_equal', 'is_cluster_environment', 'get_R',

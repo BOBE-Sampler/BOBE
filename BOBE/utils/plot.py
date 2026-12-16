@@ -4,22 +4,23 @@ Summary plotting module for BOBE runtime visualization.
 This module provides plotting utilities for analyzing BOBE runs, including
 evidence evolution, GP hyperparameters, timing information, and convergence
 diagnostics.
-
-Plotting functions do not modify global ``matplotlib.rcParams``, so any style
-configured by the user (e.g. ``seaborn.set_theme(...)`` or
-``plt.style.use(...)``) is respected automatically.
 """
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple, Union
 
+from getdist import MCSamples
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 
 from .log import get_logger
 from .results import BOBEResults
+from .uncertainty import PosteriorEnsemble, compute_posterior_ensemble
 
 log = get_logger("plot")
 
@@ -29,6 +30,422 @@ def _get_conv_field(entry: Any, field: str, default: Any = None) -> Any:
     if isinstance(entry, dict):
         return entry.get(field, default)
     return getattr(entry, field, default)
+
+
+def _format_latex_label(label: str) -> str:
+    """Wrap a parameter label in math delimiters if not already wrapped."""
+    if not (label.startswith("$") and label.endswith("$")):
+        return f"${label}$"
+    return label
+
+
+def _hpd_levels_on_grid(density: np.ndarray, levels: Sequence[float]) -> List[float]:
+    """Compute highest-posterior-density thresholds on a uniform 2D grid."""
+    flat = np.sort(density.ravel())[::-1]
+    total = float(flat.sum())
+    if total <= 0.0:
+        return [0.0 for _ in levels]
+    cdf = np.cumsum(flat) / total
+    thresholds = []
+    for lv in levels:
+        idx = min(int(np.searchsorted(cdf, lv)), len(flat) - 1)
+        thresholds.append(float(flat[idx]))
+    return thresholds
+
+
+def _weighted_quantiles(
+    values: np.ndarray, weights: np.ndarray, qs: Tuple[float, float]
+) -> Tuple[float, float]:
+    """Compute weighted lower/upper quantiles for a 1D sample array."""
+    order = np.argsort(values)
+    v = values[order]
+    cdf = np.cumsum(weights[order])
+    cdf /= cdf[-1]
+    return float(np.interp(qs[0], cdf, v)), float(np.interp(qs[1], cdf, v))
+
+
+def _evaluate_getdist_grids(
+    mc_samples: MCSamples,
+    param_names: Sequence[str],
+    grids_1d: List[np.ndarray],
+    grids_2d: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray]],
+    contour_levels: Sequence[float],
+) -> Tuple[List[np.ndarray], Dict[Tuple[int, int], np.ndarray], Dict[Tuple[int, int], List[float]]]:
+    """Evaluate 1D normalised KDEs and 2D KDEs + HPD thresholds from an ``MCSamples``."""
+    ndim = len(param_names)
+    p1_list: List[np.ndarray] = []
+    for i, name in enumerate(param_names):
+        d1 = mc_samples.get1DDensityGridData(name)
+        xg = grids_1d[i]
+        y = np.interp(xg, d1.x, d1.P, left=0.0, right=0.0)
+        area = np.trapezoid(y, xg)
+        if area > 0.0:
+            y = y / area
+        p1_list.append(y)
+
+    p2_dict: Dict[Tuple[int, int], np.ndarray] = {}
+    lvls_dict: Dict[Tuple[int, int], List[float]] = {}
+    for row in range(1, ndim):
+        for col in range(row):
+            d2 = mc_samples.get2DDensityGridData(param_names[col], param_names[row])
+            interp2d = RegularGridInterpolator(
+                (d2.y, d2.x), d2.P, bounds_error=False, fill_value=0.0
+            )
+            X, Y = grids_2d[(row, col)]
+            density = np.maximum(
+                interp2d(np.column_stack([Y.ravel(), X.ravel()])).reshape(X.shape),
+                0.0,
+            )
+            p2_dict[(row, col)] = density
+            lvls_dict[(row, col)] = _hpd_levels_on_grid(density, contour_levels)
+
+    return p1_list, p2_dict, lvls_dict
+
+
+def plot_posterior_uncertainty(
+    ensemble: PosteriorEnsemble,
+    *,
+    mode: Literal["bands", "spaghetti"] = "bands",
+    params: Optional[Sequence[str]] = None,
+    reference_samples: Optional[MCSamples] = None,
+    reference_label: str = "Reference",
+    show_averaged: bool = False,
+    scatter_training: bool = False,
+    contour_levels: Tuple[float, float] = (0.68, 0.95),
+    band_quantiles: Tuple[Tuple[float, float], Tuple[float, float]] = ((0.16, 0.84), (0.05, 0.95)),
+    n_spaghetti: int = 40,
+    grid_size_1d: int = 200,
+    grid_size_2d: int = 110,
+    smooth_scale_1D: float = 0.3,
+    smooth_scale_2D: float = 0.3,
+    param_limits: Optional[Dict[str, Tuple[float, float]]] = None,
+    figsize: Optional[Tuple[float, float]] = None,
+    save_path: Optional[Union[str, Path]] = None,
+) -> Tuple[plt.Figure, np.ndarray]:
+    """
+    Visualise GP-induced posterior uncertainty as a corner (triangle) plot.
+
+    Supports two visualisation modes built from a :class:`PosteriorEnsemble`:
+
+    - ``mode="bands"``: Shaded 1D marginal density ribbons (inner/outer
+      ``band_quantiles``) and 2D contour uncertainty bands (excursion
+      inclusion-probability annuli around each credible contour).
+    - ``mode="spaghetti"``: Translucent ensemble of individual GP-draw
+      1D marginals and 2D credible contours overlaid behind the GP mean.
+
+    Parameters
+    ----------
+    ensemble : PosteriorEnsemble
+        Reweighted posterior ensemble returned by
+        :func:`~BOBE.utils.uncertainty.compute_posterior_ensemble`.
+    mode : {'bands', 'spaghetti'}, optional
+        Visualisation mode. Default is ``'bands'``.
+    params : sequence of str, optional
+        Subset (and ordering) of ``ensemble.param_names`` to plot. Defaults to
+        all parameters in ``ensemble``.
+    reference_samples : MCSamples, optional
+        Optional GetDist ``MCSamples`` (e.g. MCMC reference) to overlay.
+    reference_label : str, optional
+        Legend label for ``reference_samples``. Default is ``'Reference'``.
+    show_averaged : bool, optional
+        Overlay the Bayesian posterior average (``ensemble.averaged_weights``).
+        Default is ``False``.
+    scatter_training : bool, optional
+        Scatter ``ensemble.train_x_phys`` on 2D panels. Default is ``False``.
+    contour_levels : tuple of float, optional
+        Credible mass levels for 2D contours (inner, outer). Default is ``(0.68, 0.95)``.
+    band_quantiles : tuple of (low, high) pairs, optional
+        Inner and outer quantile intervals for ``mode='bands'``. Default is
+        ``((0.16, 0.84), (0.05, 0.95))``.
+    n_spaghetti : int, optional
+        Maximum number of individual draw contours/curves drawn in
+        ``mode='spaghetti'``. Default is ``40``.
+    grid_size_1d : int, optional
+        Number of grid points per 1D marginal axis. Default is ``200``.
+    grid_size_2d : int, optional
+        Number of grid points per axis for 2D KDE evaluation. Default is ``110``.
+    smooth_scale_1D : float, optional
+        GetDist ``smooth_scale_1D`` setting shared across all draws. Default is ``0.3``.
+    smooth_scale_2D : float, optional
+        GetDist ``smooth_scale_2D`` setting shared across all draws. Default is ``0.3``.
+    param_limits : dict, optional
+        Optional per-parameter ``(low, high)`` axis limits.
+    figsize : tuple of float, optional
+        Explicit ``(width, height)`` in inches. Defaults to scaling with ``len(params)``.
+    save_path : str or Path, optional
+        Optional path to save the figure via ``fig.savefig``.
+
+    Returns
+    -------
+    (fig, axes) : tuple of (matplotlib.figure.Figure, np.ndarray)
+        The matplotlib figure and 2D array of axes of shape ``(D_plot, D_plot)``.
+    """
+    if mode not in ("bands", "spaghetti"):
+        raise ValueError(f"mode must be 'bands' or 'spaghetti', got {mode!r}")
+
+    if params is None:
+        plot_params = list(ensemble.param_names)
+    else:
+        plot_params = list(params)
+        unknown = [p for p in plot_params if p not in ensemble.param_names]
+        if unknown:
+            raise ValueError(f"Unknown parameter(s) in params: {unknown}")
+        if len(plot_params) == 0:
+            raise ValueError("params must contain at least one parameter.")
+
+    col_indices = [ensemble.param_names.index(p) for p in plot_params]
+    plot_labels = [ensemble.param_labels[i] for i in col_indices]
+    plot_bounds = ensemble.param_bounds[:, col_indices]
+    x_sub = ensemble.samples[:, col_indices]
+    ndim = len(plot_params)
+    n_draws = ensemble.n_draws
+
+    ref_sub = None
+    ref_weights = None
+    if reference_samples is not None:
+        ref_names = reference_samples.getParamNames().list()
+        missing = [p for p in plot_params if p not in ref_names]
+        if missing:
+            raise KeyError(f"reference_samples is missing parameters: {missing}")
+        ref_cols = [ref_names.index(p) for p in plot_params]
+        ref_sub = reference_samples.samples[:, ref_cols]
+        ref_weights = reference_samples.weights / np.sum(reference_samples.weights)
+
+    # Determine common per-parameter plot limits and evaluation grids
+    param_limits = param_limits or {}
+    limits: List[Tuple[float, float]] = []
+    grids_1d: List[np.ndarray] = []
+    for i, name in enumerate(plot_params):
+        if name in param_limits:
+            lo, hi = param_limits[name]
+        else:
+            b_lo, b_hi = _weighted_quantiles(x_sub[:, i], ensemble.base_weights, (0.002, 0.998))
+            if ref_sub is not None:
+                r_lo, r_hi = _weighted_quantiles(ref_sub[:, i], ref_weights, (0.002, 0.998))
+                lo, hi = min(b_lo, r_lo), max(b_hi, r_hi)
+            else:
+                lo, hi = b_lo, b_hi
+            pad = 0.18 * max(hi - lo, 1e-12)
+            lo = max(plot_bounds[0, i], lo - pad)
+            hi = min(plot_bounds[1, i], hi + pad)
+        limits.append((lo, hi))
+        grids_1d.append(np.linspace(lo, hi, grid_size_1d))
+
+    grids_2d: Dict[Tuple[int, int], Tuple[np.ndarray, np.ndarray]] = {}
+    for row in range(1, ndim):
+        for col in range(row):
+            xg = np.linspace(limits[col][0], limits[col][1], grid_size_2d)
+            yg = np.linspace(limits[row][0], limits[row][1], grid_size_2d)
+            grids_2d[(row, col)] = np.meshgrid(xg, yg, indexing="ij")
+
+    mc_settings = {"smooth_scale_1D": smooth_scale_1D, "smooth_scale_2D": smooth_scale_2D}
+
+    p1_mean, p2_mean, lvls_mean = _evaluate_getdist_grids(
+        ensemble.to_getdist_samples(params=plot_params, settings=mc_settings),
+        plot_params, grids_1d, grids_2d, contour_levels,
+    )
+
+    p1_avg = p2_avg = lvls_avg = None
+    if show_averaged:
+        p1_avg, p2_avg, lvls_avg = _evaluate_getdist_grids(
+            ensemble.to_getdist_samples(ensemble.averaged_weights, params=plot_params, settings=mc_settings),
+            plot_params, grids_1d, grids_2d, contour_levels,
+        )
+
+    p1_ref = p2_ref = lvls_ref = None
+    if reference_samples is not None:
+        p1_ref, p2_ref, lvls_ref = _evaluate_getdist_grids(
+            reference_samples, plot_params, grids_1d, grids_2d, contour_levels,
+        )
+
+    # Evaluate GP draws on the shared grids
+    p1_draws = [np.empty((n_draws, grid_size_1d)) for _ in range(ndim)]
+    n_spag_draw = min(n_spaghetti, n_draws)
+    pair_keys = [(r, c) for r in range(1, ndim) for c in range(r)]
+    if mode == "bands":
+        in_inner = {k: np.zeros((grid_size_2d, grid_size_2d), dtype=float) for k in pair_keys}
+        in_outer = {k: np.zeros((grid_size_2d, grid_size_2d), dtype=float) for k in pair_keys}
+        p2_draws = lvls_draws = None
+    else:
+        in_inner = in_outer = None
+        p2_draws = {k: np.empty((n_spag_draw, grid_size_2d, grid_size_2d)) for k in pair_keys}
+        lvls_draws = {k: np.empty((n_spag_draw, len(contour_levels))) for k in pair_keys}
+
+    n_eval = n_draws if mode == "bands" else n_spag_draw
+    for s in range(n_eval):
+        draw_mc = ensemble.to_getdist_samples(
+            ensemble.draw_weights[:, s], params=plot_params, settings=mc_settings
+        )
+        p1_s, p2_s, lvls_s = _evaluate_getdist_grids(
+            draw_mc, plot_params, grids_1d, grids_2d, contour_levels,
+        )
+        for i in range(ndim):
+            p1_draws[i][s] = p1_s[i]
+        for key in pair_keys:
+            if mode == "bands":
+                in_inner[key] += (p2_s[key] >= lvls_s[key][0]).astype(float)
+                in_outer[key] += (p2_s[key] >= lvls_s[key][1]).astype(float)
+            else:
+                p2_draws[key][s] = p2_s[key]
+                lvls_draws[key][s] = lvls_s[key]
+
+    if mode == "bands":
+        q_inner = {k: v / n_draws for k, v in in_inner.items()}
+        q_outer = {k: v / n_draws for k, v in in_outer.items()}
+
+    if figsize is None:
+        side = max(4.5, 2.2 * ndim)
+        figsize = (side, side)
+
+    fig, axes = plt.subplots(ndim, ndim, figsize=figsize, squeeze=False)
+    fig.subplots_adjust(hspace=0.08, wspace=0.08)
+
+    (inner_lo, inner_hi), (outer_lo, outer_hi) = band_quantiles
+    pct_inner_lbl = f"{int(round(100 * contour_levels[0]))}%"
+    pct_outer_lbl = f"{int(round(100 * contour_levels[1]))}%"
+
+    for row in range(ndim):
+        for col in range(ndim):
+            ax = axes[row, col]
+            if col > row:
+                ax.axis("off")
+                continue
+
+            if row == col:
+                xg = grids_1d[row]
+                if mode == "bands":
+                    lo_out, lo_in, hi_in, hi_out = np.percentile(
+                        p1_draws[row],
+                        [100 * outer_lo, 100 * inner_lo, 100 * inner_hi, 100 * outer_hi],
+                        axis=0,
+                    )
+                    ax.fill_between(xg, lo_out, hi_out, color="C0", alpha=0.20, lw=0)
+                    ax.fill_between(xg, lo_in, hi_in, color="C0", alpha=0.40, lw=0)
+                else:
+                    for s in range(n_spag_draw):
+                        ax.plot(xg, p1_draws[row][s], color="C0", lw=0.7, alpha=0.25)
+
+                ax.plot(xg, p1_mean[row], color="C0", lw=1.8)
+                if p1_avg is not None:
+                    ax.plot(xg, p1_avg[row], color="C1", lw=1.5, ls="--")
+                if p1_ref is not None:
+                    ax.plot(xg, p1_ref[row], color="k", lw=1.4)
+
+                ax.set_xlim(*limits[row])
+                ax.set_ylim(bottom=0)
+                ax.set_yticks([])
+                ax.xaxis.set_major_locator(MaxNLocator(4))
+                if row < ndim - 1:
+                    ax.set_xticklabels([])
+                else:
+                    ax.set_xlabel(_format_latex_label(plot_labels[col]))
+                    if ndim > 2:
+                        ax.tick_params(axis="x", labelrotation=35)
+            else:
+                X, Y = grids_2d[(row, col)]
+                if mode == "bands":
+                    qi = q_inner[(row, col)]
+                    qo = q_outer[(row, col)]
+                    ax.contourf(X, Y, qo, levels=[outer_hi, 1.01], colors=["C0"], alpha=0.10)
+                    ax.contourf(X, Y, qi, levels=[outer_hi, 1.01], colors=["C0"], alpha=0.14)
+                    ax.contourf(X, Y, qo, levels=[outer_lo, outer_hi], colors=["C0"], alpha=0.22)
+                    ax.contourf(X, Y, qo, levels=[inner_lo, inner_hi], colors=["C0"], alpha=0.30)
+                    ax.contourf(X, Y, qi, levels=[outer_lo, outer_hi], colors=["C0"], alpha=0.32)
+                    ax.contourf(X, Y, qi, levels=[inner_lo, inner_hi], colors=["C0"], alpha=0.45)
+                else:
+                    for s in range(n_spag_draw):
+                        ax.contour(
+                            X, Y, p2_draws[(row, col)][s],
+                            levels=sorted(lvls_draws[(row, col)][s]),
+                            colors=["C0"],
+                            linewidths=0.6,
+                            alpha=0.24,
+                        )
+
+                ax.contour(
+                    X, Y, p2_mean[(row, col)],
+                    levels=sorted(lvls_mean[(row, col)]),
+                    colors=["C0"],
+                    linewidths=1.5,
+                )
+                if p2_avg is not None:
+                    ax.contour(
+                        X, Y, p2_avg[(row, col)],
+                        levels=sorted(lvls_avg[(row, col)]),
+                        colors=["C1"],
+                        linewidths=1.35,
+                        linestyles="--",
+                    )
+                if p2_ref is not None:
+                    ax.contour(
+                        X, Y, p2_ref[(row, col)],
+                        levels=sorted(lvls_ref[(row, col)]),
+                        colors=["k"],
+                        linewidths=1.25,
+                    )
+                if scatter_training and ensemble.train_x_phys is not None:
+                    tp = ensemble.train_x_phys[:, col_indices]
+                    ax.scatter(tp[:, col], tp[:, row], s=12, color="C3", alpha=0.75, zorder=5)
+
+                ax.set_xlim(*limits[col])
+                ax.set_ylim(*limits[row])
+                ax.xaxis.set_major_locator(MaxNLocator(4))
+                ax.yaxis.set_major_locator(MaxNLocator(4))
+                if row < ndim - 1:
+                    ax.set_xticklabels([])
+                else:
+                    ax.set_xlabel(_format_latex_label(plot_labels[col]))
+                    if ndim > 2:
+                        ax.tick_params(axis="x", labelrotation=35)
+                if col > 0:
+                    ax.set_yticklabels([])
+                else:
+                    ax.set_ylabel(_format_latex_label(plot_labels[row]))
+
+    # Build legend
+    handles: List[Any] = [Line2D([0], [0], color="C0", lw=1.8, label="GP mean")]
+    if mode == "bands":
+        handles.append(
+            Patch(
+                facecolor="C0",
+                alpha=0.45,
+                label=f"{pct_inner_lbl} contour / 1D {int(round(100*inner_lo))}–{int(round(100*inner_hi))}% band",
+            )
+        )
+        handles.append(
+            Patch(
+                facecolor="C0",
+                alpha=0.22,
+                label=f"{pct_outer_lbl} contour / 1D {int(round(100*outer_lo))}–{int(round(100*outer_hi))}% band",
+            )
+        )
+    else:
+        handles.append(
+            Line2D([0], [0], color="C0", lw=1.0, alpha=0.5, label=f"GP draws ({n_spag_draw}/{n_draws})")
+        )
+    if show_averaged:
+        handles.append(Line2D([0], [0], color="C1", lw=1.5, ls="--", label="Posterior average"))
+    if reference_samples is not None:
+        handles.append(Line2D([0], [0], color="k", lw=1.4, label=reference_label))
+    if scatter_training and ensemble.train_x_phys is not None:
+        handles.append(
+            Line2D([0], [0], marker="o", color="w", markerfacecolor="C3", markersize=5.5, label="GP training pts")
+        )
+
+    if ndim == 1:
+        axes[0, 0].legend(handles=handles, frameon=False)
+    elif ndim == 2:
+        axes[0, 1].legend(handles=handles, loc="center left", frameon=False)
+    else:
+        fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.90, 0.88), frameon=False)
+
+    if save_path is not None:
+        save_path = Path(save_path)
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, bbox_inches="tight")
+        log.info(f"Saved posterior uncertainty plot to {save_path}")
+
+    return fig, axes
 
 
 class BOBESummaryPlotter:
@@ -62,9 +479,7 @@ class BOBESummaryPlotter:
 
     def _format_latex_label(self, label: str) -> str:
         """Wrap a parameter label in math delimiters if not already wrapped."""
-        if not (label.startswith("$") and label.endswith("$")):
-            return f"${label}$"
-        return label
+        return _format_latex_label(label)
 
     def _render_empty(self, ax: plt.Axes, message: str, title: Optional[str] = None) -> plt.Axes:
         """Display a centered placeholder message on an axes with no data."""
@@ -886,3 +1301,37 @@ class BOBESummaryPlotter:
         saved_paths.append(dashboard_path)
 
         return saved_paths
+
+    def plot_posterior_uncertainty(
+        self,
+        gp=None,
+        *,
+        ensemble: Optional[PosteriorEnsemble] = None,
+        n_draws: int = 100,
+        weight_threshold: float = 1e-10,
+        max_points: Optional[int] = None,
+        include_noise: bool = False,
+        rng: Optional[np.random.Generator] = None,
+        **plot_kwargs,
+    ) -> Tuple[plt.Figure, np.ndarray]:
+        """
+        Visualise GP-induced posterior uncertainty for ``self.results``.
+
+        Provide either a fitted surrogate ``gp`` (to compute a new
+        :class:`PosteriorEnsemble` on the fly) or a precomputed ``ensemble``.
+        Additional keyword arguments are forwarded to
+        :func:`plot_posterior_uncertainty`.
+        """
+        if ensemble is None:
+            if gp is None:
+                raise ValueError("Provide either `gp` or a precomputed `ensemble`.")
+            ensemble = compute_posterior_ensemble(
+                gp,
+                self.results,
+                n_draws=n_draws,
+                weight_threshold=weight_threshold,
+                max_points=max_points,
+                include_noise=include_noise,
+                rng=rng,
+            )
+        return plot_posterior_uncertainty(ensemble, **plot_kwargs)

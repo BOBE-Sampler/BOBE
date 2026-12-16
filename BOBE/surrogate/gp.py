@@ -387,6 +387,46 @@ class GP(Surrogate):
             return mean[0], var[0]
         return mean, var
 
+    def predict_cov(
+        self,
+        x,
+        *,
+        include_noise: bool = False,
+        standardized: bool = False,
+    ):
+        """
+        Predict the full GP posterior covariance matrix for a single point
+        ``(D,)`` or a batch ``(M, D)``.
+
+        Parameters
+        ----------
+        x : jnp.ndarray, shape (D,) or (M, D)
+            Evaluation points in unit-cube coordinates.
+        include_noise : bool, optional
+            If ``False`` (default), return the latent (epistemic) function
+            covariance. If ``True``, include observation noise on the diagonal.
+        standardized : bool, optional
+            If ``False`` (default), return physical covariance.
+            If ``True``, return standardised covariance.
+
+        Returns
+        -------
+        jnp.ndarray, shape (M, M)
+            Symmetric posterior covariance matrix (shape ``(1, 1)`` for 1D input).
+        """
+        x_2d = jnp.atleast_2d(jnp.asarray(x))
+        k22 = self.kernel.covariance(x_2d, x_2d, include_noise=include_noise)   # shape (M, M)
+        if self.train_x is not None and self.train_x.shape[0] > 0:
+            k12 = self.kernel.covariance(self.train_x, x_2d, include_noise=False)  # shape (N, M)
+            vv = solve_triangular(self.cholesky, k12, lower=True)                  # shape (N, M)
+            cov = k22 - vv.T @ vv
+        else:
+            cov = k22
+        cov = 0.5 * (cov + cov.T)
+        if not standardized:
+            cov = cov * self.y_std**2
+        return cov
+
     def update(self, new_x, new_y):
         """
         Add new training points, re-standardise targets, and recompute Cholesky factors.

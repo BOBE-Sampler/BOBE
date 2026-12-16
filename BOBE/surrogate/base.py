@@ -14,6 +14,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from ..utils.seed import get_numpy_rng
+
 SURROGATE_REGISTRY: Dict[str, type] = {}
 
 
@@ -122,6 +124,91 @@ class Surrogate(ABC):
         Defaults to ``self.predict(x, standardized=standardized)[1]``.
         """
         return self.predict(x, standardized=standardized)[1]
+
+    def predict_cov(
+        self,
+        x: jnp.ndarray,
+        *,
+        include_noise: bool = False,
+        standardized: bool = False,
+    ) -> jnp.ndarray:
+        """
+        Predict the full posterior covariance matrix at a point ``(D,)`` or
+        batch of points ``(M, D)`` in the unit cube.
+
+        Parameters
+        ----------
+        x : jnp.ndarray, shape (D,) or (M, D)
+            Evaluation points in unit-cube coordinates.
+        include_noise : bool, optional
+            If ``False`` (default), return the latent (epistemic) function
+            covariance. If ``True``, include observation noise on the diagonal.
+        standardized : bool, optional
+            If ``False`` (default), return covariance in physical
+            (unstandardised) units. If ``True``, return standardised covariance.
+
+        Returns
+        -------
+        jnp.ndarray, shape (M, M)
+            Symmetric posterior covariance matrix (shape ``(1, 1)`` for 1D input).
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement full posterior covariance prediction."
+        )
+
+    def sample_function_realisations(
+        self,
+        x: jnp.ndarray,
+        n_realisations: int = 1,
+        *,
+        include_noise: bool = False,
+        rng: Optional[np.random.Generator] = None,
+    ) -> np.ndarray:
+        """
+        Draw correlated function realisations from the surrogate posterior in
+        physical (unstandardised) space at points ``x`` in the unit cube.
+
+        Samples are drawn using an exact symmetric eigendecomposition of
+        :meth:`predict_cov` (clipping negative numerical round-off eigenvalues
+        to zero), which handles singular or near-singular covariance matrices
+        (e.g. duplicate points, noiseless training points, or infeasible
+        classifier regions) without adding artificial jitter.
+
+        Parameters
+        ----------
+        x : array-like, shape (D,) or (M, D)
+            Evaluation points in unit-cube coordinates.
+        n_realisations : int, optional
+            Number of correlated function realisations to draw. Default is ``1``.
+        include_noise : bool, optional
+            If ``False`` (default), sample realisations of the latent function.
+            If ``True``, include observation noise.
+        rng : numpy.random.Generator, optional
+            Random number generator. Defaults to BOBE's global NumPy RNG
+            (from :func:`~BOBE.utils.seed.get_numpy_rng`).
+
+        Returns
+        -------
+        np.ndarray
+            Function realisations with shape ``(n_realisations, M)`` for 2D input
+            ``(M, D)``, or ``(n_realisations,)`` for 1D input ``(D,)``.
+        """
+        if n_realisations < 1:
+            raise ValueError(f"n_realisations must be >= 1, got {n_realisations}")
+
+        mean = np.asarray(self.predict_mean(x))
+        single = mean.ndim == 0
+        mean_1d = np.atleast_1d(mean)
+
+        cov = np.asarray(self.predict_cov(x, include_noise=include_noise))
+        evals, evecs = np.linalg.eigh(0.5 * (cov + cov.T))
+        evals = np.clip(evals, 0.0, None)
+
+        np_rng = rng if rng is not None else get_numpy_rng()
+        z = np_rng.standard_normal((n_realisations, len(evals)))
+        draws = mean_1d[None, :] + (z * np.sqrt(evals)[None, :]) @ evecs.T
+
+        return draws[:, 0] if single else draws
 
     # --- Fantasy predictions for acquisition functions ---
 
