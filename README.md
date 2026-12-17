@@ -4,85 +4,17 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Documentation Status](https://readthedocs.org/projects/BOBE/badge/?version=latest)](https://BOBE.readthedocs.io/en/latest/?badge=latest)
 
-BOBE (Bayesian Optimization for Bayesian Evidence) is a high-performance package for performing Bayesian model comparison with expensive likelihood functions, developed for applications to cosmology. It uses Bayesian Optimization to train a Gaussian process surrogate for the expensive likelihood function and runs Nested sampling/MCMC on the surrogate instead of the underlying likelihood. Training the surrogate typically requires around ~100x fewer true likelihood evaluations compared to running Nested sampling/MCMC on the true likelihood, leading to significant speed-ups for slow (t>1s per evaluation) likelihoods. BOBE uses acquisition functions that minimise the integrated uncertainty of the surrogate, prioritising regions that matter the most for the evidence. The algorithm is explained in more detail in our [paper](https://arxiv.org/abs/2601.11150) and code documentation is available at [https://BOBE.readthedocs.io](https://BOBE.readthedocs.io).
+**BOBE** (Bayesian Optimization for Bayesian Evidence) is a JAX-powered package for efficient Bayesian model comparison and posterior inference with expensive likelihoods (`t > 1s` per evaluation). It trains a Gaussian process (GP) surrogate of the true posterior using Bayesian optimization, typically taking ~100x fewer likelihood evaluations compared to running nested sampling or MCMC on the true likelihood. BOBE also quantifies GP-induced uncertainty on both the evidence and parameter posteriors. See our [paper](https://arxiv.org/abs/2601.11150) for the algorithm and [https://BOBE.readthedocs.io](https://BOBE.readthedocs.io) for full documentation.
 
-Use BOBE if:
-
-- **Your likelihood function is expensive to evaluate (t~1s or more)**
-- **You need Bayesian evidence estimates and/or posterior samples efficiently**
-
-BOBE works best for problems with up to 15-20 parameters, although this can vary based on the specific problem and likelihood structure. 
-It has been tested to work well up to 30 dimensions for simple multivariate Gaussian likelihoods and up to 16 dimensions for cosmological likelihoods (LCDM + curvature) with the Planck Camspec likelihood.
-BOBE may not be necessary if your likelihood already evaluates in milliseconds, as the overhead of training the GP surrogate and running Bayesian optimization
-may not be worth the speedup. For such cases, there is generally no need to go beyond standard MCMC/nested sampling tools.
-
-For cosmological likelihoods with a large number of nuisance parameters (e.g. SPT, Planck-plik etc.) and a fast-slow parameter hierarchy, BOBE can work by focusing on the slow parameters and numerically marginalizing over the fast ones.
-We recommend you check out our related package [marg_fast_slow](https://github.com/BOBE-Sampler/marginalise_fast_slow) for more details and examples.
-
-
-BOBE is under active development, and we welcome bug reports, patches, feature requests, and other comments via the GitHub issue tracker.
-
+BOBE is best suited for expensive likelihoods with up to ~15–20 parameters (tested up to 30D on Gaussians and 16D on Planck Camspec cosmology - LCDM + curvature); for fast likelihoods, standard MCMC/nested sampling is usually sufficient. For cosmological likelihoods with many fast nuisance parameters (e.g. SPT, Planck-plik), see our companion package [marg_fast_slow](https://github.com/BOBE-Sampler/marginalise_fast_slow).
 
 ## Key Features
 
-- **Efficient Bayesian Evidence Estimation**: Train GP surrogates for expensive likelihoods and compute evidence and parameter posteriors
+- **Efficient Evidence & Posteriors**: Train GP surrogates with integrated-uncertainty acquisition functions to estimate log-evidence and posteriors 
 - **GP Uncertainty Quantification**: Propagate and visualise GP-induced uncertainty on both log-evidence and parameter posteriors
-- **Modular Surrogate & Sampler Architecture**: Compose `GP` or `ClassifierGP` surrogates with `RBFKernel` or half-integer `MaternKernel(n=...)`, `PrincipalAxesTransform` static/adaptive kernel rotation, feasibility classifiers (`EllipsoidClassifier`, `SVMClassifier`, `MLPClassifier`), and pluggable samplers (`DynestySampler`, `BlackjaxNSSampler`, `NessaiSampler`, `NUTSSampler`)
-- **JAX-Powered Performance**: Leverages JAX for automatic differentiation and JIT compilation
-- **MPI Parallelization**: Distribute likelihood evaluations and GP fitting across multiple processes
-- **Flexible Likelihood Interface**: Built-in support for cosmological likelihoods through [Cobaya](https://cobaya.readthedocs.io/en/latest/index.html) or your own custom Python functions
-
-## Requirements
-
-- Python >=3.11 and <3.14
-- JAX & JAXlib
-- NumPy & SciPy
-- NumPyro
-- Dynesty
-- scikit-learn
-- GetDist
-- Matplotlib & tqdm
-
-### Optional:
-- `cobaya` (for cosmological likelihoods, `BOBE[cobaya]`)
-- `mpi4py` (for MPI parallelization, `BOBE[mpi]`)
-- `equinox` and `optax` (for `MLPClassifier` and `optimizer='optax'`, `BOBE[nn]`)
-- `nessai` and `blackjax` (for `NessaiSampler` and `BlackjaxNSSampler`, `BOBE[samplers]`)
-
-See `pyproject.toml` and the [documentation](https://BOBE.readthedocs.io) for the full list of dependencies.
-
-## Installation
-
-### From Source (Recommended)
-
-BOBE is under active development and the PyPI release can lag behind the GitHub repository. Installing from source is recommended:
-
-```bash
-git clone https://github.com/BOBE-Sampler/BOBE.git
-cd BOBE
-pip install -e .
-```
-
-### Optional Dependencies
-
-BOBE has several optional extras for extended functionality (replace `-e '.[extra]'` with `'BOBE[extra]'` if installing from PyPI):
-
-- **Cosmology Suite**: Install with `pip install -e '.[cosmo]'`
-  - Installs Cobaya, needed for cosmological likelihoods (you will still need to download and install the data for some likelihoods — see the [Cobaya documentation](https://cobaya.readthedocs.io/en/latest/) for details).
-  - Also installs `mpi4py` (requires a system MPI implementation such as OpenMPI or MPICH) for parallel likelihood evaluation and GP fitting across multiple processes.
-- **Cobaya Only**: `pip install -e '.[cobaya]'`
-- **MPI Only**: `pip install -e '.[mpi]'`
-- **Neural Networks & Optax**: `pip install -e '.[nn]'`
-- **Additional Nested Samplers** (`nessai`, `blackjax`): `pip install -e '.[samplers]'`
-- **All Optional Dependencies**: `pip install -e '.[all]'`
-
-### From PyPI
-
-BOBE is also available on PyPI (note that releases there may lag behind `main` on GitHub):
-
-```bash
-pip install BOBE
-```
+- **Modular Architecture**: Compose `GP` or `ClassifierGP` surrogates (`RBFKernel`, `MaternKernel`, `PrincipalAxesTransform`), feasibility classifiers (`EllipsoidClassifier`, `SVMClassifier`, `MLPClassifier`), and samplers (`DynestySampler`, `BlackjaxNSSampler`, `NessaiSampler`, `NUTSSampler`)
+- **JAX & MPI Performance**: Automatic differentiation, JIT compilation, and MPI parallelization across likelihood evaluations and GP fits
+- **Flexible Likelihoods**: Built-in [Cobaya](https://cobaya.readthedocs.io/en/latest/index.html) interface for cosmology or any custom Python callable
 
 ## Quick Start
 
@@ -168,7 +100,45 @@ Full documentation is available at [https://BOBE.readthedocs.io](https://BOBE.re
 python your_chosen_example.py
 ```
 
-### MPI Parallelization
+## Installation
+
+### From Source (Recommended)
+
+BOBE is under active development and the PyPI release can lag behind the GitHub repository. Installing from source is recommended:
+
+```bash
+git clone https://github.com/BOBE-Sampler/BOBE.git
+cd BOBE
+pip install -e .
+```
+
+A separate conda environment or python virtual environment is recommended to avoid dependency conflicts.
+
+### From PyPI
+
+BOBE is also available on PyPI (note that releases there may lag behind `main` on GitHub):
+
+```bash
+pip install BOBE
+```
+
+
+## Requirements
+
+Core dependencies (installed automatically): Python >=3.11 and <3.14, JAX & JAXlib, NumPy, SciPy, NumPyro, Dynesty, scikit-learn, GetDist, Matplotlib, and tqdm. See `pyproject.toml` and the [documentation](https://BOBE.readthedocs.io) for exact version constraints.
+
+### Optional Dependencies
+
+Install optional extras with `pip install -e '.[extra]'` (or `pip install 'BOBE[extra]'` from PyPI):
+
+- **Cosmology Suite** (`cosmo`): Installs `cobaya` and `mpi4py` for cosmological likelihoods and MPI parallelization (cosmology data must be installed separately — see the [Cobaya documentation](https://cobaya.readthedocs.io/en/latest/); `mpi4py` requires a system MPI such as OpenMPI or MPICH).
+- **Cobaya Only** (`cobaya`): Installs `cobaya` for cosmological likelihoods.
+- **MPI Only** (`mpi`): Installs `mpi4py` for multi-process likelihood evaluation and GP fitting.
+- **Neural Networks & Optax** (`nn`): Installs `equinox` and `optax` for `MLPClassifier` and `optimizer='optax'`.
+- **Additional Nested Samplers** (`samplers`): Installs `nessai` and `blackjax` for `NessaiSampler` and `BlackjaxNSSampler`.
+- **All Optional Dependencies** (`all`): Installs all of the above.
+
+## MPI Parallelization
 
 For expensive likelihoods (evaluation time > 1 second), you can also use MPI to parallelize likelihood evaluations at points proposed by the batched acquisition function. Make sure you have mpi4py installed.
 
@@ -211,6 +181,8 @@ pip install .
 
 
 ## Support
+
+BOBE is under active development, and we welcome bug reports, patches, feature requests, and other comments via the GitHub issue tracker.
 
 - **Documentation**: [https://BOBE.readthedocs.io](https://BOBE.readthedocs.io)
 - **Issues**: [https://github.com/BOBE-Sampler/BOBE/issues](https://github.com/BOBE-Sampler/BOBE/issues)
