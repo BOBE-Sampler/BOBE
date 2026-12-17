@@ -64,6 +64,7 @@ the User Guide should have you covered.
    user guide/initialisation
    user guide/acquisition
    user guide/convergence
+   user guide/uncertainty
    user guide/advanced
 
 .. toctree::

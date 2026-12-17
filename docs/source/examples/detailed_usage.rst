@@ -29,7 +29,7 @@ By the end of this tutorial, you will understand:
 
 - How to define a likelihood function for BOBE
 - How to run the BOBE optimization loop
-- How to analyze and visualize the results
+- How to analyze and visualize the results, including GP-induced posterior uncertainty
 
 Setup and Imports
 ------------------
@@ -309,6 +309,74 @@ Let's create visualizations to compare the parameter samples from BOBE and Dynes
    
    Triangle plot comparing BOBE posterior samples (blue filled contours) with Dynesty reference samples (black contours). Red scatter points show the GP training data locations. The plot demonstrates excellent agreement between BOBE and the reference nested sampler across both parameters.
 
+Visualize GP Posterior Uncertainty
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Beyond the uncertainty on :math:`\log Z`, BOBE can propagate the GP surrogate's uncertainty onto the posterior itself using :func:`~BOBE.utils.uncertainty.compute_posterior_ensemble` and :func:`~BOBE.utils.plot.plot_posterior_uncertainty`.
+
+Under the hood, :func:`~BOBE.utils.uncertainty.compute_posterior_ensemble` draws correlated GP realisations :math:`f^{(s)} \sim \mathcal{GP}(\mu, \Sigma_{\mathrm{GP}})` via :meth:`~BOBE.surrogate.base.Surrogate.sample_function_realisations` and importance-reweights the baseline posterior samples by :math:`\exp(f^{(s)}(\theta) - \mu(\theta))`. Computing the :class:`~BOBE.utils.uncertainty.PosteriorEnsemble` once lets you inspect summary statistics and visualise the uncertainty without recomputing the GP covariance:
+
+.. code-block:: python
+
+       from BOBE.utils import compute_posterior_ensemble, plot_posterior_uncertainty
+
+       # Propagate GP uncertainty onto the posterior (accepts BOBEResults or a GetDist MCSamples)
+       ensemble = compute_posterior_ensemble(gp, results_manager, n_draws=100)
+
+       # Inspect importance-sampling ESS and per-parameter GP uncertainty
+       print(
+           f"IS ESS (median / min): "
+           f"{np.median(ensemble.ess_draws):.0f} / {ensemble.ess_draws.min():.0f} "
+           f"(baseline: {ensemble.ess_base:.0f})"
+       )
+       for name, stats in ensemble.summary().items():
+           print(
+               f"{name}: mean={stats['mean']:.4f} ± {stats['std']:.4f}, "
+               f"GP std(mean)/σ={100 * stats['gp_mean_std_frac']:.2f}%"
+           )
+
+       # 1. Contour uncertainty bands + 1D shaded ribbons
+       fig, axes = plot_posterior_uncertainty(
+           ensemble,
+           mode="bands",
+           reference_samples=reference_samples,
+           reference_label="Nested Sampler",
+           show_averaged=True,       # overlay Bayesian posterior average across GP draws
+           scatter_training=True,    # overlay GP training points on 2D panels
+           save_path=f"./results/{likelihood.name}_uncertainty_bands.pdf",
+       )
+
+       # 2. Spaghetti contour ensemble (individual correlated GP draws)
+       fig, axes = plot_posterior_uncertainty(
+           ensemble,
+           mode="spaghetti",
+           n_spaghetti=40,
+           reference_samples=reference_samples,
+           reference_label="Nested Sampler",
+           show_averaged=True,
+           scatter_training=True,
+           save_path=f"./results/{likelihood.name}_uncertainty_spaghetti.pdf",
+       )
+
+.. figure:: Himmelblau_uncertainty_midrun.svg
+   :align: center
+   :width: 72%
+
+   Mid-run GP posterior uncertainty (``mode="bands"``) on the Himmelblau function after 30 likelihood evaluations (:math:`\log Z = -3.21 \pm 0.11`). The 1D shaded ribbons (16–84% and 5–95%) and 2D contour uncertainty bands are visibly wider in sparsely sampled modes—most notably around the lower-left mode (:math:`x_2 < -2`) where only a few GP training points have been placed.
+
+.. figure:: Himmelblau_uncertainty_final.svg
+   :align: center
+   :width: 72%
+
+   Final converged GP posterior uncertainty (``mode="bands"``) after 134 likelihood evaluations (:math:`\log Z = -3.14 \pm 0.01`). Once BOBE has densely sampled all four modes, the GP-induced uncertainty bands collapse onto the GP mean and closely match the Dynesty reference contours.
+
+Key options and notes:
+
+- **Visualisation modes**: ``mode="bands"`` shades 1D density quantile ribbons (default 16–84% and 5–95%) and 2D contour excursion-probability bands around the 68% and 95% contours. In contrast, ``mode="spaghetti"`` directly plots contour level lines and 1D curves for the individual function draws from the GP to reveal correlated shifts.
+- **Direct GetDist input**: Pass any GetDist ``MCSamples`` (for example, loaded from disk with ``getdist.loadMCSamples("./results/Himmelblau")`` alongside ``Surrogate.load(...)``), and convert any ensemble view back to GetDist via ``ensemble.to_getdist_samples(ensemble.averaged_weights)``.
+- **Parameter subsets & styling**: Pass ``params=['x1', ...]`` to plot a subset of parameters in higher-dimensional runs. Plotting functions never overwrite global ``matplotlib.rcParams``, so any ``matplotlib`` or ``seaborn`` style configured in your script is used automatically.
+- **Summary plotter shortcut**: You can also call ``BOBESummaryPlotter(results_manager).plot_posterior_uncertainty(gp=gp, mode="bands")`` directly.
+
 Timing Analysis
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -389,7 +457,7 @@ This tutorial demonstrated the complete workflow for using BOBE on the Himmelbla
 1. **Problem Setup**: Defined a complicated 2D test function
 2. **BOBE Configuration**: Set up the BOBE sampler, runtime settings and run the sampler
 3. **Validation**: Compared against Dynesty to verify accuracy
-4. **Visualization**: Created triangle plots with GetDist showing GP training points and posterior samples
+4. **Visualization**: Created triangle plots with GetDist showing GP training points and posterior samples, and GP-induced posterior uncertainty.
 5. **Analysis**: Examined timing breakdown and acquisition function evolution
 
 Key takeaways:

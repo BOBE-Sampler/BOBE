@@ -43,6 +43,14 @@ Plotting and Visualization
    :undoc-members:
    :show-inheritance:
 
+Posterior Uncertainty
+---------------------
+
+.. automodule:: BOBE.utils.uncertainty
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Parallel Computing
 ------------------
 

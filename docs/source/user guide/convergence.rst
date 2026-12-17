@@ -41,17 +41,20 @@ conditions simultaneously:
 Both conditions must hold for ``convergence_n_iters`` (default ``1``) consecutive checks to
 declare convergence and terminate the loop.
 
-Estimating GP-Induced ``logZ`` Uncertainty (``logz_err_method``)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Estimating GP-Induced ``logZ`` Uncertainty
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``logz_err_method`` argument on :class:`~BOBE.samplers.NestedSampler` instances (e.g.
-``DynestySampler(logz_err_method='mean_std')``) selects how GP uncertainty is propagated into
-``logz_dict['std']``, ``'upper'``, and ``'lower'``:
+During nested sampling, GP uncertainty is propagated into ``logz_dict['std']``, ``'upper'``, and
+``'lower'`` using the conservative ``mean_std`` estimate: the mean pointwise GP predictive standard
+deviation across up to 512 equal-weighted posterior samples (``upper = mean + std``,
+``lower = mean - std``).
 
-* ``'mean_std'`` (default): Mean GP predictive standard deviation across up to 512 equal-weighted
-  posterior samples from nested sampling (``upper = mean + std``, ``lower = mean - std``).
-* ``'integral'``: Integrates ``logl ± std`` and the second-order variance integrand across all
-  nested-sampling points via :func:`~BOBE.samplers.compute_integrals`.
+For post-hoc analysis accounting for spatial GP correlations across the posterior, use
+:func:`~BOBE.utils.uncertainty.compute_posterior_ensemble`, which populates ``logz_std`` and
+``logz_var`` via either the full covariance integral
+:math:`\mathrm{Var}(\log Z) \approx \mathbf{w}^\top \Sigma_{\mathrm{GP}} \mathbf{w}`
+(``logz_method='covariance'``) or the correlated GP function draws (``logz_method='draws'``).
+See :doc:`uncertainty` for a full discussion of GP-induced evidence and posterior uncertainty.
 
 Final Posterior Samples
 ~~~~~~~~~~~~~~~~~~~~~~~
