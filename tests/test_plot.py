@@ -15,6 +15,7 @@ from BOBE.utils import (
     PosteriorEnsemble,
     compute_posterior_ensemble,
     plot_posterior_uncertainty,
+    scale_to_unit,
 )
 
 
@@ -150,6 +151,20 @@ def test_compute_posterior_ensemble(tmp_path):
     summary = ens.summary()
     assert set(summary.keys()) == {"x1", "x2"}
     assert summary["x1"]["gp_mean_std"] >= 0.0
+
+    # Full-covariance logZ uncertainty (default) vs GP-draws logZ uncertainty
+    u = scale_to_unit(ens.samples, ens.param_bounds)
+    cov = np.asarray(gp.predict_cov(u, include_noise=False))
+    expected_var = float(ens.base_weights @ cov @ ens.base_weights)
+    np.testing.assert_allclose(ens.logz_var, expected_var)
+    np.testing.assert_allclose(ens.logz_std, np.sqrt(expected_var))
+    assert ens.logz_var > float(np.sum((ens.base_weights ** 2) * np.diag(cov)))
+
+    ens_draws = compute_posterior_ensemble(
+        gp, res, n_draws=25, logz_method="draws", rng=np.random.default_rng(42)
+    )
+    np.testing.assert_allclose(ens_draws.logz_std, np.std(ens_draws.delta_logz))
+    np.testing.assert_allclose(ens_draws.logz_var, np.var(ens_draws.delta_logz))
 
 
 def test_plot_posterior_uncertainty_modes_and_plotter(tmp_path):

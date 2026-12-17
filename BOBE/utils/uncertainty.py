@@ -1,8 +1,9 @@
 """
-Posterior uncertainty propagation for BOBE surrogates.
+Posterior and evidence uncertainty propagation for BOBE surrogates.
 
 Propagates GP surrogate uncertainty onto posterior samples using exact
-correlated function realisations and importance reweighting.
+correlated function realisations and importance reweighting, and computes
+full-covariance log-evidence uncertainty.
 """
 
 from dataclasses import dataclass
@@ -43,6 +44,11 @@ class PosteriorEnsemble:
     delta_logz : np.ndarray, shape (S,)
         Correlated log-evidence shift ``log(sum_i w_i exp(delta_f_i^(s)))``
         for each GP draw relative to the baseline GP mean.
+    logz_std : float
+        GP-induced log-evidence standard deviation estimated according to
+        ``logz_method`` (``'covariance'`` or ``'draws'``).
+    logz_var : float
+        GP-induced log-evidence variance (``logz_std ** 2``).
     param_names : list of str
         Parameter names matching the columns of ``samples``.
     param_labels : list of str
@@ -60,6 +66,8 @@ class PosteriorEnsemble:
     ess_base: float
     ess_draws: np.ndarray
     delta_logz: np.ndarray
+    logz_std: float
+    logz_var: float
     param_names: List[str]
     param_labels: List[str]
     param_bounds: np.ndarray
@@ -209,6 +217,7 @@ def compute_posterior_ensemble(
     weight_threshold: float = 1e-10,
     max_points: Optional[int] = None,
     include_noise: bool = False,
+    logz_method: str = "covariance",
     rng: Optional[np.random.Generator] = None,
 ) -> PosteriorEnsemble:
     """
@@ -244,6 +253,14 @@ def compute_posterior_ensemble(
     include_noise : bool, optional
         Whether to include observation noise in the GP realisations. Default
         is ``False`` (latent epistemic GP uncertainty).
+    logz_method : {'covariance', 'draws'}, optional
+        Method used to populate ``logz_std`` and ``logz_var`` on the returned
+        :class:`PosteriorEnsemble`:
+
+        - ``'covariance'`` (default): analytical first-order full-covariance
+          integral ``Var(logZ) = w^T Sigma_GP w`` via ``gp.predict_cov``.
+        - ``'draws'``: empirical variance/std of the nonlinear GP-draw shifts
+          ``delta_logz``.
     rng : numpy.random.Generator, optional
         Random number generator. Defaults to BOBE's global NumPy RNG.
 
@@ -254,13 +271,17 @@ def compute_posterior_ensemble(
     """
     if n_draws < 1:
         raise ValueError(f"n_draws must be >= 1, got {n_draws}")
+    if logz_method not in ("covariance", "draws"):
+        raise ValueError(
+            f"logz_method must be 'covariance' or 'draws', got {logz_method!r}"
+        )
 
     samples, weights, param_names, param_labels, bounds = _unpack_samples_source(
         results, param_bounds=param_bounds
     )
     total_w = np.sum(weights)
     if total_w <= 0.0 or not np.isfinite(total_w):
-        raise ValueError("results.final_weights must have a finite positive sum.")
+        raise ValueError("results weights must have a finite positive sum.")
     weights = weights / total_w
 
     mask = weights > weight_threshold
@@ -299,6 +320,14 @@ def compute_posterior_ensemble(
     draw_weights = np.exp(log_w - delta_logz[None, :])
     draw_weights /= draw_weights.sum(axis=0, keepdims=True)
 
+    if logz_method == "covariance":
+        cov = np.asarray(gp.predict_cov(u, include_noise=include_noise))
+        logz_var = float(np.maximum(w_base @ cov @ w_base, 0.0))
+        logz_std = float(np.sqrt(logz_var))
+    else:
+        logz_var = float(np.var(delta_logz))
+        logz_std = float(np.sqrt(logz_var))
+
     ess_draws = 1.0 / np.sum(draw_weights ** 2, axis=0)
     averaged_weights = draw_weights.mean(axis=1)
     averaged_weights /= np.sum(averaged_weights)
@@ -309,6 +338,7 @@ def compute_posterior_ensemble(
 
     log.info(
         f"Computed posterior ensemble: M={len(x_phys)} pts, S={n_draws} draws, "
+        f"logZ std={logz_std:.5f} ({logz_method}), "
         f"IS ESS median={np.median(ess_draws):.1f} / min={ess_draws.min():.1f} "
         f"(baseline ESS={ess_base:.1f})"
     )
@@ -321,6 +351,8 @@ def compute_posterior_ensemble(
         ess_base=ess_base,
         ess_draws=ess_draws,
         delta_logz=delta_logz,
+        logz_std=logz_std,
+        logz_var=logz_var,
         param_names=param_names,
         param_labels=param_labels,
         param_bounds=bounds,
