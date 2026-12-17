@@ -18,7 +18,7 @@ from ._blackjax_ns import BlackjaxNSSampler
 from ._dynesty import DynestySampler
 from ._nessai import NessaiSampler
 from ._nuts import NUTSSampler
-from .base import MCMCSampler, NestedSampler, build_surrogate_loglike, compute_integrals
+from .base import MCMCSampler, NestedSampler, build_surrogate_loglike
 
 __all__ = [
     "NestedSampler",
@@ -28,5 +28,4 @@ __all__ = [
     "MCMCSampler",
     "NUTSSampler",
     "build_surrogate_loglike",
-    "compute_integrals",
 ]

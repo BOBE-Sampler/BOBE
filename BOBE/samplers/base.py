@@ -7,7 +7,6 @@ All samplers operate purely in the GP unit hypercube ``[0, 1]^ndim``
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-import math
 import time
 from typing import Any, Callable, Dict, Optional, Tuple
 
@@ -21,20 +20,6 @@ from ..utils.log import get_logger
 from ..utils.seed import get_new_jax_key, get_numpy_rng
 
 log = get_logger("sampler")
-
-
-# helper function taken from dynesty
-def compute_integrals(logl, logvol, reweight=None, squared=False):
-    """Trapezoidal nested-sampling evidence integral over ``(logl, logvol)``."""
-    loglstar_pad = np.concatenate([[-1.0e300], logl])
-    dlogvol = np.diff(logvol, prepend=0)
-    logdvol = logvol - dlogvol + np.log1p(-np.exp(dlogvol))
-    if squared:
-        logdvol = 2 * logdvol
-    saved_logwt = np.logaddexp(loglstar_pad[1:], loglstar_pad[:-1]) + logdvol + math.log(0.5)
-    if reweight is not None:
-        saved_logwt = saved_logwt + reweight
-    return np.logaddexp.accumulate(saved_logwt)
 
 
 def build_surrogate_loglike(
@@ -73,60 +58,32 @@ def build_surrogate_loglike(
 def _compute_gp_logz_dict(
     gp: Surrogate,
     *,
-    x: np.ndarray,
-    logl: np.ndarray,
     eq_x: np.ndarray,
     mean_logz: float,
     dlogz_sampler: float,
-    logz_err_method: str,
-    logvol: Optional[np.ndarray] = None,
+    max_nsamples: int = 512,
 ) -> Dict[str, float]:
-    """Compute ``logz_dict`` including GP-induced predictive uncertainty."""
-    if logz_err_method not in ("mean_std", "integral"):
-        raise ValueError(
-            f"logz_err_method must be 'mean_std' or 'integral', got {logz_err_method!r}"
-        )
-
+    """Compute ``logz_dict`` using mean pointwise GP predictive std across
+    up to ``max_nsamples`` equal-weighted posterior samples.
+    """
     mean = float(mean_logz)
     logz_err = float(dlogz_sampler)
 
-    if logz_err_method == "mean_std":
-        n_std = min(512, len(eq_x))
-        if n_std == 0:
-            mean_gp_std = float("nan")
-        else:
-            gp_var = np.asarray(gp.predict_var(jnp.asarray(eq_x[:n_std])))
-            mean_gp_std = float(np.mean(np.sqrt(np.clip(gp_var, 1e-12, None))))
-        return {
-            "mean": mean,
-            "dlogz_sampler": logz_err,
-            "upper": mean + mean_gp_std,
-            "lower": mean - mean_gp_std,
-            "var": mean_gp_std ** 2,
-            "std": mean_gp_std,
-        }
+    n_std = min(max_nsamples, len(eq_x))
+    if n_std == 0:
+        std_logz = float("nan")
+    else:
+        gp_var = np.asarray(gp.predict_var(eq_x[:n_std]))
+        std_logz = float(np.mean(np.sqrt(np.clip(gp_var, 1e-12, None))))
+    var_logz = std_logz ** 2
 
-    if logvol is None:
-        raise ValueError(
-            "logz_err_method='integral' requires logvol, which is unavailable "
-            "for this sampler configuration. Use logz_err_method='mean_std'."
-        )
-
-    var = np.asarray(jax.lax.map(gp.predict_var, jnp.asarray(x), batch_size=256))
-    std = np.sqrt(np.clip(var, 1e-12, None))
-    upper = compute_integrals(logl=logl + std, logvol=logvol)
-    lower = compute_integrals(logl=logl - std, logvol=logvol)
-
-    varintegrand = 2 * logl + np.log(np.clip(var, 1e-12, 1e12))
-    log_var_delta = compute_integrals(logl=varintegrand, logvol=logvol, squared=True)[-1]
-    var_logz = float(np.exp(np.clip(log_var_delta - 2 * mean, -100.0, 100.0)))
     return {
         "mean": mean,
         "dlogz_sampler": logz_err,
-        "upper": float(upper[-1]),
-        "lower": float(lower[-1]),
+        "upper": mean + std_logz,
+        "lower": mean - std_logz,
         "var": var_logz,
-        "std": float(2.0 * np.sqrt(var_logz)),
+        "std": std_logz,
     }
 
 
@@ -146,11 +103,12 @@ class NestedSampler(ABC):
         ``max(500, 40 * ndim)``.
     dlogz : float, optional
         Log-evidence stopping tolerance. Default is ``0.05``.
-    logz_err_method : {'mean_std', 'integral'}, optional
-        GP-induced ``logZ`` uncertainty estimator. Default is ``'mean_std'``.
     smooth_infeasible : bool, optional
         Replace flat ``ClassifierGP`` infeasible plateaus with a deterministic
         quadratic funnel toward the best GP training point. Default is ``True``.
+    max_nsamples_logz_err : int, optional
+        Maximum number of equal-weighted posterior samples used to estimate the
+        GP-induced ``logZ`` uncertainty. Default is ``512``.
     """
 
     name: str = "nested_sampler"
@@ -160,19 +118,19 @@ class NestedSampler(ABC):
         *,
         nlive: Optional[int] = None,
         dlogz: float = 0.05,
-        logz_err_method: str = "mean_std",
         smooth_infeasible: bool = True,
+        max_nsamples_logz_err: int = 512,
     ) -> None:
         if dlogz <= 0.0:
             raise ValueError(f"dlogz must be > 0, got {dlogz}")
-        if logz_err_method not in ("mean_std", "integral"):
+        if max_nsamples_logz_err < 1:
             raise ValueError(
-                f"logz_err_method must be 'mean_std' or 'integral', got {logz_err_method!r}"
+                f"max_nsamples_logz_err must be >= 1, got {max_nsamples_logz_err}"
             )
         self.nlive = nlive
         self.dlogz = float(dlogz)
-        self.logz_err_method = logz_err_method
         self.smooth_infeasible = smooth_infeasible
+        self.max_nsamples_logz_err = int(max_nsamples_logz_err)
         self.reset()
 
     def reset(self) -> None:
@@ -237,13 +195,10 @@ class NestedSampler(ABC):
         )
         logz_dict = _compute_gp_logz_dict(
             gp,
-            x=x,
-            logl=logl,
             eq_x=eq_x,
             mean_logz=mean_logz,
             dlogz_sampler=dlogz_sampler,
-            logz_err_method=self.logz_err_method,
-            logvol=raw.get("logvol"),
+            max_nsamples=self.max_nsamples_logz_err,
         )
 
         sum_w2 = float(np.sum(weights ** 2))
