@@ -223,7 +223,6 @@ class BOBE:
         self.results_manager.settings['gp_class'] = type(self.gp).__name__
         self.results_manager.settings['use_clf'] = isinstance(self.gp, ClassifierMixin)
         self.results_manager.settings['nested_sampler'] = self.nested_sampler.name
-        self.results_manager.settings['logz_err_method'] = self.nested_sampler.logz_err_method
         self.results_manager.settings['mcmc_sampler'] = self.mcmc_sampler.name
         self.results_manager.settings['mcmc_reweight'] = self.mcmc_sampler.reweight
         if isinstance(self.gp, ClassifierMixin) and 'Classifier Training' not in self.results_manager.phase_times:

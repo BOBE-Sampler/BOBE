@@ -42,23 +42,22 @@ def _make_clf_gp(seed=0, n=40, ndim=2):
     )
 
 
-def _make_nested_sampler(backend, nlive=150, dlogz=0.2, logz_err_method="mean_std"):
+def _make_nested_sampler(backend, nlive=150, dlogz=0.2):
     if backend == "dynesty":
         return DynestySampler(
             nlive=nlive, dlogz=dlogz, maxcall=20_000,
-            print_progress=False, logz_err_method=logz_err_method,
+            print_progress=False,
         )
     if backend == "blackjax_ns":
         pytest.importorskip("blackjax.ns.nss")
         return BlackjaxNSSampler(
             nlive=nlive, num_delete=nlive // 4, num_inner_steps=20,
-            dlogz=dlogz, seed=10, logz_err_method=logz_err_method,
+            dlogz=dlogz, seed=10,
         )
     if backend == "nessai":
         pytest.importorskip("nessai")
         return NessaiSampler(
             nlive=nlive, dlogz=dlogz, n_batch=128, seed=10,
-            logz_err_method=logz_err_method,
         )
     raise ValueError(backend)
 
@@ -76,7 +75,7 @@ def _assert_nested_outputs(samples, logz, ok, ndim=2):
 
 
 @pytest.mark.parametrize("backend", ["dynesty", "blackjax_ns", "nessai"])
-def test_nested_sampler_gp_and_logz_err_methods(backend):
+def test_nested_sampler_gp(backend):
     gp = _make_gp(seed=1)
     samples, logz, ok = _make_nested_sampler(backend).run(
         gp, rng=np.random.default_rng(10), rng_key=jax.random.PRNGKey(10)
@@ -84,13 +83,8 @@ def test_nested_sampler_gp_and_logz_err_methods(backend):
     _assert_nested_outputs(samples, logz, ok)
     assert samples["diagnostics"]["sampler"] == backend
     assert np.isclose(logz["upper"] - logz["mean"], logz["std"])
+    assert np.isclose(logz["mean"] - logz["lower"], logz["std"])
     assert np.isclose(logz["var"], logz["std"] ** 2)
-
-    if backend in ("dynesty", "blackjax_ns"):
-        _, logz_int, ok_int = _make_nested_sampler(backend, logz_err_method="integral").run(
-            gp, rng=np.random.default_rng(11), rng_key=jax.random.PRNGKey(11)
-        )
-        assert ok_int and np.isfinite(logz_int["std"]) and logz_int["upper"] >= logz_int["lower"]
 
 
 @pytest.mark.parametrize("backend", ["dynesty", "blackjax_ns", "nessai"])

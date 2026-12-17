@@ -12,4 +12,5 @@ In-depth guides to configuring and running BOBE.
    initialisation
    acquisition
    convergence
+   uncertainty
    advanced

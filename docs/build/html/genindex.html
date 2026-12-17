@@ -56,6 +56,7 @@
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/initialisation.html">Initialization Strategies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/acquisition.html">Acquisition Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/convergence.html">Convergence Criteria</a></li>
+<li class="toctree-l1"><a class="reference internal" href="user%20guide/uncertainty.html">Understanding BOBE Uncertainty</a></li>
 <li class="toctree-l1"><a class="reference internal" href="user%20guide/advanced.html">Advanced Topics</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
@@ -254,7 +255,11 @@
 </li>
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.__init__">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
+        <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.__init__">(BOBE.utils.PosteriorEnsemble method)</a>
+</li>
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.__init__">(BOBE.utils.results.BOBEResults method)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.__init__">(BOBE.utils.uncertainty.PosteriorEnsemble method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -267,14 +272,20 @@
 </li>
       <li><a href="glossary.html#term-Acquisition-Function"><strong>Acquisition Function</strong></a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction">AcquisitionFunction (class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction">[1]</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.PrincipalAxesTransform.adaptive">adaptive (BOBE.PrincipalAxesTransform property)</a>
 
       <ul>
         <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.adaptive">(BOBE.transforms.PrincipalAxesTransform property)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.adaptive">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.averaged_weights">averaged_weights (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id14">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.averaged_weights">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id3">[1]</a>
 </li>
       </ul></li>
   </ul></td>
@@ -283,6 +294,12 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.base_weights">base_weights (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id12">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.base_weights">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id1">[1]</a>
+</li>
+      </ul></li>
       <li><a href="glossary.html#term-Bayesian-Evidence"><strong>Bayesian Evidence</strong></a>
 </li>
       <li><a href="glossary.html#term-Bayesian-Optimization"><strong>Bayesian Optimization</strong></a>
@@ -454,6 +471,13 @@
         <li><a href="api/utils.html#module-BOBE.utils.seed">module</a>
 </li>
       </ul></li>
+      <li>
+    BOBE.utils.uncertainty
+
+      <ul>
+        <li><a href="api/utils.html#module-BOBE.utils.uncertainty">module</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBEResults">BOBEResults (class in BOBE)</a>
 
       <ul>
@@ -592,8 +616,12 @@
         <li><a href="BOBE.html#BOBE.likelihood.CobayaLikelihood">(class in BOBE.likelihood)</a>, <a href="api/likelihood.html#BOBE.likelihood.CobayaLikelihood">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.samplers.compute_integrals">compute_integrals() (in module BOBE.samplers)</a>, <a href="api/samplers.html#BOBE.samplers.compute_integrals">[1]</a>
+      <li><a href="BOBE.html#BOBE.utils.compute_posterior_ensemble">compute_posterior_ensemble() (in module BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.compute_posterior_ensemble">(in module BOBE.utils.uncertainty)</a>
 </li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.condition_fantasy_cache">condition_fantasy_cache() (BOBE.GP method)</a>
 
       <ul>
@@ -644,8 +672,6 @@
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.create_summary_dashboard">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
-      <li><a href="api/utils.html#BOBE.utils.plot.create_summary_plots">create_summary_plots() (in module BOBE.utils.plot)</a>
-</li>
   </ul></td>
 </tr></table>
 
@@ -672,6 +698,12 @@
         <li><a href="BOBE.html#BOBE.EI.default_n_restarts">(BOBE.EI attribute)</a>
 </li>
       </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.delta_logz">delta_logz (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id17">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.delta_logz">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id6">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.Kernel.diagonal">diagonal() (BOBE.Kernel method)</a>
@@ -684,6 +716,12 @@
       </ul></li>
       <li><a href="glossary.html#term-Dimensionality-Scaled-Log-Normal-Prior-DSLP"><strong>Dimensionality-Scaled Log-Normal Prior (DSLP)</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.draw_weights">draw_weights (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id13">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.draw_weights">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id2">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.kernels.DummyDistribution">DummyDistribution (class in BOBE.kernels)</a>
 
       <ul>
@@ -726,8 +764,20 @@
       </ul></li>
       <li><a href="api/utils.html#BOBE.utils.seed.ensure_reproducibility">ensure_reproducibility() (in module BOBE.utils.seed)</a>
 </li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.ess_base">ess_base (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id15">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.ess_base">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id4">[1]</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.ess_draws">ess_draws (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id16">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.ess_draws">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id5">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.bo.BOBE.evaluate_likelihood">evaluate_likelihood() (BOBE.bo.BOBE method)</a>, <a href="api/core.html#BOBE.bo.BOBE.evaluate_likelihood">[1]</a>
 
       <ul>
@@ -956,8 +1006,6 @@
       </ul></li>
       <li><a href="BOBE.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points">get_cobaya_initial_points() (BOBE.pool.MPI_Pool method)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.get_cobaya_initial_points">[1]</a>
 </li>
-      <li><a href="api/utils.html#BOBE.utils.plot.get_data_format_examples">get_data_format_examples() (in module BOBE.utils.plot)</a>
-</li>
       <li><a href="BOBE.html#BOBE.get_dimension_based_defaults">get_dimension_based_defaults() (in module BOBE)</a>
 
       <ul>
@@ -1038,8 +1086,6 @@
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.get_last_iteration">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.get_logger">get_logger() (in module BOBE)</a>
 
       <ul>
@@ -1048,6 +1094,8 @@
         <li><a href="api/utils.html#BOBE.utils.log.get_logger">(in module BOBE.utils.log)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.acquisition.get_mc_points">get_mc_points() (in module BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.get_mc_points">[1]</a>
 </li>
       <li><a href="api/utils.html#BOBE.utils.seed.get_new_jax_key">get_new_jax_key() (in module BOBE.utils.seed)</a>
@@ -1332,8 +1380,6 @@
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.load_checkpoint">(BOBE.utils.results.BOBEResults method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.BOBEResults.load_results">load_results() (BOBE.BOBEResults class method)</a>
 
       <ul>
@@ -1342,6 +1388,8 @@
         <li><a href="api/utils.html#BOBE.utils.results.BOBEResults.load_results">(BOBE.utils.results.BOBEResults class method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="glossary.html#term-Log-Evidence"><strong>Log Evidence</strong></a>
 </li>
       <li><a href="glossary.html#term-Log-Expected-Improvement-LogEI"><strong>Log Expected Improvement (LogEI)</strong></a>
@@ -1364,6 +1412,18 @@
 
       <ul>
         <li><a href="BOBE.html#BOBE.acquisition.LogEI">(class in BOBE.acquisition)</a>, <a href="api/acquisition.html#BOBE.acquisition.LogEI">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.logz_std">logz_std (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id18">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.logz_std">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id7">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.logz_var">logz_var (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id19">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.logz_var">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id8">[1]</a>
 </li>
       </ul></li>
   </ul></td>
@@ -1450,6 +1510,8 @@
 </li>
         <li><a href="api/utils.html#module-BOBE.utils.seed">BOBE.utils.seed</a>
 </li>
+        <li><a href="api/utils.html#module-BOBE.utils.uncertainty">BOBE.utils.uncertainty</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -1461,6 +1523,12 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.n_draws">n_draws (BOBE.utils.PosteriorEnsemble property)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.n_draws">(BOBE.utils.uncertainty.PosteriorEnsemble property)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.acquisition.AcquisitionFunction.name">name (BOBE.acquisition.AcquisitionFunction attribute)</a>, <a href="BOBE.html#id0">[1]</a>, <a href="api/acquisition.html#BOBE.acquisition.AcquisitionFunction.name">[2]</a>, <a href="api/acquisition.html#id0">[3]</a>
 
       <ul>
@@ -1519,6 +1587,10 @@
         <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.ndim">(BOBE.surrogate.base.Surrogate attribute)</a>
 </li>
         <li><a href="BOBE.html#BOBE.surrogate.Surrogate.ndim">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.ndim">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.ndim">(BOBE.utils.PosteriorEnsemble property)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.ndim">(BOBE.utils.uncertainty.PosteriorEnsemble property)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.GP.neg_mll">neg_mll() (BOBE.GP method)</a>
@@ -1595,6 +1667,24 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.param_bounds">param_bounds (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id22">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.param_bounds">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id11">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.param_labels">param_labels (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id21">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.param_labels">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id10">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.param_names">param_names (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id20">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.param_names">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id9">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_acquisition_evolution">plot_acquisition_evolution() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
@@ -1627,20 +1717,6 @@
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_evidence_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.utils.plot_final_samples">plot_final_samples() (in module BOBE.utils)</a>
-
-      <ul>
-        <li><a href="api/utils.html#BOBE.utils.plot.plot_final_samples">(in module BOBE.utils.plot)</a>
-</li>
-      </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_gp_hyperparameters">plot_gp_hyperparameters() (BOBE.BOBESummaryPlotter method)</a>
-
-      <ul>
-        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_gp_hyperparameters">(BOBE.utils.BOBESummaryPlotter method)</a>
-</li>
-        <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_gp_hyperparameters">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
-</li>
-      </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_gp_kernel_variance">plot_gp_kernel_variance() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
@@ -1665,12 +1741,16 @@
         <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_kl_divergences">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_parameter_evolution">plot_parameter_evolution() (BOBE.BOBESummaryPlotter method)</a>
+      <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_posterior_uncertainty">plot_posterior_uncertainty() (BOBE.BOBESummaryPlotter method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_parameter_evolution">(BOBE.utils.BOBESummaryPlotter method)</a>
+        <li><a href="BOBE.html#BOBE.utils.BOBESummaryPlotter.plot_posterior_uncertainty">(BOBE.utils.BOBESummaryPlotter method)</a>
 </li>
-        <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_parameter_evolution">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
+        <li><a href="api/utils.html#BOBE.utils.plot.BOBESummaryPlotter.plot_posterior_uncertainty">(BOBE.utils.plot.BOBESummaryPlotter method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.utils.plot_posterior_uncertainty">(in module BOBE.utils)</a>
+</li>
+        <li><a href="api/utils.html#BOBE.utils.plot.plot_posterior_uncertainty">(in module BOBE.utils.plot)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.BOBESummaryPlotter.plot_summary_stats">plot_summary_stats() (BOBE.BOBESummaryPlotter method)</a>
@@ -1691,6 +1771,12 @@
       </ul></li>
       <li><a href="glossary.html#term-Posterior"><strong>Posterior</strong></a>
 </li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble">PosteriorEnsemble (class in BOBE.utils)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble">(class in BOBE.utils.uncertainty)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.Kernel.pre_transform">pre_transform() (BOBE.Kernel method)</a>
 
       <ul>
@@ -1699,8 +1785,6 @@
         <li><a href="BOBE.html#BOBE.kernels.Kernel.pre_transform">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.pre_transform">[1]</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.GP.precompute_fantasy_cache">precompute_fantasy_cache() (BOBE.GP method)</a>
 
       <ul>
@@ -1715,6 +1799,8 @@
         <li><a href="BOBE.html#BOBE.surrogate.Surrogate.precompute_fantasy_cache">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.precompute_fantasy_cache">[1]</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.ClassifierGP.predict">predict() (BOBE.ClassifierGP method)</a>
 
       <ul>
@@ -1733,6 +1819,26 @@
         <li><a href="BOBE.html#BOBE.surrogate.gp.GP.predict">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.predict">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.surrogate.Surrogate.predict">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.predict">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.ClassifierGP.predict_cov">predict_cov() (BOBE.ClassifierGP method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.GP.predict_cov">(BOBE.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.Surrogate.predict_cov">(BOBE.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.predict_cov">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.ClassifierGP.predict_cov">(BOBE.surrogate.ClassifierGP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.clf_gp.ClassifierGP.predict_cov">(BOBE.surrogate.clf_gp.ClassifierGP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.clf_gp.ClassifierGP.predict_cov">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.predict_cov">(BOBE.surrogate.GP method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.predict_cov">(BOBE.surrogate.gp.GP method)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.predict_cov">[1]</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.predict_cov">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.predict_cov">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.ClassifierGP.predict_mean">predict_mean() (BOBE.ClassifierGP method)</a>
@@ -1927,6 +2033,20 @@
         <li><a href="BOBE.html#BOBE.kernels.base.saas_prior_logprob">(in module BOBE.kernels.base)</a>
 </li>
       </ul></li>
+      <li><a href="BOBE.html#BOBE.Surrogate.sample_function_realisations">sample_function_realisations() (BOBE.Surrogate method)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.sample_function_realisations">(BOBE.surrogate.base.Surrogate method)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.Surrogate.sample_function_realisations">(BOBE.surrogate.Surrogate method)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.sample_function_realisations">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.samples">samples (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id11">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.samples">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id0">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.Surrogate.save">save() (BOBE.Surrogate method)</a>
 
       <ul>
@@ -2111,6 +2231,12 @@
         <li><a href="BOBE.html#BOBE.transforms.PrincipalAxesTransform.state_dict">(BOBE.transforms.PrincipalAxesTransform method)</a>, <a href="api/gp_models.html#BOBE.transforms.PrincipalAxesTransform.state_dict">[1]</a>
 </li>
       </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.summary">summary() (BOBE.utils.PosteriorEnsemble method)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.summary">(BOBE.utils.uncertainty.PosteriorEnsemble method)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.supports_fantasy_conditioning">supports_fantasy_conditioning (BOBE.GP attribute)</a>
 
       <ul>
@@ -2163,6 +2289,12 @@
 </li>
       <li><a href="BOBE.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL">TASK_OBJECTIVE_EVAL (BOBE.pool.MPI_Pool attribute)</a>, <a href="api/utils.html#BOBE.pool.MPI_Pool.TASK_OBJECTIVE_EVAL">[1]</a>
 </li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.to_getdist_samples">to_getdist_samples() (BOBE.utils.PosteriorEnsemble method)</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.to_getdist_samples">(BOBE.utils.uncertainty.PosteriorEnsemble method)</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.ClassifierGP.train_classifier">train_classifier() (BOBE.ClassifierGP method)</a>
 
       <ul>
@@ -2185,6 +2317,12 @@
         <li><a href="BOBE.html#BOBE.surrogate.base.Surrogate.train_x">(BOBE.surrogate.base.Surrogate attribute)</a>
 </li>
         <li><a href="BOBE.html#BOBE.surrogate.Surrogate.train_x">(BOBE.surrogate.Surrogate attribute)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.train_x">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.utils.PosteriorEnsemble.train_x_phys">train_x_phys (BOBE.utils.PosteriorEnsemble attribute)</a>, <a href="BOBE.html#id23">[1]</a>
+
+      <ul>
+        <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.train_x_phys">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id12">[1]</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.Surrogate.train_y">train_y (BOBE.Surrogate attribute)</a>

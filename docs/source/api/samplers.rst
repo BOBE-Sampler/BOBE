@@ -51,5 +51,3 @@ Utility Functions
 -----------------
 
 .. autofunction:: BOBE.samplers.build_surrogate_loglike
-
-.. autofunction:: BOBE.samplers.compute_integrals

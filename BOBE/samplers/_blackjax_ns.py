@@ -46,8 +46,9 @@ class BlackjaxNSSampler(NestedSampler):
     smooth_infeasible : bool, optional
         Replace flat ``ClassifierGP`` infeasible plateaus with a smooth funnel
         toward the best GP point. Default is ``True``.
-    logz_err_method : {'mean_std', 'integral'}, optional
-        GP-induced ``logZ`` uncertainty estimator. Default is ``'mean_std'``.
+    max_nsamples_logz_err : int, optional
+        Maximum number of equal-weighted posterior samples used to estimate
+        GP-induced ``logZ`` uncertainty. Default is ``512``.
     seed : int, optional
         Fixed JAX PRNG seed (overrides ``rng_key`` passed to :meth:`run` when set).
     """
@@ -65,14 +66,14 @@ class BlackjaxNSSampler(NestedSampler):
         max_iterations: int = 100_000,
         n_evidence_draws: int = 100,
         smooth_infeasible: bool = True,
-        logz_err_method: str = "mean_std",
+        max_nsamples_logz_err: int = 512,
         seed: Optional[int] = None,
     ) -> None:
         super().__init__(
             nlive=nlive,
             dlogz=dlogz,
-            logz_err_method=logz_err_method,
             smooth_infeasible=smooth_infeasible,
+            max_nsamples_logz_err=max_nsamples_logz_err,
         )
         try:
             import blackjax.ns.nss as nss

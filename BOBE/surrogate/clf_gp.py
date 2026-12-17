@@ -234,6 +234,23 @@ class ClassifierGP(GP, ClassifierMixin):
         var = jnp.where(feasible, var, safe_noise_floor)
         return mean, var
 
+    def predict_cov(
+        self,
+        x,
+        *,
+        include_noise: bool = False,
+        standardized: bool = False,
+    ):
+        cov = super().predict_cov(
+            x, include_noise=include_noise, standardized=standardized
+        )
+        if not self.use_clf or not self.classifier.is_fitted:
+            return cov
+
+        feasible = jnp.atleast_1d(self.classifier.predict_proba(x)) >= self.probability_threshold
+        mask = feasible[:, None] & feasible[None, :]
+        return jnp.where(mask, cov, 0.0)
+
     def update(self, new_x, new_y):
         """
         Updates the classifier and GP training sets.
