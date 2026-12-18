@@ -4,7 +4,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Documentation Status](https://readthedocs.org/projects/BOBE/badge/?version=latest)](https://BOBE.readthedocs.io/en/latest/?badge=latest)
 
-**BOBE** (Bayesian Optimization for Bayesian Evidence) is a JAX-powered package for efficient Bayesian model comparison and posterior inference with expensive likelihoods (`t > 1s` per evaluation). It trains a Gaussian process (GP) surrogate of the true posterior using Bayesian optimization, typically taking ~100x fewer likelihood evaluations compared to running nested sampling or MCMC on the true likelihood. BOBE also quantifies GP-induced uncertainty on both the evidence and parameter posteriors. See our [paper](https://arxiv.org/abs/2601.11150) for the algorithm and [https://BOBE.readthedocs.io](https://BOBE.readthedocs.io) for full documentation.
+**BOBE** (Bayesian Optimization for Bayesian Evidence) is a JAX-powered package for efficient Bayesian model comparison and posterior inference with expensive likelihoods (roughly 0.1s or more per evaluation). It trains a Gaussian process (GP) surrogate of the true posterior using Bayesian optimization, typically taking ~100x fewer likelihood evaluations compared to running nested sampling or MCMC on the true likelihood. BOBE also quantifies GP-induced uncertainty on both the evidence and parameter posteriors. See our [paper](https://arxiv.org/abs/2601.11150) for the algorithm and [https://BOBE.readthedocs.io](https://BOBE.readthedocs.io) for full documentation.
 
 BOBE is best suited for expensive likelihoods with up to ~15–20 parameters (tested up to 30D on Gaussians and 16D on Planck Camspec cosmology - LCDM + curvature); for fast likelihoods, standard MCMC/nested sampling is usually sufficient. For cosmological likelihoods with many fast nuisance parameters (e.g. SPT, Planck-plik), see our companion package [marg_fast_slow](https://github.com/BOBE-Sampler/marginalise_fast_slow).
 
@@ -140,7 +140,7 @@ Install optional extras with `pip install -e '.[extra]'` (or `pip install 'BOBE[
 
 ## MPI Parallelization
 
-For expensive likelihoods (evaluation time > 1 second), you can also use MPI to parallelize likelihood evaluations at points proposed by the batched acquisition function. Make sure you have mpi4py installed.
+For expensive likelihoods, you can also use MPI to parallelize likelihood evaluations at points proposed by the batched acquisition function. Make sure you have mpi4py and an MPI library (e.g. Open MPI, MPICH...) installed.
 
 ```bash
 mpirun -n 4 python your_chosen_example.py
