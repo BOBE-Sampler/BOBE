@@ -73,10 +73,14 @@ def _make_classifier(kind):
         )
     if kind == "ellipsoid":
         return EllipsoidClassifier(maxiter=100, n_restarts=2)
+    if kind == "ellipsoid_wishart":
+        return EllipsoidClassifier(
+            regularization="wishart", maxiter=100, n_restarts=2
+        )
     raise ValueError(kind)
 
 
-@pytest.mark.parametrize("kind", ["svm", "mlp", "ellipsoid"])
+@pytest.mark.parametrize("kind", ["svm", "mlp", "ellipsoid", "ellipsoid_wishart"])
 def test_standalone_classifier_fit_predict_jax_and_roundtrip(kind):
     """Test standalone fit, 1D/2D predict_proba, jit/vmap/grad, and state_dict round-trip."""
     set_global_seed(123)
@@ -172,12 +176,39 @@ def test_classifier_validation():
         EllipsoidClassifier(n_restarts=0)
     with pytest.raises(ValueError, match="maxiter"):
         EllipsoidClassifier(maxiter=0)
-    with pytest.raises(ValueError, match="l2_reg"):
-        EllipsoidClassifier(l2_reg=-1e-4)
     with pytest.raises(ValueError, match="ftol"):
         EllipsoidClassifier(ftol=-1e-9)
+    with pytest.raises(ValueError, match="regularization"):
+        EllipsoidClassifier(regularization="l2")
+    with pytest.raises(ValueError, match="reg_strength"):
+        EllipsoidClassifier(reg_strength=-1e-4)
     with pytest.raises(ValueError, match="Unknown classifier class"):
         Classifier.from_state_dict({"classifier_class": "DoesNotExist"})
+
+
+def test_ellipsoid_regularization_bounds_axes():
+    """Both adaptive_floor (default) and wishart prevent unbounded slab axes on sparse data."""
+    set_global_seed(42)
+    mu = np.full(6, 0.5)
+    X_sparse = np.vstack([
+        mu,
+        mu + np.array([0.08, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([-0.08, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([0.30, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([-0.30, 0.0, 0.0, 0.0, 0.0, 0.0]),
+    ])
+    y_sparse = np.array([1.0, 1.0, 1.0, 0.0, 0.0])
+
+    clf_af = EllipsoidClassifier(prior_radius=0.35, prior_scale=1.35)
+    assert clf_af.regularization == "adaptive_floor"
+    clf_af.fit(X_sparse, y_sparse, best_pt=mu)
+    P_af = clf_af._L @ clf_af._L.T + clf_af._iso_floor * np.eye(6)
+    assert (1.0 / np.sqrt(np.linalg.eigvalsh(P_af))).max() <= 0.35 + 1e-6
+
+    clf_w = EllipsoidClassifier(regularization="wishart", prior_radius=0.35)
+    clf_w.fit(X_sparse, y_sparse, best_pt=mu)
+    P_w = clf_w._L @ clf_w._L.T
+    assert (1.0 / np.sqrt(np.linalg.eigvalsh(P_w))).max() < 0.6
 
 
 def test_mlp_and_ellipsoid_warm_start():

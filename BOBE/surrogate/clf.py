@@ -529,6 +529,21 @@ class MLPClassifier(Classifier):
 # -----------------------------------------------------------------------------
 
 
+_ELLIPSOID_REGULARIZATIONS = ("adaptive_floor", "wishart")
+_DEFAULT_ELLIPSOID_REG_STRENGTH = {
+    "adaptive_floor": 1e-6,
+    "wishart": 0.6,
+}
+
+
+def _inv_softplus_scalar(y: float) -> float:
+    """Numerically stable inverse of ``softplus(x) = log(1 + exp(x))`` for ``y > 0``."""
+    y = max(float(y), 1e-6)
+    if y > 35.0:
+        return y
+    return float(np.log(np.expm1(y)))
+
+
 def _ellipsoid_unpack_L_np(flat_L: np.ndarray, d: int) -> np.ndarray:
     """Build lower-triangular Cholesky-like factor ``L`` with positive diagonal."""
     rows, cols = np.tril_indices(d)
@@ -542,18 +557,28 @@ def _ellipsoid_unpack_L_np(flat_L: np.ndarray, d: int) -> np.ndarray:
 def _ellipsoid_val_and_grad_np(
     params: np.ndarray,
     dx: np.ndarray,
+    dx2: np.ndarray,
     y: np.ndarray,
     d: int,
     rows: np.ndarray,
     cols: np.ndarray,
     diag_mask: np.ndarray,
-    l2_reg: float,
+    regularization: str,
+    reg_strength: float,
+    beta_reg: float,
+    iso_floor: float,
+    prior_radius: float,
 ) -> Tuple[float, np.ndarray]:
-    """Analytic binary cross-entropy (+ optional L2) loss and gradient."""
+    """Analytic BCE + geometric regularization loss/gradient in normalized form.
+
+    Parameterizes ``logit(x) = beta * (1 - (||L^T dx||^2 + iso_floor * ||dx||^2))``
+    with ``beta = softplus(raw_beta) + 1e-2``.
+    """
     tril = rows.size
     flat_L = params[:tril]
-    alpha = params[tril]
-    beta = params[tril + 1]
+    raw_beta = params[tril]
+    beta = float(np.logaddexp(0.0, raw_beta) + 1e-2)
+    dbeta = float(expit(raw_beta))
 
     processed = np.where(diag_mask, np.logaddexp(0.0, flat_L) + 1e-4, flat_L)
     L = np.zeros((d, d), dtype=np.float64)
@@ -561,48 +586,62 @@ def _ellipsoid_val_and_grad_np(
 
     z = dx @ L
     md2 = np.einsum("ij,ij->i", z, z)
-    logits = -alpha * md2 + beta
+    if iso_floor > 0.0:
+        md2_eff = md2 + iso_floor * dx2
+    else:
+        md2_eff = md2
 
+    logits = beta * (1.0 - md2_eff)
     bce = np.maximum(logits, 0.0) - logits * y + np.log1p(np.exp(-np.abs(logits)))
     loss = float(bce.mean())
-    if l2_reg > 0.0:
-        loss += 0.5 * l2_reg * float(np.dot(params, params))
 
     probs = expit(logits)
     dlogits = (probs - y) / dx.shape[0]
-
-    g_beta = float(np.sum(dlogits))
-    g_alpha = float(-np.dot(dlogits, md2))
-    dz = (-2.0 * alpha * dlogits)[:, None] * z
+    g_raw_beta = float(np.sum(dlogits * (1.0 - md2_eff)) * dbeta)
+    dz = (-2.0 * beta * dlogits)[:, None] * z
     g_L = dx.T @ dz
-    g_proc = g_L[rows, cols]
-    g_flat_L = np.where(diag_mask, g_proc * expit(flat_L), g_proc)
+    g_proc = g_L[rows, cols].copy()
 
+    if reg_strength > 0.0:
+        if regularization == "adaptive_floor":
+            loss += 0.5 * reg_strength * float(np.sum(processed ** 2))
+            g_proc += reg_strength * processed
+        elif regularization == "wishart":
+            # 1/N MAP-scaled isotropic Wishart / Stein divergence prior on P = L L^T:
+            # (reg_strength / (N * d)) * (tr(r0^2 P) - logdet(r0^2 P) - d)
+            eff_w = reg_strength / (float(dx.shape[0]) * d)
+            r0_sq = prior_radius ** 2
+            diag_L = processed[diag_mask]
+            tr_term = r0_sq * float(np.sum(processed ** 2))
+            logdet_term = float(d * np.log(r0_sq) + 2.0 * np.sum(np.log(diag_L)))
+            loss += eff_w * (tr_term - logdet_term - d)
+            g_proc += eff_w * (2.0 * r0_sq * processed)
+            g_proc[diag_mask] -= eff_w * (2.0 / diag_L)
+
+    if beta_reg > 0.0:
+        loss += 0.5 * beta_reg * float(raw_beta ** 2)
+        g_raw_beta += beta_reg * float(raw_beta)
+
+    g_flat_L = np.where(diag_mask, g_proc * expit(flat_L), g_proc)
     grad = np.empty_like(params)
     grad[:tril] = g_flat_L
-    grad[tril] = g_alpha
-    grad[tril + 1] = g_beta
-    if l2_reg > 0.0:
-        grad += l2_reg * params
+    grad[tril] = g_raw_beta
     return loss, grad
 
 
 class EllipsoidClassifier(Classifier):
     """Ellipsoidal feasibility classifier fitted with SciPy L-BFGS-B and pure-JAX prediction.
 
-    Models feasibility via a quadratic decision boundary centered at ``mu``
+    Models feasibility via a normalized quadratic decision boundary centered at ``mu``
     (typically the current best point ``best_pt``):
-    ``logit(x) = -alpha * ||L^T (x - mu)||^2 + beta``.
+    ``logit(x) = beta * (1 - (||L^T (x - mu)||^2 + iso_floor * ||x - mu||^2))``,
+    where ``beta = softplus(raw_beta) + 1e-2 > 0``.
 
     Parameters
     ----------
     init_scale : float, optional
-        Standard deviation for random initialization of the packed lower-triangular
-        matrix ``flat_L``. Default is ``0.1``.
-    l2_reg : float, optional
-        L2 regularization strength applied to ``(flat_L, alpha, beta)`` during
-        L-BFGS-B optimization to prevent divergence on separable datasets.
-        Default is ``1e-6``.
+        Standard deviation for random perturbation of the packed lower-triangular
+        matrix ``flat_L`` on secondary restarts. Default is ``0.1``.
     maxiter : int, optional
         Maximum L-BFGS-B iterations per restart. Default is ``200``.
     ftol : float, optional
@@ -611,35 +650,89 @@ class EllipsoidClassifier(Classifier):
     n_restarts : int, optional
         Number of optimization restarts; the first warm-starts from previous
         parameters when dimensions match. Default is ``2``.
+    regularization : {'adaptive_floor', 'wishart'}, optional
+        Geometric regularization strategy to prevent unconstrained slab axes
+        on sparse datasets.
+
+        - ``'adaptive_floor'`` (default): adds an isotropic minimum-precision
+          floor ``iso_floor = 1 / r_max^2`` with
+          ``r_max = max(prior_radius, prior_scale * max_pos_r)``, guaranteeing
+          every semi-axis ``r_k <= r_max`` while allowing constrained axes to
+          shrink freely with a weak L2 tie-breaker on ``L``.
+        - ``'wishart'``: 1/N MAP-scaled isotropic Wishart (Log-Det / Stein
+          divergence) prior pulling unconstrained semi-axes toward
+          ``prior_radius``.
+    reg_strength : float, optional
+        Regularization strength. If ``None`` (default), uses ``1e-6`` for
+        ``'adaptive_floor'`` (weak L2 on ``L``) and ``0.6`` for ``'wishart'``
+        (numerator of the ``reg_strength / (N * d)`` MAP weight).
+    prior_radius : float, optional
+        Minimum adaptive radius cap (``'adaptive_floor'``) or target isotropic
+        semi-axis radius (``'wishart'``) in unit-cube coordinates. Default is ``0.35``.
+    prior_scale : float, optional
+        Expansion multiplier applied to the maximum Euclidean distance of known
+        feasible points when computing ``r_max`` for ``'adaptive_floor'``.
+        Default is ``1.35``.
+    beta_reg : float, optional
+        Weak L2 regularization on the margin sharpness parameter ``raw_beta``.
+        Default is ``1e-4``.
     """
 
     def __init__(
         self,
         init_scale: float = 0.1,
-        l2_reg: float = 1e-6,
         maxiter: int = 200,
         ftol: float = 1e-9,
         n_restarts: int = 2,
+        regularization: str = "adaptive_floor",
+        reg_strength: Optional[float] = None,
+        prior_radius: float = 0.35,
+        prior_scale: float = 1.35,
+        beta_reg: float = 1e-4,
     ):
-        if l2_reg < 0.0:
-            raise ValueError(f"l2_reg must be >= 0, got {l2_reg}.")
         if maxiter < 1:
             raise ValueError(f"maxiter must be >= 1, got {maxiter}.")
         if ftol < 0.0:
             raise ValueError(f"ftol must be >= 0, got {ftol}.")
         if n_restarts < 1:
             raise ValueError(f"n_restarts must be >= 1, got {n_restarts}.")
+        if regularization not in _ELLIPSOID_REGULARIZATIONS:
+            raise ValueError(
+                f"regularization must be one of {_ELLIPSOID_REGULARIZATIONS}, "
+                f"got {regularization!r}."
+            )
+        resolved_reg_strength = (
+            _DEFAULT_ELLIPSOID_REG_STRENGTH[regularization]
+            if reg_strength is None
+            else float(reg_strength)
+        )
+        if resolved_reg_strength < 0.0:
+            raise ValueError(
+                f"reg_strength must be >= 0, got {resolved_reg_strength}."
+            )
+        if prior_radius <= 0.0:
+            raise ValueError(f"prior_radius must be > 0, got {prior_radius}.")
+        if prior_scale <= 0.0:
+            raise ValueError(f"prior_scale must be > 0, got {prior_scale}.")
+        if beta_reg < 0.0:
+            raise ValueError(f"beta_reg must be >= 0, got {beta_reg}.")
 
         self.init_scale = float(init_scale)
-        self.l2_reg = float(l2_reg)
         self.maxiter = int(maxiter)
         self.ftol = float(ftol)
         self.n_restarts = int(n_restarts)
+        self.regularization = str(regularization)
+        self.reg_strength = float(resolved_reg_strength)
+        self.prior_radius = float(prior_radius)
+        self.prior_scale = float(prior_scale)
+        self.beta_reg = float(beta_reg)
 
         self._flat_L: Optional[np.ndarray] = None
         self._L: Optional[np.ndarray] = None
         self._alpha: Optional[float] = None
         self._beta: Optional[float] = None
+        self._raw_beta: Optional[float] = None
+        self._iso_floor: float = 0.0
         self._mu: Optional[np.ndarray] = None
         self._ndim: Optional[int] = None
         self.metrics: Dict[str, Any] = {}
@@ -669,72 +762,135 @@ class EllipsoidClassifier(Classifier):
             mu_np = np.full(d, 0.5, dtype=np.float64)
 
         dx = x_np - mu_np
+        dx2 = np.einsum("ij,ij->i", dx, dx)
         rows, cols = np.tril_indices(d)
         diag_mask = rows == cols
         tril = rows.size
-        bounds = [(None, None)] * tril + [(0.0, None), (None, None)]
         rng = get_numpy_rng()
 
-        best_overall_loss = float("inf")
+        pos_dx = dx[y_np > 0.5]
+        max_pos_r = (
+            float(np.max(np.linalg.norm(pos_dx, axis=1)))
+            if len(pos_dx) > 1
+            else self.prior_radius
+        )
+        if self.regularization == "adaptive_floor":
+            r_max = max(self.prior_radius, self.prior_scale * max_pos_r)
+            iso_floor = 1.0 / (r_max ** 2)
+        else:
+            iso_floor = 0.0
+
+        sphere_diag = np.full(
+            d, _inv_softplus_scalar(max(1.0 / self.prior_radius, 0.1)), dtype=np.float64
+        )
+        data_r = float(np.clip(max_pos_r, 1e-3, self.prior_radius))
+        data_sphere_diag = np.full(
+            d, _inv_softplus_scalar(max(1.0 / data_r, 0.1)), dtype=np.float64
+        )
+
+        best_obj = float("inf")
         best_params: Optional[np.ndarray] = None
         best_metrics: Dict[str, Any] = {}
 
         for restart in range(self.n_restarts):
-            if restart == 0 and self.is_fitted and self._ndim == d:
-                p0 = np.concatenate(
-                    [self._flat_L, [max(0.0, self._alpha), self._beta]]
-                )
+            if (
+                restart == 0
+                and self.is_fitted
+                and self._ndim == d
+                and self._raw_beta is not None
+            ):
+                p0 = np.concatenate([self._flat_L, [self._raw_beta]])
                 log.debug(
                     f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] Warm-starting from previous params"
                 )
+            elif restart == 0:
+                flat_init = np.zeros(tril, dtype=np.float64)
+                flat_init[diag_mask] = (
+                    data_sphere_diag
+                    if self.regularization == "adaptive_floor"
+                    else sphere_diag
+                )
+                p0 = np.concatenate([flat_init, [2.0]])
             else:
-                p0 = np.concatenate(
-                    [rng.normal(0.0, self.init_scale, size=tril), [1.0, 0.0]]
+                flat_init = rng.normal(0.0, self.init_scale, size=tril)
+                flat_init[diag_mask] = sphere_diag + rng.normal(
+                    0.0, self.init_scale, size=d
                 )
-                log.debug(
-                    f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] Random initialization"
-                )
+                p0 = np.concatenate([flat_init, [2.0]])
 
             res = minimize(
                 _ellipsoid_val_and_grad_np,
                 p0,
-                args=(dx, y_np, d, rows, cols, diag_mask, self.l2_reg),
+                args=(
+                    dx,
+                    dx2,
+                    y_np,
+                    d,
+                    rows,
+                    cols,
+                    diag_mask,
+                    self.regularization,
+                    self.reg_strength,
+                    self.beta_reg,
+                    iso_floor,
+                    self.prior_radius,
+                ),
                 method="L-BFGS-B",
                 jac=True,
-                bounds=bounds,
                 options={"maxiter": self.maxiter, "ftol": self.ftol},
             )
 
-            final_loss, _ = _ellipsoid_val_and_grad_np(
-                res.x, dx, y_np, d, rows, cols, diag_mask, 0.0
+            bce_loss, _ = _ellipsoid_val_and_grad_np(
+                res.x,
+                dx,
+                dx2,
+                y_np,
+                d,
+                rows,
+                cols,
+                diag_mask,
+                self.regularization,
+                0.0,
+                0.0,
+                iso_floor,
+                self.prior_radius,
             )
+            obj_val = float(res.fun)
             metrics = {
-                "train_loss": f"{final_loss:.2e}",
+                "train_loss": f"{bce_loss:.2e}",
+                "reg_loss": f"{obj_val:.2e}",
                 "nit": int(res.nit),
             }
-            if final_loss < best_overall_loss:
-                best_overall_loss = final_loss
+            if obj_val < best_obj:
+                best_obj = obj_val
                 best_params = res.x.copy()
                 best_metrics = metrics
                 log.debug(
                     f"[Ellipsoid Restart {restart + 1}/{self.n_restarts}] "
-                    f"New best train_loss: {final_loss:.4e} (nit={res.nit})"
+                    f"New best reg_loss: {obj_val:.4e} (bce={bce_loss:.4e}, nit={res.nit})"
                 )
 
         best_flat_L = best_params[:tril]
+        raw_beta = float(best_params[tril])
+        beta = float(np.logaddexp(0.0, raw_beta) + 1e-2)
 
         self._flat_L = best_flat_L.copy()
         self._L = _ellipsoid_unpack_L_np(best_flat_L, d)
-        self._alpha = float(best_params[tril])
-        self._beta = float(best_params[tril + 1])
+        self._alpha = beta
+        self._beta = beta
+        self._raw_beta = raw_beta
+        self._iso_floor = float(iso_floor)
         self._mu = mu_np.copy()
         self._ndim = d
         self.metrics = best_metrics
         return self.metrics
 
     def _predict_proba_single(self, x: jnp.ndarray) -> jnp.ndarray:
-        z = (x - self._mu) @ self._L
+        dx = x - self._mu
+        z = dx @ self._L
         md2 = jnp.dot(z, z)
+        if self._iso_floor > 0.0:
+            md2 = md2 + self._iso_floor * jnp.dot(dx, dx)
         return jax.nn.sigmoid(-self._alpha * md2 + self._beta)
 
     def predict_proba(self, x: jnp.ndarray) -> jnp.ndarray:
@@ -747,19 +903,27 @@ class EllipsoidClassifier(Classifier):
         dx = x - self._mu
         z = dx @ self._L
         md2 = jnp.sum(z * z, axis=-1)
+        if self._iso_floor > 0.0:
+            md2 = md2 + self._iso_floor * jnp.sum(dx * dx, axis=-1)
         return jax.nn.sigmoid(-self._alpha * md2 + self._beta)
 
     def state_dict(self) -> Dict[str, Any]:
         return {
             "classifier_class": type(self).__name__,
             "init_scale": self.init_scale,
-            "l2_reg": self.l2_reg,
             "maxiter": self.maxiter,
             "ftol": self.ftol,
             "n_restarts": self.n_restarts,
+            "regularization": self.regularization,
+            "reg_strength": self.reg_strength,
+            "prior_radius": self.prior_radius,
+            "prior_scale": self.prior_scale,
+            "beta_reg": self.beta_reg,
             "flat_L": self._flat_L.copy() if self._flat_L is not None else None,
             "alpha": self._alpha,
             "beta": self._beta,
+            "raw_beta": self._raw_beta,
+            "iso_floor": self._iso_floor,
             "mu": self._mu.copy() if self._mu is not None else None,
             "ndim": self._ndim,
             "metrics": dict(self.metrics),
@@ -767,12 +931,19 @@ class EllipsoidClassifier(Classifier):
 
     @classmethod
     def from_state_dict(cls, state: Dict[str, Any]) -> "EllipsoidClassifier":
+        reg = state.get("regularization", "adaptive_floor")
+        if reg not in _ELLIPSOID_REGULARIZATIONS:
+            reg = "adaptive_floor"
         clf = cls(
             init_scale=state["init_scale"],
-            l2_reg=state["l2_reg"],
             maxiter=state["maxiter"],
             ftol=state["ftol"],
             n_restarts=state["n_restarts"],
+            regularization=reg,
+            reg_strength=state.get("reg_strength"),
+            prior_radius=state.get("prior_radius", 0.35),
+            prior_scale=state.get("prior_scale", 1.35),
+            beta_reg=state.get("beta_reg", 1e-4),
         )
         if state.get("flat_L") is not None:
             flat_L_np = np.asarray(state["flat_L"], dtype=np.float64)
@@ -781,6 +952,12 @@ class EllipsoidClassifier(Classifier):
             clf._L = _ellipsoid_unpack_L_np(flat_L_np, ndim)
             clf._alpha = float(state["alpha"])
             clf._beta = float(state["beta"])
+            clf._raw_beta = (
+                float(state["raw_beta"])
+                if state.get("raw_beta") is not None
+                else None
+            )
+            clf._iso_floor = float(state.get("iso_floor", 0.0))
             clf._mu = np.asarray(state["mu"], dtype=np.float64)
             clf._ndim = ndim
         clf.metrics = dict(state.get("metrics") or {})
