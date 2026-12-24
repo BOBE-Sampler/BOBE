@@ -67,6 +67,7 @@ class BlackjaxNSSampler(NestedSampler):
         n_evidence_draws: int = 100,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
+        include_noise: bool = True,
         seed: Optional[int] = None,
     ) -> None:
         super().__init__(
@@ -74,6 +75,7 @@ class BlackjaxNSSampler(NestedSampler):
             dlogz=dlogz,
             smooth_infeasible=smooth_infeasible,
             max_nsamples_logz_err=max_nsamples_logz_err,
+            include_noise=include_noise,
         )
         try:
             import blackjax.ns.nss as nss

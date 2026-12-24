@@ -414,6 +414,7 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         optimizer_options: Optional[Dict[str, Any]] = None,
         share_mc_points: bool = False,
         optimize_until_size: Optional[int] = 1000,
+        include_noise: bool = True,
     ):
         super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
         if optimize_until_size is not None and optimize_until_size < 0:
@@ -422,6 +423,7 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
             )
         self.share_mc_points = share_mc_points
         self.optimize_until_size = optimize_until_size
+        self.include_noise = include_noise
 
     def _reduce(self, var, weights=None):
         """Collapse fantasy variances over the MC points (last axis) into the acquisition value."""
@@ -429,7 +431,12 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
 
     def fun(self, x, gp, mc_points=None, cache=None, mc_weights=None):
         return self._reduce(
-            gp.fantasy_var(new_x=x, mc_points=mc_points, cache=cache),
+            gp.fantasy_var(
+                new_x=x,
+                mc_points=mc_points,
+                cache=cache,
+                include_noise=self.include_noise,
+            ),
             weights=mc_weights,
         )
 
@@ -448,7 +455,10 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         is ``None`` or ``n_conditioning <= optimize_until_size``) refine the
         best one with the continuous optimizer.
         """
-        acq_vals = self._reduce(gp.fantasy_var_scan(mc_points, cache), weights=mc_weights)
+        acq_vals = self._reduce(
+            gp.fantasy_var_scan(mc_points, cache, include_noise=self.include_noise),
+            weights=mc_weights,
+        )
 
         best_idx = int(jnp.argmin(acq_vals))
         acq_val_min = float(acq_vals[best_idx])

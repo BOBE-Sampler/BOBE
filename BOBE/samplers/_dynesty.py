@@ -58,6 +58,7 @@ class DynestySampler(NestedSampler):
         print_progress: bool = True,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
+        include_noise: bool = True,
         **dynesty_kwargs,
     ) -> None:
         super().__init__(
@@ -65,6 +66,7 @@ class DynestySampler(NestedSampler):
             dlogz=dlogz,
             smooth_infeasible=smooth_infeasible,
             max_nsamples_logz_err=max_nsamples_logz_err,
+            include_noise=include_noise,
         )
         self.maxcall = maxcall
         self.sample_method = sample_method

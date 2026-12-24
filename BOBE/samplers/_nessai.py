@@ -62,6 +62,7 @@ class NessaiSampler(NestedSampler):
         importance_nested_sampler: bool = False,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
+        include_noise: bool = True,
         seed: Optional[int] = None,
         **flow_kwargs,
     ) -> None:
@@ -70,6 +71,7 @@ class NessaiSampler(NestedSampler):
             dlogz=dlogz,
             smooth_infeasible=smooth_infeasible,
             max_nsamples_logz_err=max_nsamples_logz_err,
+            include_noise=include_noise,
         )
         try:
             from nessai.flowsampler import FlowSampler  # type: ignore

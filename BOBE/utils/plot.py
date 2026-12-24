@@ -1310,7 +1310,7 @@ class BOBESummaryPlotter:
         n_draws: int = 100,
         weight_threshold: float = 1e-10,
         max_points: Optional[int] = None,
-        include_noise: bool = False,
+        include_noise: bool = True,
         rng: Optional[np.random.Generator] = None,
         **plot_kwargs,
     ) -> Tuple[plt.Figure, np.ndarray]:

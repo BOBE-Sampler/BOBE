@@ -13,6 +13,7 @@ log = get_logger("gp")
 from ..optim import optimize_optax, optimize_scipy
 from ..utils.seed import get_new_jax_key, get_numpy_rng
 from ..kernels import Kernel
+from ..utils.core import DummyDistribution, make_distribution
 from .base import Surrogate
 from ..transforms import PrincipalAxesTransform
 
@@ -67,13 +68,13 @@ class FantasyCache(NamedTuple):
     Attributes
     ----------
     L : jnp.ndarray, shape (N', N')
-        Lower Cholesky factor of ``k(X, X) + noise`` for the conditioning set.
+        Lower Cholesky factor of ``k(X, X) + total_noise_std_sq * I`` for the conditioning set.
     X : jnp.ndarray, shape (N', D)
         Conditioning inputs: the training points plus any fantasised points.
     V : jnp.ndarray, shape (N', M)
         ``L^{-1} k(X, mc_points)``.
     var0 : jnp.ndarray, shape (M,)
-        Predictive variance at the MC points given ``X`` (noise included).
+        Latent posterior variance at the MC points given ``X`` (noise excluded).
     C : jnp.ndarray, shape (M, M)
         Posterior covariance among the MC points given ``X`` (noise excluded).
     """
@@ -85,17 +86,17 @@ class FantasyCache(NamedTuple):
 
 
 @jax.jit
-def _fantasy_scan_var(C, var0, y_std):
+def _fantasy_scan_var(C, var0, total_noise_std_sq, obs_noise_add_std_sq, y_std):
     """
     Fantasy variances with every MC point as the candidate.
 
     ``out[j, m]`` is the physical-scale predictive variance at MC point ``m``
     after adding MC point ``j`` to the conditioning set:
-    ``var0[m] - C[j, m]**2 / var0[j]``. Shapes depend only on M, so this
-    compiles once per run.
+    ``(var0[m] - C[j, m]**2 / (var0[j] + total_noise_std_sq) + obs_noise_add_std_sq) * y_std**2``.
+    Shapes depend only on M, so this compiles once per run.
     """
-    s = jnp.maximum(var0, safe_noise_floor)
-    return _clip_var(var0[None, :] - C**2 / s[:, None]) * y_std**2
+    s = jnp.maximum(var0 + total_noise_std_sq, safe_noise_floor)
+    return _clip_var(var0[None, :] - C**2 / s[:, None] + obs_noise_add_std_sq) * y_std**2
 
 
 class GP(Surrogate):
@@ -109,6 +110,9 @@ class GP(Surrogate):
         kernel: Kernel,
         train_x=None,
         train_y=None,
+        noise_std: float = 0.0,
+        noise_std_bounds=(1e-4, 1e1),
+        noise_std_prior="fixed",
         optimizer: str = "scipy",
         optimizer_options: dict = None,
         param_names: List[str] = None,
@@ -116,9 +120,12 @@ class GP(Surrogate):
         """
         Initialize the Gaussian Process surrogate model.
 
-        Kernel hyperparameters, priors, bounds, observation noise, and any
-        kernel-metric transform are configured directly on the ``kernel``
-        instance (e.g. ``RBFKernel(...)`` or ``MaternKernel(...)``).
+        Kernel hyperparameters, priors, bounds, and any kernel-metric transform
+        are configured on ``kernel`` (e.g. ``RBFKernel(...)`` or ``MaternKernel(...)``).
+        Observation noise is specified on ``GP`` in **raw (physical)** target
+        standard-deviation units (``noise_std``) and automatically rescaled by
+        ``1 / y_std`` when conditioning on standardised targets, alongside a
+        small standardised Cholesky jitter ``1e-8 + 1e-10 * kernel_variance``.
 
         Parameters
         ----------
@@ -131,6 +138,16 @@ class GP(Surrogate):
         train_y : jnp.ndarray, optional
             Objective function values at training points, shape ``(N, 1)``
             or ``(N,)``.
+        noise_std : float, optional
+            Observation noise standard deviation in raw (physical) target units.
+            Default is ``0.0`` (noiseless objective, stabilized by numerical jitter).
+        noise_std_bounds : sequence of two floats, optional
+            ``[lo, hi]`` bounds for ``noise_std`` when ``noise_std_prior != 'fixed'``.
+            Default is ``(1e-4, 1e1)``.
+        noise_std_prior : str, dict, or None, optional
+            ``'fixed'`` (default) -> ``noise_std`` is not optimized.
+            ``None`` -> flat prior over ``noise_std_bounds``.
+            dict -> passed to ``make_distribution``.
         optimizer : str, optional
             Optimizer for hyperparameter tuning (``'scipy'`` or ``'optax'``).
             Default is ``'scipy'``.
@@ -145,6 +162,21 @@ class GP(Surrogate):
             )
 
         self.kernel = kernel
+        self.noise_std = float(noise_std)
+        self.noise_std_bounds = [float(b) for b in noise_std_bounds]
+        self._setup_noise_prior(noise_std_prior)
+        if self.noise_std < 0.0:
+            raise ValueError(f"noise_std must be non-negative, got {self.noise_std}")
+        if not self.fixed_noise:
+            if self.noise_std <= 0.0:
+                raise ValueError(
+                    f"noise_std must be positive when noise_std_prior != 'fixed', got {self.noise_std}"
+                )
+            if self.noise_std_bounds[0] <= 0.0 or self.noise_std_bounds[0] >= self.noise_std_bounds[1]:
+                raise ValueError(
+                    f"noise_std_bounds must satisfy 0 < lo < hi, got {self.noise_std_bounds}"
+                )
+
         self.optimizer_method = optimizer
         self.mll_optimize = optimize_scipy if optimizer == "scipy" else optimize_optax
         self.optimizer_options = {} if optimizer_options is None else dict(optimizer_options)
@@ -160,6 +192,26 @@ class GP(Surrogate):
             self.train_y = None
             self.y_mean = 0.0
             self.y_std = 1.0
+
+    def _setup_noise_prior(self, spec):
+        self.noise_std_prior_spec = spec
+        self.fixed_noise = (spec == "fixed")
+        if self.fixed_noise or self.noise_std_prior_spec is None:
+            self.noise_std_prior_dist = DummyDistribution()
+            return
+        self.noise_std_prior_dist = make_distribution(self.noise_std_prior_spec)
+
+    def _std_jitter(self):
+        """Standardised numerical Cholesky jitter."""
+        return 1e-8 + 1e-10 * self.kernel.kernel_variance
+
+    def _obs_noise_var_std(self):
+        """Observation noise variance in standardised target units."""
+        return (self.noise_std / self.y_std) ** 2
+
+    def _total_noise_var_std(self):
+        """Total diagonal term (observation noise + numerical jitter) in standardised units."""
+        return self._obs_noise_var_std() + self._std_jitter()
 
     def initialize(self, ndim=None, param_bounds=None, param_names=None):
         """
@@ -291,14 +343,24 @@ class GP(Surrogate):
         self.train_y = (train_y - self.y_mean) / self.y_std
         log.debug(f"GP training size = {self.train_x.shape[0]}")
 
+    def _set_hyperparams(self, log_params):
+        if self.fixed_noise:
+            self.kernel.set_hyperparams(log_params)
+        else:
+            self.kernel.set_hyperparams(log_params[:-1])
+            self.noise_std = jnp.exp(log_params[-1])
+
     def neg_mll(self, log_params):
         """
         Computes the negative log marginal likelihood for the GP with given hyperparameters.
         """
-        self.kernel.set_hyperparams(log_params)
-        K = self.kernel.covariance(self.train_x, self.train_x, include_noise=True)
-        mll = gp_mll(K, self.train_y, self.train_y.shape[0])
+        self._set_hyperparams(log_params)
+        n = self.train_x.shape[0]
+        K = self.kernel.covariance(self.train_x, self.train_x) + self._total_noise_var_std() * jnp.eye(n)
+        mll = gp_mll(K, self.train_y, n)
         mll += self.kernel.log_prior()
+        if not self.fixed_noise:
+            mll += self.noise_std_prior_dist.log_prob(self.noise_std)
         return -mll
 
     def fit(self, x0: np.ndarray = None, maxiter: int = 500) -> dict:
@@ -319,21 +381,22 @@ class GP(Surrogate):
             Dictionary containing the best 'mll' and corresponding 'params' (log space) found.
         """
         if x0 is None:  # set to current hyperparameters
-            x0 = jnp.log(self.kernel.get_hyperparams())[None, :]
+            x0 = jnp.log(self.get_hyperparams())[None, :]
 
+        bounds = self.get_hyperparam_bounds()
         optimizer_options = self.optimizer_options.copy()
 
         best_params_log, best_loss = self.mll_optimize(
             fun=self.neg_mll,
-            num_params=self.kernel.num_hyperparams,
-            bounds=self.kernel.hyperparam_bounds,
+            num_params=bounds.shape[1],
+            bounds=bounds,
             x0=x0,
             maxiter=maxiter,
             n_restarts=x0.shape[0],
             optimizer_options=optimizer_options,
         )
 
-        # Apply best parameters and recompute Cholesky so the kernel always
+        # Apply best parameters and recompute Cholesky so the GP always
         # holds concrete values after fit() returns.
         self.update_hyperparams(best_params_log)
 
@@ -346,7 +409,7 @@ class GP(Surrogate):
         """
         Update the GP hyperparameters and recompute the Cholesky and alphas.
         """
-        self.kernel.set_hyperparams(hyperparams)
+        self._set_hyperparams(hyperparams)
         self.recompute_cholesky()
 
     def predict_mean(self, x):
@@ -357,11 +420,11 @@ class GP(Surrogate):
         x = jnp.asarray(x)
         single = x.ndim == 1
         x_2d = jnp.atleast_2d(x)
-        k12 = self.kernel.covariance(self.train_x, x_2d, include_noise=False)  # shape (N, M)
+        k12 = self.kernel.covariance(self.train_x, x_2d)                       # shape (N, M)
         mean = (k12.T @ self.alphas).squeeze(-1) * self.y_std + self.y_mean    # shape (M,)
         return mean[0] if single else mean
 
-    def predict(self, x, *, standardized: bool = False):
+    def predict(self, x, *, standardized: bool = False, include_noise: bool = True):
         """
         Predict ``(mean, var)`` for a single point ``(D,)`` or a batch ``(M, D)``.
 
@@ -371,12 +434,17 @@ class GP(Surrogate):
         standardized : bool, optional
             If ``False`` (default), return physical mean and variance.
             If ``True``, return standardised mean and variance (for EI / LogEI).
+        include_noise : bool, optional
+            If ``True`` (default), include observation noise variance in ``var``.
+            If ``False``, return latent function variance only.
         """
         x = jnp.asarray(x)
         single = x.ndim == 1
         x_2d = jnp.atleast_2d(x)
-        k12 = self.kernel.covariance(self.train_x, x_2d, include_noise=False)  # shape (N, M)
-        k22 = self.kernel.diagonal(x_2d, include_noise=True)                   # shape (M,)
+        k12 = self.kernel.covariance(self.train_x, x_2d)                       # shape (N, M)
+        k22 = self.kernel.diagonal(x_2d)                                       # shape (M,)
+        if include_noise:
+            k22 = k22 + self._obs_noise_var_std()
         mean = (k12.T @ self.alphas).squeeze(-1)                               # shape (M,)
         vv = solve_triangular(self.cholesky, k12, lower=True)                  # shape (N, M)
         var = _clip_var(k22 - jnp.sum(vv * vv, axis=0))                        # shape (M,)
@@ -391,7 +459,7 @@ class GP(Surrogate):
         self,
         x,
         *,
-        include_noise: bool = False,
+        include_noise: bool = True,
         standardized: bool = False,
     ):
         """
@@ -403,8 +471,8 @@ class GP(Surrogate):
         x : jnp.ndarray, shape (D,) or (M, D)
             Evaluation points in unit-cube coordinates.
         include_noise : bool, optional
-            If ``False`` (default), return the latent (epistemic) function
-            covariance. If ``True``, include observation noise on the diagonal.
+            If ``True`` (default), include observation noise on the diagonal.
+            If ``False``, return the latent function covariance.
         standardized : bool, optional
             If ``False`` (default), return physical covariance.
             If ``True``, return standardised covariance.
@@ -415,10 +483,12 @@ class GP(Surrogate):
             Symmetric posterior covariance matrix (shape ``(1, 1)`` for 1D input).
         """
         x_2d = jnp.atleast_2d(jnp.asarray(x))
-        k22 = self.kernel.covariance(x_2d, x_2d, include_noise=include_noise)   # shape (M, M)
+        k22 = self.kernel.covariance(x_2d, x_2d)                               # shape (M, M)
+        if include_noise:
+            k22 = k22 + self._obs_noise_var_std() * jnp.eye(x_2d.shape[0])
         if self.train_x is not None and self.train_x.shape[0] > 0:
-            k12 = self.kernel.covariance(self.train_x, x_2d, include_noise=False)  # shape (N, M)
-            vv = solve_triangular(self.cholesky, k12, lower=True)                  # shape (N, M)
+            k12 = self.kernel.covariance(self.train_x, x_2d)                   # shape (N, M)
+            vv = solve_triangular(self.cholesky, k12, lower=True)              # shape (N, M)
             cov = k22 - vv.T @ vv
         else:
             cov = k22
@@ -495,7 +565,8 @@ class GP(Surrogate):
         """
         if self.train_x is None or self.train_x.shape[0] == 0:
             return
-        K = self.kernel.covariance(self.train_x, self.train_x, include_noise=True)
+        n = self.train_x.shape[0]
+        K = self.kernel.covariance(self.train_x, self.train_x) + self._total_noise_var_std() * jnp.eye(n)
         self.cholesky = jnp.linalg.cholesky(K)
         self.alphas = cho_solve((self.cholesky, True), self.train_y)
 
@@ -515,29 +586,29 @@ class GP(Surrogate):
         -------
         FantasyCache
             ``L``, ``X`` (current Cholesky factor and training inputs),
-            ``V = L^{-1} k(X, mc_points)``, ``var0`` and ``C``.
+            ``V = L^{-1} k(X, mc_points)``, ``var0`` (latent) and ``C``.
         """
         return self._build_fantasy_cache(self.cholesky, jnp.asarray(self.train_x), mc_points)
 
     def _build_fantasy_cache(self, L, X, mc_points) -> FantasyCache:
         """Build a ``FantasyCache`` for ``mc_points`` given conditioning ``(L, X)``."""
         mc_points = jnp.atleast_2d(jnp.asarray(mc_points))
-        k_x_mc = self.kernel.covariance(X, mc_points, include_noise=False)            # (N, M)
+        k_x_mc = self.kernel.covariance(X, mc_points)                                 # (N, M)
         V = solve_triangular(L, k_x_mc, lower=True)                                   # (N, M)
-        var0 = self.kernel.diagonal(mc_points, include_noise=True) - jnp.sum(V * V, axis=0)
-        C = self.kernel.covariance(mc_points, mc_points, include_noise=False) - V.T @ V
+        var0 = self.kernel.diagonal(mc_points) - jnp.sum(V * V, axis=0)
+        C = self.kernel.covariance(mc_points, mc_points) - V.T @ V
         return FantasyCache(L=L, X=X, V=V, var0=var0, C=C)
 
     def _cholesky_step(self, new_x, cache: FantasyCache):
         """
         Compute ``(v, s)`` for appending ``new_x`` (shape ``(1, D)``) to ``cache``:
 
-        - ``v = L^{-1} k(X, x*)``          (new Cholesky row prefix)
-        - ``s = k(x*, x*) + noise - v.v``  (predictive variance at ``x*``, floored)
+        - ``v = L^{-1} k(X, x*)``                            (new Cholesky row prefix)
+        - ``s = k(x*, x*) + total_noise_var_std - v.v``      (predictive variance at ``x*``, floored)
         """
-        k_x_new = self.kernel.covariance(cache.X, new_x, include_noise=False)[:, 0]   # (N',)
+        k_x_new = self.kernel.covariance(cache.X, new_x)[:, 0]                        # (N',)
         v = solve_triangular(cache.L, k_x_new, lower=True)                            # O(N'^2)
-        s = self.kernel.diagonal(new_x, include_noise=True)[0] - v @ v
+        s = self.kernel.diagonal(new_x)[0] + self._total_noise_var_std() - v @ v
         s = jnp.maximum(s, safe_noise_floor)
         return v, s
 
@@ -548,16 +619,17 @@ class GP(Surrogate):
         the posterior covariance between ``mc_points`` and ``new_x``.
         """
         v, s = self._cholesky_step(new_x, cache)
-        c = self.kernel.covariance(new_x, mc_points, include_noise=False)[0] - v @ cache.V  # O(N' M)
+        c = self.kernel.covariance(new_x, mc_points)[0] - v @ cache.V                 # O(N' M)
         return v, s, c
 
-    def fantasy_var(self, new_x, mc_points, cache: FantasyCache):
+    def fantasy_var(self, new_x, mc_points, cache: FantasyCache, *, include_noise: bool = True):
         """
         Variance of the GP at ``mc_points`` if a single point ``new_x`` were
         added to the training set.
 
         Uses the exact rank-1 Schur-complement update
-        ``Var_new = var0 - c**2 / s`` (O(N^2 + N M) per candidate).
+        ``Var_new = var0 - c**2 / s`` (+ observation noise if ``include_noise``),
+        costing O(N^2 + N M) per candidate.
 
         Parameters
         ----------
@@ -568,6 +640,9 @@ class GP(Surrogate):
         cache : FantasyCache
             Output of ``precompute_fantasy_cache(mc_points)``, optionally
             conditioned on fantasised points via ``condition_fantasy_cache``.
+        include_noise : bool, optional
+            If ``True`` (default), include observation noise variance.
+            If ``False``, return latent fantasy variance only.
 
         Returns
         -------
@@ -576,19 +651,25 @@ class GP(Surrogate):
         """
         new_x = jnp.atleast_2d(new_x)
         _, s, c = self._fantasy_terms(new_x, mc_points, cache)
-        return _clip_var(cache.var0 - c**2 / s) * self.y_std**2
+        var = cache.var0 - c**2 / s
+        if include_noise:
+            var = var + self._obs_noise_var_std()
+        return _clip_var(var) * self.y_std**2
 
-    def fantasy_var_scan(self, mc_points: jnp.ndarray, cache: FantasyCache):
+    def fantasy_var_scan(self, mc_points: jnp.ndarray, cache: FantasyCache, *, include_noise: bool = True):
         """
         Fantasy variances with every MC point of ``cache`` as the candidate.
 
         Returns
         -------
         jnp.ndarray, shape (M, M)
-            Row ``j`` equals ``fantasy_var(mc_points[j], mc_points, cache)``.
+            Row ``j`` equals ``fantasy_var(mc_points[j], mc_points, cache, include_noise=include_noise)``.
             Costs O(M^2) given the cache, versus M separate O(N^2 M) solves.
         """
-        return _fantasy_scan_var(cache.C, cache.var0, self.y_std)
+        obs_add = self._obs_noise_var_std() if include_noise else 0.0
+        return _fantasy_scan_var(
+            cache.C, cache.var0, self._total_noise_var_std(), obs_add, self.y_std
+        )
 
     def condition_fantasy_cache(
         self,
@@ -658,8 +739,13 @@ class GP(Surrogate):
             'y_mean': float(self.y_mean),
             'y_std': float(self.y_std),
 
-            # Kernel (owns all hyperparameters, bounds, priors, noise, transforms)
+            # Kernel (handles lengthscales, kernel_variance, priors, bounds, transforms)
             'kernel_state': self.kernel.state_dict(),
+
+            # Observation noise (raw physical target std)
+            'noise_std': float(self.noise_std),
+            'noise_std_bounds': list(self.noise_std_bounds),
+            'noise_std_prior': self.noise_std_prior_spec,
 
             # GP-level configuration
             'optimizer_method': self.optimizer_method,
@@ -685,6 +771,9 @@ class GP(Surrogate):
             train_x=state['train_x'],
             train_y=state['train_y'],
             kernel=kernel,
+            noise_std=state['noise_std'],
+            noise_std_bounds=state['noise_std_bounds'],
+            noise_std_prior=state['noise_std_prior'],
             optimizer=state['optimizer_method'],
             optimizer_options=state['optimizer_options'],
             param_names=state.get('param_names'),
@@ -702,11 +791,31 @@ class GP(Surrogate):
             return 0
         return self.train_x.shape[0]
 
+    @property
+    def hyperparam_names(self):
+        names = list(self.kernel.hyperparam_names)
+        if not self.fixed_noise:
+            names.append("noise_std")
+        return names
+
+    @property
+    def num_hyperparams(self):
+        return self.kernel.num_hyperparams + (0 if self.fixed_noise else 1)
+
     def get_hyperparams(self):
-        return self.kernel.get_hyperparams()
+        hp = self.kernel.get_hyperparams()
+        if not self.fixed_noise:
+            hp = jnp.hstack([hp, self.noise_std])
+        return hp
 
     def get_hyperparam_bounds(self):
-        return self.kernel.hyperparam_bounds
+        bounds = self.kernel.hyperparam_bounds
+        if not self.fixed_noise:
+            noise_bounds = jnp.log(jnp.array(self.noise_std_bounds))[:, None]
+            bounds = jnp.hstack([bounds, noise_bounds])
+        return bounds
 
     def hyperparams_dict(self):
-        return self.kernel.hyperparams_dict(self.param_names)
+        d = self.kernel.hyperparams_dict(self.param_names)
+        d["noise_std"] = f"{float(self.noise_std):.4g}"
+        return d

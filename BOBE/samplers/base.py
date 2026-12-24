@@ -62,6 +62,7 @@ def _compute_gp_logz_dict(
     mean_logz: float,
     dlogz_sampler: float,
     max_nsamples: int = 512,
+    include_noise: bool = True,
 ) -> Dict[str, float]:
     """Compute ``logz_dict`` using mean pointwise GP predictive std across
     up to ``max_nsamples`` equal-weighted posterior samples.
@@ -73,7 +74,7 @@ def _compute_gp_logz_dict(
     if n_std == 0:
         std_logz = float("nan")
     else:
-        gp_var = np.asarray(gp.predict_var(eq_x[:n_std]))
+        gp_var = np.asarray(gp.predict_var(eq_x[:n_std], include_noise=include_noise))
         std_logz = float(np.mean(np.sqrt(np.clip(gp_var, 1e-12, None))))
     var_logz = std_logz ** 2
 
@@ -120,6 +121,7 @@ class NestedSampler(ABC):
         dlogz: float = 0.05,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
+        include_noise: bool = True,
     ) -> None:
         if dlogz <= 0.0:
             raise ValueError(f"dlogz must be > 0, got {dlogz}")
@@ -131,6 +133,7 @@ class NestedSampler(ABC):
         self.dlogz = float(dlogz)
         self.smooth_infeasible = smooth_infeasible
         self.max_nsamples_logz_err = int(max_nsamples_logz_err)
+        self.include_noise = include_noise
         self.reset()
 
     def reset(self) -> None:
@@ -199,6 +202,7 @@ class NestedSampler(ABC):
             mean_logz=mean_logz,
             dlogz_sampler=dlogz_sampler,
             max_nsamples=self.max_nsamples_logz_err,
+            include_noise=self.include_noise,
         )
 
         sum_w2 = float(np.sum(weights ** 2))
@@ -247,16 +251,16 @@ def _gp_structure_signature(gp: Surrogate) -> Tuple[Any, ...]:
     else:
         ls = getattr(kernel, "lengthscales", None)
         kv = getattr(kernel, "kernel_variance", None)
-        noise = getattr(kernel, "noise", None)
         kernel_sig = (
             None if ls is None else tuple(np.asarray(ls).ravel().tolist()),
             None if kv is None else float(kv),
-            None if noise is None else float(noise),
         )
+    noise_std = getattr(gp, "noise_std", None)
+    noise_sig = None if noise_std is None else float(noise_std)
     rot = getattr(gp, "kernel_rotation", None)
     rot_count = getattr(rot, "update_count", 0) if rot is not None else 0
     use_clf = bool(getattr(gp, "use_clf", False))
-    return (gp.ndim, kernel_sig, rot_count, use_clf)
+    return (gp.ndim, kernel_sig, noise_sig, rot_count, use_clf)
 
 
 class MCMCSampler(ABC):

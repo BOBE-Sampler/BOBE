@@ -30,7 +30,6 @@ class MaternKernel(Kernel):
         self,
         lengthscales=None,
         kernel_variance: float = 1.0,
-        noise: float = 1e-4,
         *,
         n: int = 5,
         **kwargs,
@@ -55,7 +54,6 @@ class MaternKernel(Kernel):
         super().__init__(
             lengthscales=lengthscales,
             kernel_variance=kernel_variance,
-            noise=noise,
             **kwargs,
         )
 
@@ -70,9 +68,9 @@ class MaternKernel(Kernel):
         kwargs["n"] = state["n"]
         return kwargs
 
-    def covariance(self, xa, xb, include_noise=True):
+    def covariance(self, xa, xb):
         """
-        Compute Matérn covariance matrix.
+        Compute latent Matérn covariance matrix.
 
         Parameters
         ----------
@@ -80,8 +78,6 @@ class MaternKernel(Kernel):
             First set of input points, shape (n1, d).
         xb : jnp.ndarray
             Second set of input points, shape (n2, d).
-        include_noise : bool, optional
-            Whether to include noise on diagonal. Default is True.
 
         Returns
         -------
@@ -104,10 +100,4 @@ class MaternKernel(Kernel):
         poly = self._poly_coeffs[-1]
         for c in reversed(self._poly_coeffs[:-1]):
             poly = poly * r + c
-        K = self.kernel_variance * jnp.where(small, 1.0, poly * jnp.exp(-r))
-
-        # Add noise to diagonal if needed
-        if include_noise:
-            K += self.noise * jnp.eye(K.shape[0])
-
-        return K
+        return self.kernel_variance * jnp.where(small, 1.0, poly * jnp.exp(-r))

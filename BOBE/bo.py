@@ -644,11 +644,13 @@ class BOBE:
         did_refit = self._refit_gp_hyperparameters()
         if did_refit and hasattr(self.gp, 'kernel'):
             ls_str = "[" + ", ".join(f"{float(l):.4f}" for l in self.gp.kernel.lengthscales) + "]"
+            noise_std = getattr(self.gp, 'noise_std', None)
+            noise_part = f", noise_std={float(noise_std):.4e}" if noise_std is not None else ""
             log.info(
                 f"Updated GP hyperparameters: "
                 f"lengthscales={ls_str}, "
-                f"kernel_variance={float(self.gp.kernel.kernel_variance):.4e}, "
-                f"noise={float(self.gp.kernel.noise):.4e}"
+                f"kernel_variance={float(self.gp.kernel.kernel_variance):.4e}"
+                f"{noise_part}"
             )
 
         self.results_manager.end_timing('GP Training')
@@ -656,7 +658,8 @@ class BOBE:
         if hasattr(self.gp, 'kernel'):
             lengthscales = list(self.gp.kernel.lengthscales)
             kernel_variance = float(self.gp.kernel.kernel_variance)
-            gp_noise = float(self.gp.kernel.noise)
+            noise_std = getattr(self.gp, 'noise_std', None)
+            gp_noise = float(noise_std) if noise_std is not None else None
             self.results_manager.update_gp_hyperparams(step, lengthscales, kernel_variance, gp_noise)
 
         if isinstance(self.gp, ClassifierMixin):
@@ -920,6 +923,7 @@ class BOBE:
         ns_n_points: Optional[int] = None,
         mc_points_size: Optional[int] = None,
         share_mc_points: bool = False,
+        include_noise: bool = True,
         zeta_ei: float = 0.0,
         close_pool: bool = True,
     ):
@@ -1113,6 +1117,7 @@ class BOBE:
         self.n_points_since_last_ns = 0
         self.mc_points_size = mc_points_size
         self.share_mc_points = share_mc_points
+        self.include_noise = include_noise
         self.zeta_ei = zeta_ei
 
         # Adjust batch_size for MPI load balancing (Public uses static dispatch by default where all ranks evaluate)
@@ -1153,6 +1158,7 @@ class BOBE:
             'ns_n_points': ns_n_points,
             'mc_points_size': mc_points_size,
             'share_mc_points': share_mc_points,
+            'include_noise': include_noise,
             'zeta_ei': zeta_ei,
         })
 
@@ -1162,7 +1168,9 @@ class BOBE:
         self.current_iteration = self.start_iteration
         if acq_key in ('wipv', 'wipstd'):
             self.acquisition = _acq_funcs[acq_key](
-                optimizer=self.optimizer, share_mc_points=self.share_mc_points
+                optimizer=self.optimizer,
+                share_mc_points=self.share_mc_points,
+                include_noise=self.include_noise,
             )
         else:
             self.acquisition = _acq_funcs[acq_key](optimizer=self.optimizer)
@@ -1290,6 +1298,7 @@ class BOBE:
         self.acquisition = acq_func_class(
             optimizer=self.optimizer,
             share_mc_points=self.share_mc_points,
+            include_noise=self.include_noise,
         )
         acq_name = self.acquisition.name
 

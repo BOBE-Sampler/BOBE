@@ -23,6 +23,9 @@ class ClassifierGP(GP, ClassifierMixin):
         classifier: Optional[Classifier] = None,
         train_x=None,
         train_y=None,
+        noise_std: float = 0.0,
+        noise_std_bounds=(1e-4, 1e1),
+        noise_std_prior="fixed",
         clf_use_size: int = 10,
         clf_update_step: int = 1,
         probability_threshold: float = 0.5,
@@ -133,6 +136,9 @@ class ClassifierGP(GP, ClassifierMixin):
             kernel=kernel,
             train_x=train_x_gp,
             train_y=train_y_gp,
+            noise_std=noise_std,
+            noise_std_bounds=noise_std_bounds,
+            noise_std_prior=noise_std_prior,
             optimizer=optimizer,
             optimizer_options=optimizer_options,
             param_names=param_names,
@@ -223,8 +229,8 @@ class ClassifierGP(GP, ClassifierMixin):
         clf_probs = self.classifier.predict_proba(x)
         return jnp.where(clf_probs >= self.probability_threshold, gp_mean, self.minus_inf)
 
-    def predict(self, x, *, standardized: bool = False):
-        mean, var = super().predict(x, standardized=standardized)
+    def predict(self, x, *, standardized: bool = False, include_noise: bool = True):
+        mean, var = super().predict(x, standardized=standardized, include_noise=include_noise)
         if not self.use_clf or not self.classifier.is_fitted:
             return mean, var
 
@@ -238,7 +244,7 @@ class ClassifierGP(GP, ClassifierMixin):
         self,
         x,
         *,
-        include_noise: bool = False,
+        include_noise: bool = True,
         standardized: bool = False,
     ):
         cov = super().predict_cov(
@@ -355,6 +361,9 @@ class ClassifierGP(GP, ClassifierMixin):
             classifier=classifier,
             train_x=state['train_x_clf'],
             train_y=state['train_y_clf'],
+            noise_std=state['noise_std'],
+            noise_std_bounds=state['noise_std_bounds'],
+            noise_std_prior=state['noise_std_prior'],
             clf_use_size=state['clf_use_size'],
             clf_update_step=state['clf_update_step'],
             probability_threshold=state['probability_threshold'],
