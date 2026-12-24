@@ -42,9 +42,11 @@ class ClassifierGP(GP, ClassifierMixin):
         The GP is trained on the data points that are within ``gp_threshold`` of
         the maximum value observed so far.
 
-        Kernel hyperparameters, priors, bounds, observation noise, and any
-        kernel-metric transform are configured directly on ``kernel``
-        (e.g. ``RBFKernel(...)`` or ``MaternKernel(...)``). Classifier settings
+        Kernel hyperparameters, priors, bounds, and any kernel-metric transform
+        are configured directly on ``kernel`` (e.g. ``RBFKernel(...)`` or
+        ``MaternKernel(...)``). Observation noise (``noise_std``,
+        ``noise_std_bounds``, ``noise_std_prior``) is configured on
+        ``ClassifierGP`` in raw (physical) target units, and classifier settings
         are configured directly on ``classifier`` (e.g. ``SVMClassifier(...)``,
         ``MLPClassifier(...)``, or ``EllipsoidClassifier(...)``).
 
@@ -62,6 +64,15 @@ class ClassifierGP(GP, ClassifierMixin):
             or the first call to ``update()``.
         train_y : array-like, shape (n_samples,), optional
             Initial training values.
+        noise_std : float, optional
+            Observation noise standard deviation in raw (physical) target units.
+            Default is ``0.0`` (noiseless objective, stabilized by numerical jitter).
+        noise_std_bounds : sequence of two floats, optional
+            ``[lo, hi]`` bounds for ``noise_std`` when ``noise_std_prior != 'fixed'``.
+            Default is ``(1e-4, 1e1)``.
+        noise_std_prior : str, dict, or None, optional
+            ``'fixed'`` (default), ``None`` (Uniform over ``noise_std_bounds``),
+            or a NumPyro distribution ``dict``.
         clf_use_size : int, optional
             Minimum number of points to start using the classifier. Default is 10.
         clf_update_step : int, optional

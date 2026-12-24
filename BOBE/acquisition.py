@@ -403,6 +403,9 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         Above this size, the best MC point is returned directly. Set to ``0``
         to always skip continuous refinement, or ``None`` to always refine.
         Default is 1000.
+    include_noise : bool, optional
+        Whether to include observation noise in fantasy predictive variances.
+        Default is ``False`` (latent function variance).
     """
 
     default_maxiter: int = 200

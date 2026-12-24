@@ -110,6 +110,9 @@ class NestedSampler(ABC):
     max_nsamples_logz_err : int, optional
         Maximum number of equal-weighted posterior samples used to estimate the
         GP-induced ``logZ`` uncertainty. Default is ``512``.
+    include_noise : bool, optional
+        Whether to include observation noise in the GP-induced ``logZ``
+        uncertainty estimate. Default is ``False`` (latent function variance).
     """
 
     name: str = "nested_sampler"

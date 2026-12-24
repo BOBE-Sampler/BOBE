@@ -16,13 +16,14 @@ from BOBE import (
     SVMClassifier,
 )
 from BOBE.samplers import build_surrogate_loglike
+from BOBE.samplers.base import _compute_gp_logz_dict
 
 
 def _make_gp(seed=0, n=20, ndim=2, center=0.5, scale=0.25):
     rng = np.random.default_rng(seed)
     X = rng.uniform(0.0, 1.0, size=(n, ndim))
     Y = np.array([[-0.5 * np.sum(((pt - center) / scale) ** 2)] for pt in X])
-    return GP(train_x=X, train_y=Y, kernel=RBFKernel(noise=1e-5))
+    return GP(train_x=X, train_y=Y, kernel=RBFKernel())
 
 
 def _make_clf_gp(seed=0, n=40, ndim=2):
@@ -33,7 +34,7 @@ def _make_clf_gp(seed=0, n=40, ndim=2):
     return ClassifierGP(
         train_x=X,
         train_y=Y,
-        kernel=RBFKernel(noise=1e-5),
+        kernel=RBFKernel(),
         classifier=SVMClassifier(),
         clf_use_size=10,
         clf_threshold=50.0,
@@ -85,6 +86,20 @@ def test_nested_sampler_gp(backend):
     assert np.isclose(logz["upper"] - logz["mean"], logz["std"])
     assert np.isclose(logz["mean"] - logz["lower"], logz["std"])
     assert np.isclose(logz["var"], logz["std"] ** 2)
+
+
+def test_compute_gp_logz_dict_include_noise():
+    rng = np.random.default_rng(3)
+    X = rng.uniform(0.0, 1.0, size=(30, 2))
+    Y = np.array([[-0.5 * np.sum(((pt - 0.5) / 0.25) ** 2)] for pt in X])
+    gp = GP(train_x=X, train_y=Y, kernel=RBFKernel(), noise_std=0.2)
+    eq_x = rng.uniform(0.3, 0.7, size=(64, 2))
+    d_default = _compute_gp_logz_dict(gp, eq_x=eq_x, mean_logz=-1.0, dlogz_sampler=0.05)
+    d_noisy = _compute_gp_logz_dict(gp, eq_x=eq_x, mean_logz=-1.0, dlogz_sampler=0.05, include_noise=True)
+    d_latent = _compute_gp_logz_dict(gp, eq_x=eq_x, mean_logz=-1.0, dlogz_sampler=0.05, include_noise=False)
+    assert np.isclose(d_default["std"], d_latent["std"])
+    assert d_noisy["std"] >= 0.2 - 1e-12
+    assert d_latent["std"] < d_noisy["std"]
 
 
 @pytest.mark.parametrize("backend", ["dynesty", "blackjax_ns", "nessai"])
@@ -151,7 +166,7 @@ def test_mcmc_reweighting_and_bobe_integration(fast_mcmc_sampler_cls, tmp_path):
     gp_at = lambda c, s=0.15, ls=0.5: GP(
         train_x=X,
         train_y=np.array([[-0.5 * np.sum(((pt - c) / s) ** 2)] for pt in X]),
-        kernel=RBFKernel(lengthscales=np.full(2, ls), noise=1e-5),
+        kernel=RBFKernel(lengthscales=np.full(2, ls)),
     )
     gp0, gp1, gp2, gp_far = gp_at(0.50), gp_at(0.53), gp_at(0.55), gp_at(0.90, 0.10)
 
@@ -192,7 +207,7 @@ def test_mcmc_reweighting_and_bobe_integration(fast_mcmc_sampler_cls, tmp_path):
         loglikelihood=lambda x: float(-0.5 * np.sum(np.asarray(x) ** 2)),
         param_list=["x0", "x1"],
         param_bounds=np.array([[-2.0, -2.0], [2.0, 2.0]]),
-        gp=GP(kernel=RBFKernel(noise=1e-4)),
+        gp=GP(kernel=RBFKernel(), noise_std=0.01),
         mcmc_sampler=s_bo,
         n_sobol_init=8,
         seed=0,

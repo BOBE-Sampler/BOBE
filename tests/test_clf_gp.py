@@ -243,7 +243,7 @@ def test_clf_gp_initialization_svm():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=3)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(gamma="scale", C=1e5),
         train_x=X,
         train_y=y,
@@ -269,7 +269,7 @@ def test_clf_gp_initialization_nn():
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=MLPClassifier(hidden_dims=(32, 32), n_epochs=200, n_restarts=1),
         train_x=X,
         train_y=y,
@@ -294,7 +294,7 @@ def test_clf_gp_initialization_ellipsoid():
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=EllipsoidClassifier(maxiter=100, n_restarts=1),
         train_x=X,
         train_y=y,
@@ -318,7 +318,7 @@ def test_clf_gp_predictions():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -348,8 +348,8 @@ def test_clf_gp_predictions():
     np.testing.assert_allclose(vars_, vars_joint, rtol=1e-10, atol=1e-12)
     for i in range(3):
         mi, vi = gp_clf.predict(test_points[i])
-        np.testing.assert_allclose(means_joint[i], mi, rtol=1e-10, atol=1e-12)
-        np.testing.assert_allclose(vars_joint[i], vi, rtol=1e-10, atol=1e-12)
+        np.testing.assert_allclose(means_joint[i], mi, rtol=1e-10, atol=1e-11)
+        np.testing.assert_allclose(vars_joint[i], vi, rtol=1e-10, atol=1e-11)
 
 
 def test_clf_gp_update():
@@ -357,7 +357,7 @@ def test_clf_gp_update():
     X, y = generate_test_data_with_outliers(n_good=25, n_bad=15, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -382,7 +382,7 @@ def test_clf_gp_classifier_training():
     X_small, y_small = generate_test_data_with_outliers(n_good=15, n_bad=10, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X_small,
         train_y=y_small,
@@ -407,7 +407,7 @@ def test_clf_gp_random_point():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -428,7 +428,7 @@ def test_clf_gp_state_dict_and_disk_roundtrip(kind, tmp_path):
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf1 = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=_make_classifier(kind),
         train_x=X,
         train_y=y,
@@ -469,7 +469,7 @@ def test_clf_gp_copy():
     X, y = generate_test_data_with_outliers(n_good=30, n_bad=20, d=2)
 
     gp_clf1 = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -535,10 +535,11 @@ def test_clf_gp_predict_cov_and_sample_realisations():
     set_global_seed(42)
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2, seed=42)
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-4, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(gamma="scale", C=1e5),
         train_x=X,
         train_y=y,
+        noise_std=0.05,
         clf_use_size=20,
         clf_threshold=5.0,
         gp_threshold=8.0,

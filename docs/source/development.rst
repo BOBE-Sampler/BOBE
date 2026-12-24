@@ -41,7 +41,7 @@ Extending BOBE
 Custom Kernels
 ~~~~~~~~~~~~~~
 
-Subclass :class:`~BOBE.kernels.Kernel` and implement ``covariance(self, xa, xb, include_noise=True)``.
+Subclass :class:`~BOBE.kernels.Kernel` and implement ``covariance(self, xa, xb)``.
 Subclasses are automatically registered in ``KERNEL_REGISTRY`` for checkpoint serialization.
 If your kernel introduces additional positive hyperparameters, declare ``extra_hyperparam_names``
 and ``extra_hyperparam_bounds`` (and override ``state_dict`` / ``_init_kwargs_from_state`` if
@@ -53,14 +53,11 @@ needed):
    from BOBE.kernels import Kernel
 
    class CustomKernel(Kernel):
-       def covariance(self, xa, xb, include_noise=True):
+       def covariance(self, xa, xb):
            xa = self._transform_inputs(xa) / self.lengthscales
            xb = self._transform_inputs(xb) / self.lengthscales
            dsq = self.sq_dist(xa, xb)
-           K = self.kernel_variance * jnp.exp(-0.5 * dsq)
-           if include_noise:
-               K = K + self.noise * jnp.eye(K.shape[0])
-           return K
+           return self.kernel_variance * jnp.exp(-0.5 * dsq)
 
 Custom Classifiers
 ~~~~~~~~~~~~~~~~~~

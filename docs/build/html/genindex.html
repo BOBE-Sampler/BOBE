@@ -6,16 +6,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Index &mdash; BOBE 1.0.0 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
       <link rel="stylesheet" type="text/css" href="_static/custom.css?v=632812c2" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=8d563738"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="#" />
     <link rel="search" title="Search" href="search.html" /> 
@@ -722,10 +723,10 @@
         <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.draw_weights">(BOBE.utils.uncertainty.PosteriorEnsemble attribute)</a>, <a href="api/utils.html#id2">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.kernels.DummyDistribution">DummyDistribution (class in BOBE.kernels)</a>
+      <li><a href="BOBE.html#BOBE.utils.DummyDistribution">DummyDistribution (class in BOBE.utils)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.kernels.base.DummyDistribution">(class in BOBE.kernels.base)</a>
+        <li><a href="api/utils.html#BOBE.utils.core.DummyDistribution">(class in BOBE.utils.core)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.DynestySampler">DynestySampler (class in BOBE)</a>
@@ -1208,6 +1209,14 @@
         <li><a href="BOBE.html#BOBE.surrogate.gp.GP.has_adaptive_kernel_rotation">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.has_adaptive_kernel_rotation">[1]</a>
 </li>
       </ul></li>
+      <li><a href="BOBE.html#BOBE.GP.hyperparam_names">hyperparam_names (BOBE.GP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.hyperparam_names">(BOBE.surrogate.GP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.hyperparam_names">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.hyperparam_names">[1]</a>
+</li>
+      </ul></li>
       <li><a href="BOBE.html#BOBE.GP.hyperparams_dict">hyperparams_dict() (BOBE.GP method)</a>
 
       <ul>
@@ -1402,10 +1411,10 @@
         <li><a href="BOBE.html#BOBE.kernels.Kernel.log_prior">(BOBE.kernels.Kernel method)</a>, <a href="api/gp_models.html#BOBE.kernels.Kernel.log_prior">[1]</a>
 </li>
       </ul></li>
-      <li><a href="BOBE.html#BOBE.kernels.base.DummyDistribution.log_prob">log_prob() (BOBE.kernels.base.DummyDistribution method)</a>
+      <li><a href="api/utils.html#BOBE.utils.core.DummyDistribution.log_prob">log_prob() (BOBE.utils.core.DummyDistribution method)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.kernels.DummyDistribution.log_prob">(BOBE.kernels.DummyDistribution method)</a>
+        <li><a href="BOBE.html#BOBE.utils.DummyDistribution.log_prob">(BOBE.utils.DummyDistribution method)</a>
 </li>
       </ul></li>
       <li><a href="BOBE.html#BOBE.LogEI">LogEI (class in BOBE)</a>
@@ -1432,10 +1441,10 @@
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="BOBE.html#BOBE.kernels.make_distribution">make_distribution() (in module BOBE.kernels)</a>
+      <li><a href="BOBE.html#BOBE.utils.make_distribution">make_distribution() (in module BOBE.utils)</a>
 
       <ul>
-        <li><a href="BOBE.html#BOBE.kernels.base.make_distribution">(in module BOBE.kernels.base)</a>
+        <li><a href="api/utils.html#BOBE.utils.core.make_distribution">(in module BOBE.utils.core)</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-Marginal-Likelihood"><strong>Marginal Likelihood</strong></a>
@@ -1579,8 +1588,6 @@
         <li><a href="BOBE.html#BOBE.WIPV.name">(BOBE.WIPV attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.Surrogate.ndim">ndim (BOBE.Surrogate attribute)</a>
 
       <ul>
@@ -1593,6 +1600,8 @@
         <li><a href="api/utils.html#BOBE.utils.uncertainty.PosteriorEnsemble.ndim">(BOBE.utils.uncertainty.PosteriorEnsemble property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="BOBE.html#BOBE.GP.neg_mll">neg_mll() (BOBE.GP method)</a>
 
       <ul>
@@ -1633,6 +1642,14 @@
         <li><a href="BOBE.html#BOBE.surrogate.gp.GP.npoints">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.npoints">[1]</a>
 </li>
         <li><a href="BOBE.html#BOBE.surrogate.Surrogate.npoints">(BOBE.surrogate.Surrogate property)</a>, <a href="api/gp_models.html#BOBE.surrogate.Surrogate.npoints">[1]</a>
+</li>
+      </ul></li>
+      <li><a href="BOBE.html#BOBE.GP.num_hyperparams">num_hyperparams (BOBE.GP property)</a>
+
+      <ul>
+        <li><a href="BOBE.html#BOBE.surrogate.GP.num_hyperparams">(BOBE.surrogate.GP property)</a>
+</li>
+        <li><a href="BOBE.html#BOBE.surrogate.gp.GP.num_hyperparams">(BOBE.surrogate.gp.GP property)</a>, <a href="api/gp_models.html#BOBE.surrogate.gp.GP.num_hyperparams">[1]</a>
 </li>
       </ul></li>
       <li><a href="glossary.html#term-NumPyro"><strong>NumPyro</strong></a>

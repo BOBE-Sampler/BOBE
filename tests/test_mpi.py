@@ -37,7 +37,6 @@ def generate_test_gp(n_samples=20, d=2, seed=42):
         kernel=RBFKernel(
             lengthscales=jnp.array([0.3] * d),
             kernel_variance=1.0,
-            noise=1e-6,
         ),
     )
 

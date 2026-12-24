@@ -203,7 +203,7 @@ def test_bobe_custom_gp_kernel_and_physical_rotation(tmp_path):
     phys_cov = np.array([[0.5, 0.2], [0.2, 0.8]])
 
     transform = PrincipalAxesTransform(covariance=phys_cov, rotation_dims=['x', 'y'])
-    kernel = MaternKernel(noise=1e-6, lengthscale_prior='DSLP', input_transform=transform)
+    kernel = MaternKernel(lengthscale_prior='DSLP', input_transform=transform)
     gp = GP(kernel=kernel, optimizer='scipy')
 
     with pytest.raises(ValueError, match="surrogate instance"):
@@ -258,7 +258,7 @@ def test_bobe_custom_gp_kernel_and_physical_rotation(tmp_path):
     # Pre-populated GP is rejected — custom initial points must go through BOBE
     pre_x = np.array([[0.2, 0.3], [0.5, 0.5], [0.8, 0.7], [0.3, 0.8]])
     pre_y = np.array([[-1.0], [-0.2], [-0.5], [-0.8]])
-    pre_gp = GP(train_x=pre_x, train_y=pre_y, kernel=RBFKernel(noise=1e-6))
+    pre_gp = GP(train_x=pre_x, train_y=pre_y, kernel=RBFKernel())
     with pytest.raises(ValueError, match="empty surrogate"):
         BOBE(
             loglikelihood=rosenbrock_loglike,
@@ -280,7 +280,7 @@ def test_bobe_custom_gp_kernel_and_physical_rotation(tmp_path):
         param_list=param_list,
         param_bounds=param_bounds,
         likelihood_name='custom_init_test',
-        gp=GP(kernel=RBFKernel(noise=1e-6)),
+        gp=GP(kernel=RBFKernel()),
         n_sobol_init=0,
         init_train_x=phys_init_x,
         init_train_y=phys_init_y,
