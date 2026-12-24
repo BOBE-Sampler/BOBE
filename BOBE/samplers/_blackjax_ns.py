@@ -67,7 +67,7 @@ class BlackjaxNSSampler(NestedSampler):
         n_evidence_draws: int = 100,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
-        include_noise: bool = True,
+        include_noise: bool = False,
         seed: Optional[int] = None,
     ) -> None:
         super().__init__(

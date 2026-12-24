@@ -424,7 +424,7 @@ class GP(Surrogate):
         mean = (k12.T @ self.alphas).squeeze(-1) * self.y_std + self.y_mean    # shape (M,)
         return mean[0] if single else mean
 
-    def predict(self, x, *, standardized: bool = False, include_noise: bool = True):
+    def predict(self, x, *, standardized: bool = False, include_noise: bool = False):
         """
         Predict ``(mean, var)`` for a single point ``(D,)`` or a batch ``(M, D)``.
 
@@ -435,8 +435,8 @@ class GP(Surrogate):
             If ``False`` (default), return physical mean and variance.
             If ``True``, return standardised mean and variance (for EI / LogEI).
         include_noise : bool, optional
-            If ``True`` (default), include observation noise variance in ``var``.
-            If ``False``, return latent function variance only.
+            If ``False`` (default), return latent function variance only.
+            If ``True``, include observation noise variance in ``var``.
         """
         x = jnp.asarray(x)
         single = x.ndim == 1
@@ -459,7 +459,7 @@ class GP(Surrogate):
         self,
         x,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
         standardized: bool = False,
     ):
         """
@@ -471,8 +471,8 @@ class GP(Surrogate):
         x : jnp.ndarray, shape (D,) or (M, D)
             Evaluation points in unit-cube coordinates.
         include_noise : bool, optional
-            If ``True`` (default), include observation noise on the diagonal.
-            If ``False``, return the latent function covariance.
+            If ``False`` (default), return the latent function covariance.
+            If ``True``, include observation noise on the diagonal.
         standardized : bool, optional
             If ``False`` (default), return physical covariance.
             If ``True``, return standardised covariance.
@@ -622,7 +622,7 @@ class GP(Surrogate):
         c = self.kernel.covariance(new_x, mc_points)[0] - v @ cache.V                 # O(N' M)
         return v, s, c
 
-    def fantasy_var(self, new_x, mc_points, cache: FantasyCache, *, include_noise: bool = True):
+    def fantasy_var(self, new_x, mc_points, cache: FantasyCache, *, include_noise: bool = False):
         """
         Variance of the GP at ``mc_points`` if a single point ``new_x`` were
         added to the training set.
@@ -641,8 +641,8 @@ class GP(Surrogate):
             Output of ``precompute_fantasy_cache(mc_points)``, optionally
             conditioned on fantasised points via ``condition_fantasy_cache``.
         include_noise : bool, optional
-            If ``True`` (default), include observation noise variance.
-            If ``False``, return latent fantasy variance only.
+            If ``False`` (default), return latent fantasy variance only.
+            If ``True``, include observation noise variance.
 
         Returns
         -------
@@ -656,7 +656,7 @@ class GP(Surrogate):
             var = var + self._obs_noise_var_std()
         return _clip_var(var) * self.y_std**2
 
-    def fantasy_var_scan(self, mc_points: jnp.ndarray, cache: FantasyCache, *, include_noise: bool = True):
+    def fantasy_var_scan(self, mc_points: jnp.ndarray, cache: FantasyCache, *, include_noise: bool = False):
         """
         Fantasy variances with every MC point of ``cache`` as the candidate.
 

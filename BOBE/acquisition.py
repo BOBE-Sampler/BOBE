@@ -414,7 +414,7 @@ class WeightedIntegratedPosteriorBase(AcquisitionFunction):
         optimizer_options: Optional[Dict[str, Any]] = None,
         share_mc_points: bool = False,
         optimize_until_size: Optional[int] = 1000,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ):
         super().__init__(optimizer=optimizer, optimizer_options=optimizer_options)
         if optimize_until_size is not None and optimize_until_size < 0:

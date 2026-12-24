@@ -229,7 +229,7 @@ class ClassifierGP(GP, ClassifierMixin):
         clf_probs = self.classifier.predict_proba(x)
         return jnp.where(clf_probs >= self.probability_threshold, gp_mean, self.minus_inf)
 
-    def predict(self, x, *, standardized: bool = False, include_noise: bool = True):
+    def predict(self, x, *, standardized: bool = False, include_noise: bool = False):
         mean, var = super().predict(x, standardized=standardized, include_noise=include_noise)
         if not self.use_clf or not self.classifier.is_fitted:
             return mean, var
@@ -244,7 +244,7 @@ class ClassifierGP(GP, ClassifierMixin):
         self,
         x,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
         standardized: bool = False,
     ):
         cov = super().predict_cov(

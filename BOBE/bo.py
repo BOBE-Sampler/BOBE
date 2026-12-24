@@ -923,7 +923,7 @@ class BOBE:
         ns_n_points: Optional[int] = None,
         mc_points_size: Optional[int] = None,
         share_mc_points: bool = False,
-        include_noise: bool = True,
+        include_noise: bool = False,
         zeta_ei: float = 0.0,
         close_pool: bool = True,
     ):
@@ -963,6 +963,9 @@ class BOBE:
             WIPV/WIPStd batches only. If False (default), every point of a batch is
             chosen on a freshly drawn subset of ``mc_points_size`` MC points. If True,
             one subset is shared by the whole batch (cheaper, less exploration).
+        include_noise : bool, optional
+            Whether to include observation noise in WIPV/WIPStd acquisition
+            variances. Default is False (latent function variance).
         zeta_ei : float, optional
             Exploration parameter for EI/LogEI acquisition. Default is 0.0.
         close_pool : bool, optional

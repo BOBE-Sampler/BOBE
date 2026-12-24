@@ -62,7 +62,7 @@ class NessaiSampler(NestedSampler):
         importance_nested_sampler: bool = False,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
-        include_noise: bool = True,
+        include_noise: bool = False,
         seed: Optional[int] = None,
         **flow_kwargs,
     ) -> None:

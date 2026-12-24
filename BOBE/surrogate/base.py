@@ -93,7 +93,7 @@ class Surrogate(ABC):
         x: jnp.ndarray,
         *,
         standardized: bool = False,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ) -> tuple[jnp.ndarray, jnp.ndarray]:
         """
         Predict ``(mean, var)`` for a single point ``(D,)`` or batch ``(M, D)``.
@@ -106,8 +106,8 @@ class Surrogate(ABC):
             (unstandardised) space. If ``True``, return standardised mean and
             variance (used by EI / LogEI acquisition functions).
         include_noise : bool, optional
-            If ``True`` (default), include observation noise variance in ``var``.
-            If ``False``, return latent function variance only.
+            If ``False`` (default), return latent function variance only.
+            If ``True``, include observation noise variance in ``var``.
 
         Returns
         -------
@@ -121,7 +121,7 @@ class Surrogate(ABC):
         x: jnp.ndarray,
         *,
         standardized: bool = False,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ) -> jnp.ndarray:
         """
         Predict variance for a single point ``(D,)`` or batch ``(M, D)``.
@@ -134,7 +134,7 @@ class Surrogate(ABC):
         self,
         x: jnp.ndarray,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
         standardized: bool = False,
     ) -> jnp.ndarray:
         """
@@ -146,8 +146,8 @@ class Surrogate(ABC):
         x : jnp.ndarray, shape (D,) or (M, D)
             Evaluation points in unit-cube coordinates.
         include_noise : bool, optional
-            If ``True`` (default), include observation noise on the diagonal.
-            If ``False``, return the latent function covariance.
+            If ``False`` (default), return the latent function covariance.
+            If ``True``, include observation noise on the diagonal.
         standardized : bool, optional
             If ``False`` (default), return covariance in physical
             (unstandardised) units. If ``True``, return standardised covariance.
@@ -166,7 +166,7 @@ class Surrogate(ABC):
         x: jnp.ndarray,
         n_realisations: int = 1,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
         rng: Optional[np.random.Generator] = None,
     ) -> np.ndarray:
         """
@@ -186,8 +186,8 @@ class Surrogate(ABC):
         n_realisations : int, optional
             Number of correlated function realisations to draw. Default is ``1``.
         include_noise : bool, optional
-            If ``True`` (default), include observation noise.
-            If ``False``, sample realisations of the latent function only.
+            If ``False`` (default), sample realisations of the latent function only.
+            If ``True``, include observation noise.
         rng : numpy.random.Generator, optional
             Random number generator. Defaults to BOBE's global NumPy RNG
             (from :func:`~BOBE.utils.seed.get_numpy_rng`).
@@ -247,7 +247,7 @@ class Surrogate(ABC):
         mc_points: jnp.ndarray,
         cache: Any,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ) -> jnp.ndarray:
         """
         Predictive variance at *mc_points* after hypothetically adding *new_x*
@@ -262,8 +262,8 @@ class Surrogate(ABC):
         cache : Any
             Output of ``precompute_fantasy_cache(mc_points)``.
         include_noise : bool, optional
-            If ``True`` (default), include observation noise variance.
-            If ``False``, return latent fantasy variance only.
+            If ``False`` (default), return latent fantasy variance only.
+            If ``True``, include observation noise variance.
 
         Returns
         -------
@@ -282,7 +282,7 @@ class Surrogate(ABC):
         mc_points: jnp.ndarray,
         cache: Any,
         *,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ) -> jnp.ndarray:
         """
         Fantasy variances with every point in ``mc_points`` as the candidate,

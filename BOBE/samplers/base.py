@@ -62,7 +62,7 @@ def _compute_gp_logz_dict(
     mean_logz: float,
     dlogz_sampler: float,
     max_nsamples: int = 512,
-    include_noise: bool = True,
+    include_noise: bool = False,
 ) -> Dict[str, float]:
     """Compute ``logz_dict`` using mean pointwise GP predictive std across
     up to ``max_nsamples`` equal-weighted posterior samples.
@@ -121,7 +121,7 @@ class NestedSampler(ABC):
         dlogz: float = 0.05,
         smooth_infeasible: bool = True,
         max_nsamples_logz_err: int = 512,
-        include_noise: bool = True,
+        include_noise: bool = False,
     ) -> None:
         if dlogz <= 0.0:
             raise ValueError(f"dlogz must be > 0, got {dlogz}")
