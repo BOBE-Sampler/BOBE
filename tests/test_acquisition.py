@@ -43,7 +43,6 @@ def generate_test_gp(n_samples=30, d=2, seed=42):
         kernel=RBFKernel(
             lengthscales=jnp.array([0.3] * d),
             kernel_variance=1.0,
-            noise=1e-6,
         ),
     )
 
@@ -266,7 +265,7 @@ def test_acquisition_with_different_gp_settings():
     rng = np.random.RandomState(222)
     X = rng.uniform(0, 1, size=(20, 2))
     y = -np.sum((X - 0.7)**2, axis=1, keepdims=True)
-    gp_matern = GP(train_x=X, train_y=y, kernel=MaternKernel(noise=1e-6))
+    gp_matern = GP(train_x=X, train_y=y, kernel=MaternKernel())
     
     ei = EI()
     best_y = jnp.max(gp_rbf.train_y)
@@ -295,7 +294,7 @@ def test_acquisition_optimization_convergence():
     X = rng.uniform(0, 1, size=(30, 2))
     y = -np.sum((X - 0.8)**2, axis=1, keepdims=True)
     
-    gp = GP(train_x=X, train_y=y, kernel=RBFKernel(noise=1e-6))
+    gp = GP(train_x=X, train_y=y, kernel=RBFKernel())
     ei = EI(optimizer="scipy")
     
     best_y = jnp.max(gp.train_y)
@@ -400,20 +399,27 @@ def test_pure_jax_erfcx_and_log1mexp():
     assert jnp.all(jnp.isfinite(jax.vmap(jax.grad(_log1mexp_jax))(ys)))
 
 
-def _make_wip_gp(n=40, d=3, seed=0, noise=1e-6, lengthscale=0.3, classifier=None, **gp_kwargs):
+def _make_wip_gp(n=40, d=3, seed=0, noise_std=0.0, lengthscale=0.3, classifier=None, **gp_kwargs):
     rng = np.random.default_rng(seed)
     x = rng.uniform(size=(n, d))
     y = -np.sum((x - 0.5) ** 2, axis=1) / 0.05
-    kernel = RBFKernel(lengthscales=jnp.full(d, lengthscale), noise=noise)
+    kernel = RBFKernel(lengthscales=jnp.full(d, lengthscale))
     if classifier is not None:
         return ClassifierGP(
             kernel=kernel,
             classifier=classifier,
             train_x=jnp.asarray(x),
             train_y=jnp.asarray(y),
+            noise_std=noise_std,
             **gp_kwargs,
         )
-    return GP(kernel=kernel, train_x=jnp.asarray(x), train_y=jnp.asarray(y), **gp_kwargs)
+    return GP(
+        kernel=kernel,
+        train_x=jnp.asarray(x),
+        train_y=jnp.asarray(y),
+        noise_std=noise_std,
+        **gp_kwargs,
+    )
 
 
 def _make_mc_pool(m=32, d=3, seed=1):
@@ -427,7 +433,7 @@ def test_wip_greedy_batch_matches_copy_and_update(share_mc_points, pool_size):
     Discrete (scan-only) regime: greedy cache conditioning selects the same batch
     as the base-class path (GP copy + update per batch point).
     """
-    gp = _make_wip_gp(n=40, d=3, noise=1e-4, lengthscale=0.15)
+    gp = _make_wip_gp(n=40, d=3, noise_std=0.05, lengthscale=0.15)
     pool = _make_mc_pool(m=pool_size)
     acq_kwargs = {"mc_samples": {"x": np.asarray(pool)}, "mc_points_size": 48}
     acq = WIPStd(share_mc_points=share_mc_points, optimize_until_size=0)
@@ -555,7 +561,7 @@ def test_acquisition_optimization_settings_consistent():
 @pytest.mark.parametrize("acq_cls", [WIPV, WIPStd])
 def test_wip_weighted_acquisition_values_grads_and_batch(acq_cls):
     """WIPV/WIPStd accept weights in fun, scan, get_next_point, and get_next_batch."""
-    gp = _make_wip_gp(n=30, d=2, seed=5, noise=1e-4, lengthscale=0.2)
+    gp = _make_wip_gp(n=30, d=2, seed=5, noise_std=0.05, lengthscale=0.2)
     pool = _make_mc_pool(m=24, d=2, seed=6)
     cache = gp.precompute_fantasy_cache(pool)
     acq = acq_cls()
@@ -598,6 +604,12 @@ def test_wip_weighted_acquisition_values_grads_and_batch(acq_cls):
         rng=np.random.default_rng(0),
     )
     np.testing.assert_allclose(pt, np.asarray(pool[target_idx]))
+
+    # include_noise=False (default) excludes observation noise floor
+    acq_noisy = acq_cls(include_noise=True)
+    val_latent = float(acq.fun(cand, gp, mc_points=pool, cache=cache))
+    val_noisy = float(acq_noisy.fun(cand, gp, mc_points=pool, cache=cache))
+    assert val_latent < val_noisy
 
     # Greedy batch with weights matches base-class copy-and-update in scan-only mode
     for share, mc_size in ((False, 16), (True, pool.shape[0])):

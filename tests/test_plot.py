@@ -109,7 +109,7 @@ def _make_2d_gp_and_results(tmp_path):
     train_x = bounds[0] + train_u * (bounds[1] - bounds[0])
     train_y = -0.5 * np.sum(train_x ** 2, axis=1, keepdims=True)
 
-    gp = GP(kernel=RBFKernel(noise=1e-4), train_x=train_u, train_y=train_y)
+    gp = GP(kernel=RBFKernel(), train_x=train_u, train_y=train_y, noise_std=0.02)
     gp.fit(maxiter=80)
 
     samples = np.clip(rng.normal(0.0, 0.7, size=(300, 2)), -1.95, 1.95)
@@ -152,13 +152,19 @@ def test_compute_posterior_ensemble(tmp_path):
     assert set(summary.keys()) == {"x1", "x2"}
     assert summary["x1"]["gp_mean_std"] >= 0.0
 
-    # Full-covariance logZ uncertainty (default) vs GP-draws logZ uncertainty
+    # Full-covariance logZ uncertainty (default include_noise=False) vs GP-draws logZ uncertainty
     u = scale_to_unit(ens.samples, ens.param_bounds)
     cov = np.asarray(gp.predict_cov(u, include_noise=False))
     expected_var = float(ens.base_weights @ cov @ ens.base_weights)
     np.testing.assert_allclose(ens.logz_var, expected_var)
     np.testing.assert_allclose(ens.logz_std, np.sqrt(expected_var))
     assert ens.logz_var > float(np.sum((ens.base_weights ** 2) * np.diag(cov)))
+
+    ens_noisy = compute_posterior_ensemble(
+        gp, res, n_draws=25, include_noise=True, rng=np.random.default_rng(42)
+    )
+    cov_noisy = np.asarray(gp.predict_cov(u, include_noise=True))
+    np.testing.assert_allclose(ens_noisy.logz_var, float(ens_noisy.base_weights @ cov_noisy @ ens_noisy.base_weights))
 
     ens_draws = compute_posterior_ensemble(
         gp, res, n_draws=25, logz_method="draws", rng=np.random.default_rng(42)

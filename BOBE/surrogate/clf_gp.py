@@ -23,6 +23,9 @@ class ClassifierGP(GP, ClassifierMixin):
         classifier: Optional[Classifier] = None,
         train_x=None,
         train_y=None,
+        noise_std: float = 0.0,
+        noise_std_bounds=(1e-4, 1e1),
+        noise_std_prior="fixed",
         clf_use_size: int = 10,
         clf_update_step: int = 1,
         probability_threshold: float = 0.5,
@@ -39,9 +42,11 @@ class ClassifierGP(GP, ClassifierMixin):
         The GP is trained on the data points that are within ``gp_threshold`` of
         the maximum value observed so far.
 
-        Kernel hyperparameters, priors, bounds, observation noise, and any
-        kernel-metric transform are configured directly on ``kernel``
-        (e.g. ``RBFKernel(...)`` or ``MaternKernel(...)``). Classifier settings
+        Kernel hyperparameters, priors, bounds, and any kernel-metric transform
+        are configured directly on ``kernel`` (e.g. ``RBFKernel(...)`` or
+        ``MaternKernel(...)``). Observation noise (``noise_std``,
+        ``noise_std_bounds``, ``noise_std_prior``) is configured on
+        ``ClassifierGP`` in raw (physical) target units, and classifier settings
         are configured directly on ``classifier`` (e.g. ``SVMClassifier(...)``,
         ``MLPClassifier(...)``, or ``EllipsoidClassifier(...)``).
 
@@ -59,6 +64,15 @@ class ClassifierGP(GP, ClassifierMixin):
             or the first call to ``update()``.
         train_y : array-like, shape (n_samples,), optional
             Initial training values.
+        noise_std : float, optional
+            Observation noise standard deviation in raw (physical) target units.
+            Default is ``0.0`` (noiseless objective, stabilized by numerical jitter).
+        noise_std_bounds : sequence of two floats, optional
+            ``[lo, hi]`` bounds for ``noise_std`` when ``noise_std_prior != 'fixed'``.
+            Default is ``(1e-4, 1e1)``.
+        noise_std_prior : str, dict, or None, optional
+            ``'fixed'`` (default), ``None`` (Uniform over ``noise_std_bounds``),
+            or a NumPyro distribution ``dict``.
         clf_use_size : int, optional
             Minimum number of points to start using the classifier. Default is 10.
         clf_update_step : int, optional
@@ -133,6 +147,9 @@ class ClassifierGP(GP, ClassifierMixin):
             kernel=kernel,
             train_x=train_x_gp,
             train_y=train_y_gp,
+            noise_std=noise_std,
+            noise_std_bounds=noise_std_bounds,
+            noise_std_prior=noise_std_prior,
             optimizer=optimizer,
             optimizer_options=optimizer_options,
             param_names=param_names,
@@ -223,8 +240,8 @@ class ClassifierGP(GP, ClassifierMixin):
         clf_probs = self.classifier.predict_proba(x)
         return jnp.where(clf_probs >= self.probability_threshold, gp_mean, self.minus_inf)
 
-    def predict(self, x, *, standardized: bool = False):
-        mean, var = super().predict(x, standardized=standardized)
+    def predict(self, x, *, standardized: bool = False, include_noise: bool = False):
+        mean, var = super().predict(x, standardized=standardized, include_noise=include_noise)
         if not self.use_clf or not self.classifier.is_fitted:
             return mean, var
 
@@ -355,6 +372,9 @@ class ClassifierGP(GP, ClassifierMixin):
             classifier=classifier,
             train_x=state['train_x_clf'],
             train_y=state['train_y_clf'],
+            noise_std=state['noise_std'],
+            noise_std_bounds=state['noise_std_bounds'],
+            noise_std_prior=state['noise_std_prior'],
             clf_use_size=state['clf_use_size'],
             clf_update_step=state['clf_update_step'],
             probability_threshold=state['probability_threshold'],

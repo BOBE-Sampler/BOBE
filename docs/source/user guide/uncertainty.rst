@@ -122,8 +122,9 @@ Deviation**:
    = \mathbb{E}_{\theta \sim p_\mu}\!\left[\sigma_{\mathrm{GP}}(\theta)\right],
 
 where :math:`\sigma_{\mathrm{GP}}(\theta) = \sqrt{\Sigma_{\mathrm{GP}}(\theta, \theta)}` is the
-pointwise GP predictive standard deviation (including observation noise when evaluated via
-:meth:`~BOBE.surrogate.Surrogate.predict_var`).
+pointwise GP predictive standard deviation evaluated via
+:meth:`~BOBE.surrogate.Surrogate.predict_var` (latent function uncertainty by default,
+``include_noise=False``).
 
 By the Cauchy--Schwarz inequality, the posterior covariance satisfies
 :math:`\Sigma_{\mathrm{GP}}(\theta, \theta') \le \sigma_{\mathrm{GP}}(\theta)\,\sigma_{\mathrm{GP}}(\theta')`
@@ -156,8 +157,12 @@ uncertainty and stores it on the returned :class:`~BOBE.utils.uncertainty.Poster
 ``ensemble.logz_std`` and ``ensemble.logz_var``, controlled by ``logz_method``:
 
 * ``logz_method='covariance'`` (default): evaluates the analytical full-covariance integral
-  :math:`\mathbf{w}^\top \Sigma_{\mathrm{GP}} \mathbf{w}` using the latent GP covariance
-  (``include_noise=False``). It is deterministic and unaffected by Monte Carlo draw noise.
+  :math:`\mathbf{w}^\top \Sigma_{\mathrm{GP}} \mathbf{w}` via ``gp.predict_cov`` (controlled by
+  ``include_noise``, default ``False``). Even with ``include_noise=False``, observation noise
+  ``noise_std`` remains in the GP training covariance matrix and propagates into the latent
+  posterior covariance :math:`\Sigma_{\mathrm{GP}}`; ``include_noise=False`` simply avoids adding
+  i.i.d. observation noise onto the test-point predictive covariance/draws. It is deterministic and
+  unaffected by Monte Carlo draw noise.
 * ``logz_method='draws'``: computes the empirical variance and standard deviation of the exact
   nonlinear GP-draw shifts
   :math:`\Delta \log Z^{(s)} = \log \sum_{i=1}^M w_i\, \exp\!\left(f^{(s)}(\theta_i) - \mu(\theta_i)\right)`
@@ -166,8 +171,8 @@ uncertainty and stores it on the returned :class:`~BOBE.utils.uncertainty.Poster
 When the GP is well converged (:math:`\sigma_{\mathrm{GP}} \ll 1` across the posterior), the
 ``'covariance'`` and ``'draws'`` estimates closely agree, and both are typically smaller than the
 conservative nested-sampling ``mean_std`` bound (particularly in higher dimensions where posterior
-regions span multiple GP lengthscales, or when ``predict_var`` includes a non-negligible
-observation noise floor).
+regions span multiple GP lengthscales, or if ``include_noise=True`` is enabled with a
+non-negligible observation noise floor).
 
 Posterior Uncertainty
 ---------------------

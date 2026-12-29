@@ -43,7 +43,7 @@ For handling constraints and invalid (``-inf``) likelihood regions.
 Kernel Functions
 ----------------
 
-BOBE uses object-oriented kernel implementations that own their hyperparameters, priors, bounds, observation noise, and optional input transforms.
+BOBE uses object-oriented kernel implementations that own their hyperparameters, priors, bounds, and optional input transforms. Observation noise is owned by ``GP`` / ``ClassifierGP``.
 
 .. autoclass:: BOBE.kernels.Kernel
    :members:

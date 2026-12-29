@@ -251,8 +251,8 @@ def compute_posterior_ensemble(
         ``max_points`` before forming the covariance matrix. ``None`` (default)
         uses all retained points with no approximation.
     include_noise : bool, optional
-        Whether to include observation noise in the GP realisations. Default
-        is ``False`` (latent epistemic GP uncertainty).
+        Whether to include observation noise in the GP realisations and
+        covariance matrix. Default is ``False``.
     logz_method : {'covariance', 'draws'}, optional
         Method used to populate ``logz_std`` and ``logz_var`` on the returned
         :class:`PosteriorEnsemble`:

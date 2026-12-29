@@ -21,9 +21,9 @@ class RBFKernel(Kernel):
     where σ² is kernel_variance and ℓ is lengthscale.
     """
 
-    def covariance(self, xa, xb, include_noise=True):
+    def covariance(self, xa, xb):
         """
-        Compute RBF covariance matrix.
+        Compute latent RBF covariance matrix.
 
         Parameters
         ----------
@@ -31,8 +31,6 @@ class RBFKernel(Kernel):
             First set of input points, shape (n1, d).
         xb : jnp.ndarray
             Second set of input points, shape (n2, d).
-        include_noise : bool, optional
-            Whether to include noise on diagonal. Default is True.
 
         Returns
         -------
@@ -49,11 +47,4 @@ class RBFKernel(Kernel):
         # Compute squared distances
         sq_dist = self.sq_dist(xa_scaled, xb_scaled)
 
-        # Apply RBF kernel
-        K = self.kernel_variance * rbf_from_sqdist(sq_dist)
-
-        # Add noise to diagonal if needed
-        if include_noise:
-            K += self.noise * jnp.eye(K.shape[0])
-
-        return K
+        return self.kernel_variance * rbf_from_sqdist(sq_dist)

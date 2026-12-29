@@ -29,7 +29,7 @@ def my_likelihood(X):
     return logpdf 
 
 # Create the GP surrogate
-gp = GP(kernel=RBFKernel(noise=1e-6))
+gp = GP(kernel=RBFKernel())
 
 # Initialize BOBE with setup parameters
 sampler = BOBE(

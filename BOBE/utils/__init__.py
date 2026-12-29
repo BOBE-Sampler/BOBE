@@ -10,6 +10,8 @@ from .results import BOBEResults
 from .uncertainty import PosteriorEnsemble, compute_posterior_ensemble
 from .plot import BOBESummaryPlotter, plot_posterior_uncertainty
 from .core import (
+    DummyDistribution,
+    make_distribution,
     scale_to_unit, 
     scale_from_unit, 
     renormalise_log_weights, 
@@ -27,6 +29,7 @@ __all__ = [
     'BOBESummaryPlotter', 'plot_posterior_uncertainty',
     'PosteriorEnsemble', 'compute_posterior_ensemble',
     # Core utilities
+    'DummyDistribution', 'make_distribution',
     'scale_to_unit', 'scale_from_unit',
     'renormalise_log_weights', 'resample_equal', 'is_cluster_environment', 'get_R',
     # Logging

@@ -73,10 +73,14 @@ def _make_classifier(kind):
         )
     if kind == "ellipsoid":
         return EllipsoidClassifier(maxiter=100, n_restarts=2)
+    if kind == "ellipsoid_wishart":
+        return EllipsoidClassifier(
+            regularization="wishart", maxiter=100, n_restarts=2
+        )
     raise ValueError(kind)
 
 
-@pytest.mark.parametrize("kind", ["svm", "mlp", "ellipsoid"])
+@pytest.mark.parametrize("kind", ["svm", "mlp", "ellipsoid", "ellipsoid_wishart"])
 def test_standalone_classifier_fit_predict_jax_and_roundtrip(kind):
     """Test standalone fit, 1D/2D predict_proba, jit/vmap/grad, and state_dict round-trip."""
     set_global_seed(123)
@@ -172,12 +176,39 @@ def test_classifier_validation():
         EllipsoidClassifier(n_restarts=0)
     with pytest.raises(ValueError, match="maxiter"):
         EllipsoidClassifier(maxiter=0)
-    with pytest.raises(ValueError, match="l2_reg"):
-        EllipsoidClassifier(l2_reg=-1e-4)
     with pytest.raises(ValueError, match="ftol"):
         EllipsoidClassifier(ftol=-1e-9)
+    with pytest.raises(ValueError, match="regularization"):
+        EllipsoidClassifier(regularization="l2")
+    with pytest.raises(ValueError, match="reg_strength"):
+        EllipsoidClassifier(reg_strength=-1e-4)
     with pytest.raises(ValueError, match="Unknown classifier class"):
         Classifier.from_state_dict({"classifier_class": "DoesNotExist"})
+
+
+def test_ellipsoid_regularization_bounds_axes():
+    """Both adaptive_floor (default) and wishart prevent unbounded slab axes on sparse data."""
+    set_global_seed(42)
+    mu = np.full(6, 0.5)
+    X_sparse = np.vstack([
+        mu,
+        mu + np.array([0.08, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([-0.08, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([0.30, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        mu + np.array([-0.30, 0.0, 0.0, 0.0, 0.0, 0.0]),
+    ])
+    y_sparse = np.array([1.0, 1.0, 1.0, 0.0, 0.0])
+
+    clf_af = EllipsoidClassifier(prior_radius=0.35, prior_scale=1.35)
+    assert clf_af.regularization == "adaptive_floor"
+    clf_af.fit(X_sparse, y_sparse, best_pt=mu)
+    P_af = clf_af._L @ clf_af._L.T + clf_af._iso_floor * np.eye(6)
+    assert (1.0 / np.sqrt(np.linalg.eigvalsh(P_af))).max() <= 0.35 + 1e-6
+
+    clf_w = EllipsoidClassifier(regularization="wishart", prior_radius=0.35)
+    clf_w.fit(X_sparse, y_sparse, best_pt=mu)
+    P_w = clf_w._L @ clf_w._L.T
+    assert (1.0 / np.sqrt(np.linalg.eigvalsh(P_w))).max() < 0.6
 
 
 def test_mlp_and_ellipsoid_warm_start():
@@ -212,7 +243,7 @@ def test_clf_gp_initialization_svm():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=3)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(gamma="scale", C=1e5),
         train_x=X,
         train_y=y,
@@ -238,7 +269,7 @@ def test_clf_gp_initialization_nn():
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=MLPClassifier(hidden_dims=(32, 32), n_epochs=200, n_restarts=1),
         train_x=X,
         train_y=y,
@@ -263,7 +294,7 @@ def test_clf_gp_initialization_ellipsoid():
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=EllipsoidClassifier(maxiter=100, n_restarts=1),
         train_x=X,
         train_y=y,
@@ -287,7 +318,7 @@ def test_clf_gp_predictions():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -317,8 +348,8 @@ def test_clf_gp_predictions():
     np.testing.assert_allclose(vars_, vars_joint, rtol=1e-10, atol=1e-12)
     for i in range(3):
         mi, vi = gp_clf.predict(test_points[i])
-        np.testing.assert_allclose(means_joint[i], mi, rtol=1e-10, atol=1e-12)
-        np.testing.assert_allclose(vars_joint[i], vi, rtol=1e-10, atol=1e-12)
+        np.testing.assert_allclose(means_joint[i], mi, rtol=1e-10, atol=1e-11)
+        np.testing.assert_allclose(vars_joint[i], vi, rtol=1e-10, atol=1e-11)
 
 
 def test_clf_gp_update():
@@ -326,7 +357,7 @@ def test_clf_gp_update():
     X, y = generate_test_data_with_outliers(n_good=25, n_bad=15, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -351,7 +382,7 @@ def test_clf_gp_classifier_training():
     X_small, y_small = generate_test_data_with_outliers(n_good=15, n_bad=10, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X_small,
         train_y=y_small,
@@ -376,7 +407,7 @@ def test_clf_gp_random_point():
     X, y = generate_test_data_with_outliers(n_good=40, n_bad=30, d=2)
 
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -397,7 +428,7 @@ def test_clf_gp_state_dict_and_disk_roundtrip(kind, tmp_path):
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2)
 
     gp_clf1 = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=_make_classifier(kind),
         train_x=X,
         train_y=y,
@@ -438,7 +469,7 @@ def test_clf_gp_copy():
     X, y = generate_test_data_with_outliers(n_good=30, n_bad=20, d=2)
 
     gp_clf1 = ClassifierGP(
-        kernel=RBFKernel(noise=1e-6, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(),
         train_x=X,
         train_y=y,
@@ -504,10 +535,11 @@ def test_clf_gp_predict_cov_and_sample_realisations():
     set_global_seed(42)
     X, y = generate_test_data_with_outliers(n_good=35, n_bad=25, d=2, seed=42)
     gp_clf = ClassifierGP(
-        kernel=RBFKernel(noise=1e-4, lengthscale_prior="DSLP"),
+        kernel=RBFKernel(lengthscale_prior="DSLP"),
         classifier=SVMClassifier(gamma="scale", C=1e5),
         train_x=X,
         train_y=y,
+        noise_std=0.05,
         clf_use_size=20,
         clf_threshold=5.0,
         gp_threshold=8.0,

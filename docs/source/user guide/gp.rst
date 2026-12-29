@@ -13,8 +13,10 @@ and parameter names.
 Kernels
 -------
 
-Kernels manage their hyperparameters (``lengthscales``, ``kernel_variance``, ``noise``),
-optimization bounds, prior specifications, and optional input transforms.
+Kernels manage their hyperparameters (``lengthscales``, ``kernel_variance``),
+optimization bounds, prior specifications, and optional input transforms. Observation noise
+(``noise_std``, in raw target units) is configured on :class:`~BOBE.surrogate.gp.GP` /
+:class:`~BOBE.surrogate.clf_gp.ClassifierGP`.
 
 RBF and Generalized Matérn Kernels
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -30,22 +32,21 @@ RBF and Generalized Matérn Kernels
    # Standard RBF kernel with default bounds and Uniform priors
    gp_rbf = GP(kernel=RBFKernel())
 
-   # Matérn-3/2 kernel with DSLP lengthscale prior and fitted observation noise
-   kernel = MaternKernel(
-       n=3,
-       lengthscale_prior="DSLP",
-       noise=1e-4,
-       noise_prior=None,            # Uniform prior over noise_bounds (default is "fixed")
-       noise_bounds=(1e-8, 1e-1),
+   # Matérn-3/2 kernel with DSLP lengthscale prior and fitted raw observation noise
+   kernel = MaternKernel(n=3, lengthscale_prior="DSLP")
+   gp_matern = GP(
+       kernel=kernel,
+       noise_std=0.05,
+       noise_std_prior=None,        # Uniform prior over noise_std_bounds (default is "fixed")
+       noise_std_bounds=(1e-4, 1.0),
    )
-   gp_matern = GP(kernel=kernel)
 
 Hyperparameter Priors and Bounds
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 All kernels accept the following keyword arguments:
 
-* ``lengthscale_bounds`` (default ``(0.01, 5.0)``), ``kernel_variance_bounds`` (default ``(1e-4, 1e4)``), ``noise_bounds`` (default ``(1e-8, 1e1)``).
+* ``lengthscale_bounds`` (default ``(0.01, 5.0)``), ``kernel_variance_bounds`` (default ``(1e-4, 1e4)``).
 * ``lengthscale_prior``:
 
   * ``None`` (default): Uniform over ``lengthscale_bounds``.
@@ -54,7 +55,22 @@ All kernels accept the following keyword arguments:
   * ``dict``: Any NumPyro distribution specification, e.g. ``{"name": "LogNormal", "loc": 0.0, "scale": 1.0}``.
 
 * ``kernel_variance_prior``: ``None`` (Uniform), ``'fixed'`` (do not optimize), or a NumPyro distribution ``dict``.
-* ``noise_prior``: ``'fixed'`` (default — noise fixed at ``noise=1e-4``), ``None`` (Uniform), or a NumPyro distribution ``dict``.
+
+Observation noise is configured on ``GP`` / ``ClassifierGP`` in raw (physical) target standard-deviation units:
+
+* ``noise_std`` (default ``0.0`` — noiseless, stabilized by standardised numerical jitter ``1e-8 + 1e-10 * kernel_variance``).
+* ``noise_std_bounds`` (default ``(1e-4, 1e1)``).
+* ``noise_std_prior``: ``'fixed'`` (default), ``None`` (Uniform over ``noise_std_bounds``), or a NumPyro distribution ``dict``.
+
+Predictive variances and covariances (``predict``, ``predict_var``, ``predict_cov``,
+``sample_function_realisations``), acquisition functions (``WIPStd`` / ``WIPV``), nested-sampling
+``logZ`` uncertainty, and :func:`~BOBE.utils.uncertainty.compute_posterior_ensemble` all default to
+``include_noise=False`` (epistemic uncertainty on the latent log-likelihood function). Note that
+even when ``include_noise=False``, ``noise_std`` is still present in the GP training covariance
+matrix :math:`K(X, X) + (\sigma_{\mathrm{obs}}^2 / y_{\mathrm{std}}^2 + \text{jitter}) I`, so it
+still regularises the fit and widens the latent posterior uncertainty; setting
+``include_noise=False`` only omits adding :math:`\sigma_{\mathrm{obs}}^2` onto the predictive
+variance/covariance at test points (pass ``include_noise=True`` when predicting noisy observations).
 
 Feasibility Classifiers (``ClassifierGP``)
 ------------------------------------------

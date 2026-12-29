@@ -71,7 +71,6 @@ def make_surrogate(surrogate_cls=GP, kernel_cls=RBFKernel, **transform_kwargs):
     kernel = kernel_cls(
         lengthscales=jnp.array([0.20, 0.45, 0.70]),
         kernel_variance=1.3,
-        noise=1e-8,
         input_transform=transform,
     )
     if surrogate_cls is ClassifierGP:
@@ -97,13 +96,12 @@ def test_rotated_kernel_matches_manual_metric(kernel_cls):
     kernel = kernel_cls(
         lengthscales=LENGTHSCALES_2D,
         kernel_variance=KERNEL_VARIANCE,
-        noise=1e-8,
         input_transform=transform,
     )
     xa = jnp.array([[0.10, 0.20], [0.40, 0.75]])
     xb = jnp.array([[0.25, 0.30], [0.80, 0.60], [0.65, 0.15]])
 
-    actual = kernel.covariance(xa, xb, include_noise=False)
+    actual = kernel.covariance(xa, xb)
     expected = manual_kernel_matrix(
         kernel_cls, xa, xb, transform, LENGTHSCALES_2D, KERNEL_VARIANCE
     )
@@ -118,8 +116,8 @@ def test_rotation_changes_anisotropic_kernel_metric(kernel_cls):
 
     x = jnp.array([[0.10, 0.20], [0.40, 0.75], [0.80, 0.45]])
     assert not np.allclose(
-        rotated_kernel.covariance(x, x, include_noise=False),
-        unrotated_kernel.covariance(x, x, include_noise=False),
+        rotated_kernel.covariance(x, x),
+        unrotated_kernel.covariance(x, x),
         rtol=1e-5,
         atol=1e-7,
     )
@@ -134,8 +132,8 @@ def test_isotropic_kernel_is_rotation_invariant(kernel_cls):
 
     x = jnp.array([[0.10, 0.20], [0.40, 0.75], [0.80, 0.45]])
     np.testing.assert_allclose(
-        rotated_kernel.covariance(x, x, include_noise=False),
-        unrotated_kernel.covariance(x, x, include_noise=False),
+        rotated_kernel.covariance(x, x),
+        unrotated_kernel.covariance(x, x),
         rtol=1e-6,
         atol=1e-7,
     )
@@ -158,8 +156,8 @@ def test_partial_rotation_matches_manual_pretransformation(kernel_cls):
         [0.80, 0.15, 0.50, 0.90],
     ])
     np.testing.assert_allclose(
-        transformed_kernel.covariance(x, x, include_noise=False),
-        manual_kernel.covariance(transform.forward(x), transform.forward(x), include_noise=False),
+        transformed_kernel.covariance(x, x),
+        manual_kernel.covariance(transform.forward(x), transform.forward(x)),
         rtol=1e-6,
         atol=1e-7,
     )
@@ -168,14 +166,13 @@ def test_partial_rotation_matches_manual_pretransformation(kernel_cls):
 @pytest.mark.parametrize("kernel_cls", [RBFKernel, MaternKernel])
 def test_rotation_does_not_change_kernel_diagonal(kernel_cls):
     transform = PrincipalAxesTransform(covariance=COVARIANCE_2D, param_bounds=BOUNDS_2D)
-    noise = 1e-5
     kernel = kernel_cls(
-        LENGTHSCALES_2D, KERNEL_VARIANCE, noise=noise, input_transform=transform
+        LENGTHSCALES_2D, KERNEL_VARIANCE, input_transform=transform
     )
     x = jnp.array([[0.10, 0.20], [0.40, 0.75], [0.80, 0.45]])
-    expected = jnp.full(x.shape[0], KERNEL_VARIANCE + noise)
+    expected = jnp.full(x.shape[0], KERNEL_VARIANCE)
     np.testing.assert_allclose(
-        kernel.diagonal(x, include_noise=True), expected, rtol=1e-6, atol=1e-7
+        kernel.diagonal(x), expected, rtol=1e-6, atol=1e-7
     )
 
 
@@ -192,7 +189,7 @@ def test_surrogate_attaches_rotation_and_builds_consistent_cholesky(
     assert gp.kernel.input_transform is not None
     assert gp.kernel.input_transform.rotation.shape == (3, 3)
 
-    K = gp.kernel.covariance(gp.train_x, gp.train_x, include_noise=True)
+    K = gp.kernel.covariance(gp.train_x, gp.train_x) + gp._total_noise_var_std() * jnp.eye(gp.train_x.shape[0])
     np.testing.assert_allclose(gp.cholesky, jnp.linalg.cholesky(K), rtol=1e-6, atol=1e-7)
 
 
@@ -207,8 +204,8 @@ def test_surrogate_rotation_affects_kernel(surrogate_cls):
     rotated = make_surrogate(surrogate_cls, covariance=COVARIANCE_3D)
     unrotated = make_surrogate(surrogate_cls)
     assert not np.allclose(
-        rotated.kernel.covariance(rotated.train_x, rotated.train_x, include_noise=False),
-        unrotated.kernel.covariance(unrotated.train_x, unrotated.train_x, include_noise=False),
+        rotated.kernel.covariance(rotated.train_x, rotated.train_x),
+        unrotated.kernel.covariance(unrotated.train_x, unrotated.train_x),
         rtol=1e-5,
         atol=1e-7,
     )
@@ -223,8 +220,8 @@ def test_gp_partial_rotation_and_full_vs_reduced_covariance():
     np.testing.assert_allclose(transformed[:, 1], x[:, 1], atol=1e-6)
 
     np.testing.assert_allclose(
-        reduced_gp.kernel.covariance(TRAIN_X_3D, TRAIN_X_3D, include_noise=False),
-        full_gp.kernel.covariance(TRAIN_X_3D, TRAIN_X_3D, include_noise=False),
+        reduced_gp.kernel.covariance(TRAIN_X_3D, TRAIN_X_3D),
+        full_gp.kernel.covariance(TRAIN_X_3D, TRAIN_X_3D),
         rtol=1e-6,
         atol=1e-7,
     )
@@ -291,7 +288,7 @@ def test_gp_update_recomputes_cholesky_with_rotation():
     gp = make_surrogate(GP, covariance=COVARIANCE_3D)
     gp.update(jnp.array([[0.35, 0.90, 0.50]]), jnp.array([[0.15]]))
 
-    K = gp.kernel.covariance(gp.train_x, gp.train_x, include_noise=True)
+    K = gp.kernel.covariance(gp.train_x, gp.train_x) + gp._total_noise_var_std() * jnp.eye(gp.train_x.shape[0])
     np.testing.assert_allclose(gp.cholesky, jnp.linalg.cholesky(K), rtol=1e-6, atol=1e-7)
 
 
@@ -354,7 +351,6 @@ def test_surrogate_adaptive_rotation_auto_binds_updates_and_round_trips(
     kernel = kernel_cls(
         lengthscales=jnp.array([0.20, 0.45, 0.70]),
         kernel_variance=1.3,
-        noise=1e-6,
         input_transform=transform,
     )
     if surrogate_cls is ClassifierGP:
@@ -384,7 +380,7 @@ def test_surrogate_adaptive_rotation_auto_binds_updates_and_round_trips(
         np.testing.assert_allclose(gp.train_x_clf, TRAIN_X_3D)
 
     # Cholesky factor matches rotated kernel
-    K = gp.kernel.covariance(gp.train_x, gp.train_x, include_noise=True)
+    K = gp.kernel.covariance(gp.train_x, gp.train_x) + gp._total_noise_var_std() * jnp.eye(gp.train_x.shape[0])
     np.testing.assert_allclose(gp.cholesky, jnp.linalg.cholesky(K), rtol=1e-6, atol=1e-7)
 
     # Gradient through predict_mean remains finite (required by NUTS)
@@ -478,12 +474,12 @@ def test_batch_fantasy_gps_preserve_adapted_kernel_metric():
     )
     assert gp.try_update_kernel_rotation(_posterior_samples_3d(seed=3), acq_val=0.5, step=1)
     probe = TRAIN_X_3D[:4]
-    expected_K = np.asarray(gp.kernel.covariance(probe, probe, include_noise=False))
+    expected_K = np.asarray(gp.kernel.covariance(probe, probe))
     observed = []
 
     class RecordingAcquisition(acquisition.AcquisitionFunction):
         def get_next_point(self, point_gp, **kwargs):
-            K = np.asarray(point_gp.kernel.covariance(probe, probe, include_noise=False))
+            K = np.asarray(point_gp.kernel.covariance(probe, probe))
             observed.append((type(point_gp), K))
             return np.full(3, 0.2 + 0.1 * len(observed)), float(len(observed))
 

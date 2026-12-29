@@ -34,7 +34,7 @@ def main():
     print("Starting BOBE run...")
 
     # Initialize surrogate, sampler, and BOBE instance
-    kernel = RBFKernel(noise=1e-6)
+    kernel = RBFKernel()
     gp = GP(kernel=kernel)
     mcmc_sampler = NUTSSampler(warmup_steps=256, num_samples=2048, num_chains=4)
     bobe = BOBE(

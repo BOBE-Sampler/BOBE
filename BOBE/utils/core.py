@@ -1,5 +1,7 @@
 import os
+import jax.numpy as jnp
 import numpy as np
+import numpyro.distributions as dist
 from scipy.special import logsumexp, erfc
 from scipy.stats import chi2
 from .seed import get_numpy_rng
@@ -273,3 +275,32 @@ def scale_from_unit(x, param_bounds):
     """
     x = x * (param_bounds[1] - param_bounds[0]) + param_bounds[0]
     return x
+
+
+# ---- Prior Distributions ----
+
+class DummyDistribution:
+    """A dummy distribution that always returns log_prob = 0.0."""
+    def log_prob(self, x):
+        return jnp.array(0.0)
+
+
+def make_distribution(spec: dict) -> dist.Distribution:
+    """
+    Turn a dictionary specification into a NumPyro distribution.
+
+    Parameters
+    ----------
+    spec : dict
+        Dictionary with a ``'name'`` key (e.g. ``'Normal'``) plus any
+        keyword arguments accepted by that distribution.
+
+    Returns
+    -------
+    dist.Distribution
+    """
+    dist_class = getattr(dist, spec["name"], None)
+    if dist_class is None:
+        raise ValueError(f"Distribution {spec['name']} not found in numpyro.distributions.")
+    kwargs = {k: v for k, v in spec.items() if k != "name"}
+    return dist_class(**kwargs)
